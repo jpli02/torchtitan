@@ -20,6 +20,14 @@ case "$OBJ" in
   cifar100_arch) ROOT=${ROOT:-/home/jli199/boptim_scratch/cifar100_arch_1126}; INFORMED=cifar100_arch_informed.txt ;;
   *) echo "unknown objective $OBJ"; exit 1 ;;
 esac
+# EPOCHS (default 10): training epochs per evaluation; any other value needs its own informed prompt
+# prompts/<informed>_<EPOCHS>ep.txt that states it, and a ROOT of its own
+EPOCHS=${EPOCHS:-10}
+if [ "$EPOCHS" != 10 ]; then
+  INFORMED=${INFORMED%.txt}_${EPOCHS}ep.txt
+  [ -f "$WT/cifar_bo/prompts/$INFORMED" ] || { echo "no prompt $INFORMED for $EPOCHS epochs"; exit 1; }
+  case "$ROOT" in *_${EPOCHS}ep*) ;; *) echo "ROOT $ROOT must name the epoch count (_${EPOCHS}ep)"; exit 1 ;; esac
+fi
 mkdir -p "$ROOT/logs"
 set -- $SEEDS
 LOG=$ROOT/logs/${ARM}_s$1.log
@@ -39,12 +47,12 @@ case "$ARM" in
 esac
 
 cd "$BOPTIM"
-echo "start $ARM objective $OBJ seeds $SEEDS gpu $GPU $(date '+%m-%d %H:%M:%S') prompt=${BOPTIM_PROMPT_TEMPLATE:-shipped}" > "$LOG"
+echo "start $ARM objective $OBJ epochs $EPOCHS seeds $SEEDS gpu $GPU $(date '+%m-%d %H:%M:%S') prompt=${BOPTIM_PROMPT_TEMPLATE:-shipped}" > "$LOG"
 setsid nohup bash -c '
   for s in '"$SEEDS"'; do
     echo "=== seed $s $(date "+%m-%d %H:%M:%S")"
     "$0" -u "$1"/cifar_bo/hd/run_hd.py --objective '"$OBJ"' "${@:3}" --max_iter 10 --optimizer-seed $s --objective-seed $s \
-      --n_epochs 10 --metrics validation_accuracy --trajectory-dir "$2/trajectories/'"$ARM"'" || echo "=== seed $s FAILED rc=$?"
+      --n_epochs '"$EPOCHS"' --metrics validation_accuracy --trajectory-dir "$2/trajectories/'"$ARM"'" || echo "=== seed $s FAILED rc=$?"
   done
   echo "=== done $(date "+%m-%d %H:%M:%S")"
 ' "$PY" "$WT" "$ROOT" "${OPT[@]}" >> "$LOG" 2>&1 < /dev/null &
