@@ -15,9 +15,11 @@ sys.path.insert(0, BOPTIM)
 import objective  # noqa: E402
 import optim  # noqa: E402
 from cifar_hd import CifarHDObjective, RandomSearch  # noqa: E402
-from cifar_arch import CifarArch100Objective, CifarArchObjective  # noqa: E402
+from cifar_arch import (CifarArch100Objective, CifarArchCap5MObjective, CifarArchCap8MObjective,  # noqa: E402
+                        CifarArchObjective)
 
-OBJECTIVES = {"cifar_hd": CifarHDObjective, "cifar_arch": CifarArchObjective, "cifar100_arch": CifarArch100Objective}
+OBJECTIVES = {"cifar_hd": CifarHDObjective, "cifar_arch": CifarArchObjective, "cifar100_arch": CifarArch100Objective,
+              "cifar_arch_cap5m": CifarArchCap5MObjective, "cifar_arch_cap8m": CifarArchCap8MObjective}
 objective.OBJECTIVE_REGISTRY.update(OBJECTIVES)
 optim.OPTIMIZER_REGISTRY["random"] = RandomSearch
 _build_objective, _build_optimizer = objective.build_objective, optim.build_optimizer

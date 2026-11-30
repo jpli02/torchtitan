@@ -193,3 +193,42 @@ class CifarArchObjective(CifarObjective):
 class CifarArch100Objective(CifarArchObjective):
     """The same 11 knobs on CIFAR-100 (100 classes); registered by run_hd.py as "cifar100_arch"."""
     dataset = "cifar100"
+
+
+def count_params(width: int, blocks: int, kernel: int, num_classes: int = 10) -> int:
+    return sum(p.numel() for p in ResNetCifar(width, blocks, kernel, num_classes).parameters())
+
+
+class CifarArchCapObjective(CifarArchObjective):
+    """The 11-knob CIFAR-10 objective under a parameter cap (user, 2026-11-30: NAS with a parameter budget). A point whose
+    network has more than `param_cap` parameters is not trained and scores INFEASIBLE_ACCURACY (chance level), the usual
+    worst-value treatment of a violated constraint in BO. Subclasses set the cap; run_hd.py registers them."""
+    param_cap = 5_000_000
+    INFEASIBLE_ACCURACY = 0.10
+
+    @property
+    def description(self) -> str:
+        return (f"CIFAR-10 ResNet test accuracy, 8 training knobs + 3 conv architecture knobs, at most "
+                f"{self.param_cap / 1e6:g}M parameters ({self.n_epochs} epochs, maximize)")
+
+    @property
+    def setup_info(self) -> dict:
+        return {**super().setup_info, "param_cap": self.param_cap, "infeasible_accuracy": self.INFEASIBLE_ACCURACY}
+
+    def evaluate(self, params) -> float:
+        s = decode(params)
+        n = count_params(s["base_width"], s["blocks_per_stage"], s["kernel_size"], self.num_classes)
+        if n > self.param_cap:
+            self._last_eval = {"test_accuracy": self.INFEASIBLE_ACCURACY, "infeasible": True, "params_m": n / 1e6, **s}
+            return -self.INFEASIBLE_ACCURACY if self.metric == "accuracy" else float("inf")
+        value = super().evaluate(params)
+        self._last_eval["infeasible"] = False
+        return value
+
+
+class CifarArchCap5MObjective(CifarArchCapObjective):
+    param_cap = 5_000_000
+
+
+class CifarArchCap8MObjective(CifarArchCapObjective):
+    param_cap = 8_000_000

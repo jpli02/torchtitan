@@ -32,6 +32,11 @@ for _name, (_lr, _m, _wd) in {
 }.items():
     CONFIGS[_name] = ([_lr, _m, _wd] + _ARCH, None)
 CONFIGS["wd8_eff0.2_ls0.1"] = ([0.05, 0.75, 0.008, 6.0, 0.10, 1.0, 1.0, 0.0, 96.0, 3.0, 3.0], None)
+# Parameter-cap pilot (user, 2026-11-30: "参数量上限的NAS 先做预实验"): the informed LLM's training recipe on the largest
+# architectures that fit a 5M or an 8M parameter cap (counts from cifar_arch.ResNetCifar, 10 classes).
+_RECIPE = [0.12, 0.9, 0.0005, 6.0, 0.05, 1.0, 1.0, 0.0]
+for _w, _b, _k in [(40, 2, 3), (32, 3, 3), (64, 1, 3), (24, 2, 5), (48, 2, 3), (40, 3, 3), (32, 2, 5)]:
+    CONFIGS[f"cap_w{_w}b{_b}k{_k}"] = (_RECIPE + [float(_w), float(_b), float(_k)], None)
 
 ap = argparse.ArgumentParser()
 ap.add_argument("--epochs", type=int, required=True)
