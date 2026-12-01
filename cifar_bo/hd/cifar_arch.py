@@ -67,10 +67,17 @@ KNOBS = TRAIN_KNOBS + [
 
 
 def decode(params):
+    """The network and training settings a point stands for.
+
+    Rounds halves up. Until 2026-11-30 (commit 9942a2ab and earlier) this used Python's round(), which rounds halves to even:
+    GP-hedge's three grid levels for blocks_per_stage (1.5, 2.0, 2.5) all became 2, so in the runs under
+    boptim_scratch/cifar_arch_1125, cifar100_arch_1126 and cifar_arch_8ep_1130 the baseline never tried 1 or 3 blocks
+    (120 of 120 evaluations had 2) while the LLM could. Those results carry that handicap; rerun before using them.
+    """
     s = decode_train(params[:8])
     width, blocks, kernel = (float(v) for v in params[8:11])
-    s.update(base_width=int(8 * max(2, round(width / 8))), blocks_per_stage=int(min(3, max(1, round(blocks)))),
-             kernel_size=3 if kernel < 4.0 else 5)
+    s.update(base_width=int(8 * max(2, math.floor(width / 8 + 0.5))),
+             blocks_per_stage=int(min(3, max(1, math.floor(blocks + 0.5)))), kernel_size=3 if kernel < 4.0 else 5)
     return s
 
 

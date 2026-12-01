@@ -18,6 +18,8 @@ case "$OBJ" in
   cifar_hd) ROOT=${ROOT:-/home/jli199/boptim_scratch/cifar_hd_1123}; INFORMED=cifar_hd_informed.txt ;;
   cifar_arch) ROOT=${ROOT:-/home/jli199/boptim_scratch/cifar_arch_1125}; INFORMED=cifar_arch_informed.txt ;;
   cifar100_arch) ROOT=${ROOT:-/home/jli199/boptim_scratch/cifar100_arch_1126}; INFORMED=cifar100_arch_informed.txt ;;
+  # cifar_arch under a parameter cap: over-budget networks are not trained and score 0.10
+  cifar_arch_cap8m) ROOT=${ROOT:-/home/jli199/boptim_scratch/cifar_arch_cap8m_1130}; INFORMED=cifar_arch_cap8m_informed.txt ;;
   *) echo "unknown objective $OBJ"; exit 1 ;;
 esac
 # EPOCHS (default 10): training epochs per evaluation; any other value needs its own informed prompt
