@@ -42,6 +42,8 @@ unset BOPTIM_PROMPT_TEMPLATE GPT_REASONING_EFFORT
 case "$ARM" in
   gp10) OPT=(--optim gp_hedge --n_initial 10) ;;
   gp5) OPT=(--optim gp_hedge --n_initial 5) ;;
+  # GP-hedge warm-started at the textbook ResNet-18 recipe (run_hd.py DEFAULT_POINT): the default, 4 grid points, 5 GP steps
+  gp_warm) OPT=(--optim gp_warm --n_initial 5) ;;
   random) OPT=(--optim random) ;;
   luna_default) OPT=(--optim chatgpt --model gpt-6-luna) ;;
   luna_informed) OPT=(--optim chatgpt --model gpt-6-luna); export BOPTIM_PROMPT_TEMPLATE=$WT/cifar_bo/prompts/$INFORMED ;;

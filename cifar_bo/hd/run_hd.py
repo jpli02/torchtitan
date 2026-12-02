@@ -14,7 +14,7 @@ sys.path.insert(0, BOPTIM)
 
 import objective  # noqa: E402
 import optim  # noqa: E402
-from cifar_hd import CifarHDObjective, RandomSearch  # noqa: E402
+from cifar_hd import CifarHDObjective, GPWarmStart, RandomSearch  # noqa: E402
 from cifar_arch import (CifarArch100Objective, CifarArchCap5MObjective, CifarArchCap8MObjective,  # noqa: E402
                         CifarArchObjective)
 
@@ -22,6 +22,13 @@ OBJECTIVES = {"cifar_hd": CifarHDObjective, "cifar_arch": CifarArchObjective, "c
               "cifar_arch_cap5m": CifarArchCap5MObjective, "cifar_arch_cap8m": CifarArchCap8MObjective}
 objective.OBJECTIVE_REGISTRY.update(OBJECTIVES)
 optim.OPTIMIZER_REGISTRY["random"] = RandomSearch
+optim.OPTIMIZER_REGISTRY["gp_warm"] = GPWarmStart
+# The default configuration a warm-started GP evaluates first: the textbook ResNet-18 CIFAR recipe (SGD lr 0.1, momentum 0.9,
+# weight decay 5e-4, batch 128, no label smoothing / warm-up / Nesterov / mixup; width 64, 2 blocks, kernel 3 = ResNet-18).
+_RECIPE_8 = [0.1, 0.9, 5e-4, 7.0, 0.0, 0.0, 0.0, 0.0]
+DEFAULT_POINT = {"cifar_hd": _RECIPE_8}
+for _name in ("cifar_arch", "cifar100_arch", "cifar_arch_cap5m", "cifar_arch_cap8m"):
+    DEFAULT_POINT[_name] = _RECIPE_8 + [64.0, 2.0, 3.0]
 _build_objective, _build_optimizer = objective.build_objective, optim.build_optimizer
 
 
@@ -35,6 +42,8 @@ def build_objective(args, **kwargs):
 def build_optimizer(args, bounds, seed=None):
     if args.optim == "random":
         return RandomSearch(bounds, seed=seed)
+    if args.optim == "gp_warm":
+        return GPWarmStart(bounds, DEFAULT_POINT[args.objective], n_initial=args.n_initial, seed=seed, acq_func=args.acq)
     return _build_optimizer(args, bounds, seed=seed)
 
 

@@ -124,6 +124,37 @@ class CifarHDObjective(CifarObjective):
         return test_loss if self.metric == "test_loss" else train_loss
 
 
+class GPWarmStart(BaseOptimizer):
+    """GP-hedge whose first evaluation is a fixed default configuration, so the GP starts from the same textbook knowledge an
+    informed LLM brings (user, 2026-12-02: fairer baselines for the locked CIFAR-100 run). skopt counts every told point
+    against n_initial, so with n_initial = 5 the run is: the default, 4 of skopt's grid points, then 5 GP-chosen points."""
+
+    def __init__(self, bounds, default_point, n_initial: int = 5, seed=None, acq_func: str = "gp_hedge"):
+        from optim.gp_hedge import GPHedgeOptimizer
+        self.inner = GPHedgeOptimizer(bounds, n_initial=n_initial, acq_func=acq_func, seed=seed)
+        self.default = [float(v) for v in default_point]
+        assert len(self.default) == len(bounds) and all(lo <= v <= hi for v, (lo, hi) in zip(self.default, bounds))
+        self.n_initial, self.seed, self.started = n_initial, seed, False
+
+    def ask(self, n_points: int = 1) -> tuple:
+        if not self.started:
+            assert n_points == 1, "the warm start is one point"
+            return [list(self.default)], ""
+        return self.inner.ask(n_points)
+
+    def tell(self, x, y) -> tuple:
+        self.started = True
+        return self.inner.tell(x, y)
+
+    @property
+    def description(self) -> str:
+        return f"GP + gp_hedge, warm-started at a default configuration (n_initial {self.n_initial} incl. the default)"
+
+    @property
+    def setup_info(self) -> dict:
+        return {"default_point": self.default, "n_initial": self.n_initial, "seed": self.seed}
+
+
 class RandomSearch(BaseOptimizer):
     """Uniform random search inside the bounds; tell() is recorded but never used by ask()."""
 
