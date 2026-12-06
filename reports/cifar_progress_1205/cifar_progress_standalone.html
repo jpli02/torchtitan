@@ -1,0 +1,553 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>CIFAR LLM-BO 进展</title><script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script><style>:root{--color-fg:#1b1b1a; --color-fg-muted:#5f5e59; --color-bg:#fafaf8; --color-panel:#ffffff; --color-border-line:#e3e2dd;
+  --color-ok:#1baf7a; --color-warn:#d9a21b; --color-bad:#d64545;
+  --font-anthropic-sans: Inter, 'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', Arial, sans-serif;
+  --font-anthropic-serif: Georgia, 'Songti SC', 'Noto Serif CJK SC', serif;
+  --cds-font-size-caption:12px; --cds-font-size-body:15px; --cds-font-size-heading:20px; --cds-font-size-title:30px; --cds-font-weight-medium:600;
+  --cds-gap-xs:4px; --cds-gap-sm:8px; --cds-gap-md:12px; --cds-gap-lg:20px; --cds-gap-xl:32px; --cds-pad-md:12px; --cds-pad-lg:16px; --cds-radius:8px;
+  --cds-chart-muted:#a3a29c; --cds-chart-grid:#ecebe7; --cds-chart-axis:#c9c8c2; --cds-chart-reference:#8f8e88; --cds-text-secondary:#6b6a65;
+  --cds-surface-popover:#ffffff; --cds-border:#dddcd6; --cds-shadow-popover:0 2px 8px rgba(0,0,0,.12);
+  --c1:#2a78d6; --c2:#eb6834; --c3:#1baf7a; --c4:#8a5cd1;} body{margin:0;padding:24px 16px;background:var(--color-bg);font-family:var(--font-anthropic-sans);}</style><script>
+window.dash = (function () {
+  const DATA = {"curve": [{"key": "gp10|1", "arm_id": "gp10", "arm": "GP-hedge（n_initial 10，网格）", "k": "1", "mean_best_pct": "60.54", "n": "8"}, {"key": "gp10|2", "arm_id": "gp10", "arm": "GP-hedge（n_initial 10，网格）", "k": "2", "mean_best_pct": "61.93", "n": "8"}, {"key": "gp10|3", "arm_id": "gp10", "arm": "GP-hedge（n_initial 10，网格）", "k": "3", "mean_best_pct": "62.32", "n": "8"}, {"key": "gp10|4", "arm_id": "gp10", "arm": "GP-hedge（n_initial 10，网格）", "k": "4", "mean_best_pct": "62.97", "n": "8"}, {"key": "gp10|5", "arm_id": "gp10", "arm": "GP-hedge（n_initial 10，网格）", "k": "5", "mean_best_pct": "63.9", "n": "8"}, {"key": "gp10|6", "arm_id": "gp10", "arm": "GP-hedge（n_initial 10，网格）", "k": "6", "mean_best_pct": "64.22", "n": "8"}, {"key": "gp10|7", "arm_id": "gp10", "arm": "GP-hedge（n_initial 10，网格）", "k": "7", "mean_best_pct": "64.22", "n": "8"}, {"key": "gp10|8", "arm_id": "gp10", "arm": "GP-hedge（n_initial 10，网格）", "k": "8", "mean_best_pct": "64.55", "n": "8"}, {"key": "gp10|9", "arm_id": "gp10", "arm": "GP-hedge（n_initial 10，网格）", "k": "9", "mean_best_pct": "64.91", "n": "8"}, {"key": "gp10|10", "arm_id": "gp10", "arm": "GP-hedge（n_initial 10，网格）", "k": "10", "mean_best_pct": "65.02", "n": "8"}, {"key": "gp5|1", "arm_id": "gp5", "arm": "GP-hedge（n_initial 5）", "k": "1", "mean_best_pct": "62.38", "n": "8"}, {"key": "gp5|2", "arm_id": "gp5", "arm": "GP-hedge（n_initial 5）", "k": "2", "mean_best_pct": "63.55", "n": "8"}, {"key": "gp5|3", "arm_id": "gp5", "arm": "GP-hedge（n_initial 5）", "k": "3", "mean_best_pct": "63.87", "n": "8"}, {"key": "gp5|4", "arm_id": "gp5", "arm": "GP-hedge（n_initial 5）", "k": "4", "mean_best_pct": "64.46", "n": "8"}, {"key": "gp5|5", "arm_id": "gp5", "arm": "GP-hedge（n_initial 5）", "k": "5", "mean_best_pct": "64.67", "n": "8"}, {"key": "gp5|6", "arm_id": "gp5", "arm": "GP-hedge（n_initial 5）", "k": "6", "mean_best_pct": "64.67", "n": "8"}, {"key": "gp5|7", "arm_id": "gp5", "arm": "GP-hedge（n_initial 5）", "k": "7", "mean_best_pct": "64.67", "n": "8"}, {"key": "gp5|8", "arm_id": "gp5", "arm": "GP-hedge（n_initial 5）", "k": "8", "mean_best_pct": "64.82", "n": "8"}, {"key": "gp5|9", "arm_id": "gp5", "arm": "GP-hedge（n_initial 5）", "k": "9", "mean_best_pct": "64.84", "n": "8"}, {"key": "gp5|10", "arm_id": "gp5", "arm": "GP-hedge（n_initial 5）", "k": "10", "mean_best_pct": "65.07", "n": "8"}, {"key": "gp_warm|1", "arm_id": "gp_warm", "arm": "GP，从默认配方出发", "k": "1", "mean_best_pct": "63.48", "n": "8"}, {"key": "gp_warm|2", "arm_id": "gp_warm", "arm": "GP，从默认配方出发", "k": "2", "mean_best_pct": "64.01", "n": "8"}, {"key": "gp_warm|3", "arm_id": "gp_warm", "arm": "GP，从默认配方出发", "k": "3", "mean_best_pct": "64.27", "n": "8"}, {"key": "gp_warm|4", "arm_id": "gp_warm", "arm": "GP，从默认配方出发", "k": "4", "mean_best_pct": "64.94", "n": "8"}, {"key": "gp_warm|5", "arm_id": "gp_warm", "arm": "GP，从默认配方出发", "k": "5", "mean_best_pct": "64.94", "n": "8"}, {"key": "gp_warm|6", "arm_id": "gp_warm", "arm": "GP，从默认配方出发", "k": "6", "mean_best_pct": "65.58", "n": "8"}, {"key": "gp_warm|7", "arm_id": "gp_warm", "arm": "GP，从默认配方出发", "k": "7", "mean_best_pct": "65.87", "n": "8"}, {"key": "gp_warm|8", "arm_id": "gp_warm", "arm": "GP，从默认配方出发", "k": "8", "mean_best_pct": "65.93", "n": "8"}, {"key": "gp_warm|9", "arm_id": "gp_warm", "arm": "GP，从默认配方出发", "k": "9", "mean_best_pct": "65.93", "n": "8"}, {"key": "gp_warm|10", "arm_id": "gp_warm", "arm": "GP，从默认配方出发", "k": "10", "mean_best_pct": "66.17", "n": "8"}, {"key": "llm_informed|1", "arm_id": "llm_informed", "arm": "LLM informed", "k": "1", "mean_best_pct": "63.72", "n": "8"}, {"key": "llm_informed|2", "arm_id": "llm_informed", "arm": "LLM informed", "k": "2", "mean_best_pct": "67.14", "n": "8"}, {"key": "llm_informed|3", "arm_id": "llm_informed", "arm": "LLM informed", "k": "3", "mean_best_pct": "68.48", "n": "8"}, {"key": "llm_informed|4", "arm_id": "llm_informed", "arm": "LLM informed", "k": "4", "mean_best_pct": "69.28", "n": "8"}, {"key": "llm_informed|5", "arm_id": "llm_informed", "arm": "LLM informed", "k": "5", "mean_best_pct": "69.84", "n": "8"}, {"key": "llm_informed|6", "arm_id": "llm_informed", "arm": "LLM informed", "k": "6", "mean_best_pct": "70.17", "n": "8"}, {"key": "llm_informed|7", "arm_id": "llm_informed", "arm": "LLM informed", "k": "7", "mean_best_pct": "70.19", "n": "8"}, {"key": "llm_informed|8", "arm_id": "llm_informed", "arm": "LLM informed", "k": "8", "mean_best_pct": "70.37", "n": "8"}, {"key": "llm_informed|9", "arm_id": "llm_informed", "arm": "LLM informed", "k": "9", "mean_best_pct": "70.54", "n": "8"}, {"key": "llm_informed|10", "arm_id": "llm_informed", "arm": "LLM informed", "k": "10", "mean_best_pct": "70.54", "n": "8"}], "pilot": [{"key": "cap_w40b2k3|10", "config": "cap_w40b2k3", "epochs": "10", "width": "40", "blocks": "2", "kernel": "3", "batch": "64", "minutes": "1.6"}, {"key": "cap_w48b2k3|10", "config": "cap_w48b2k3", "epochs": "10", "width": "48", "blocks": "2", "kernel": "3", "batch": "64", "minutes": "1.6"}, {"key": "cap_w32b3k3|10", "config": "cap_w32b3k3", "epochs": "10", "width": "32", "blocks": "3", "kernel": "3", "batch": "64", "minutes": "1.8"}, {"key": "cap_w40b3k3|10", "config": "cap_w40b3k3", "epochs": "10", "width": "40", "blocks": "3", "kernel": "3", "batch": "64", "minutes": "2.0"}, {"key": "cap_w64b1k3|10", "config": "cap_w64b1k3", "epochs": "10", "width": "64", "blocks": "1", "kernel": "3", "batch": "64", "minutes": "1.4"}, {"key": "cap_w32b2k5|10", "config": "cap_w32b2k5", "epochs": "10", "width": "32", "blocks": "2", "kernel": "5", "batch": "64", "minutes": "1.6"}, {"key": "cap_w24b2k5|10", "config": "cap_w24b2k5", "epochs": "10", "width": "24", "blocks": "2", "kernel": "5", "batch": "64", "minutes": "1.5"}, {"key": "wd8_eff0.2|8", "config": "wd8_eff0.2", "epochs": "8", "width": "96", "blocks": "3", "kernel": "3", "batch": "64", "minutes": "2.9"}, {"key": "wd5_eff1.0|8", "config": "wd5_eff1.0", "epochs": "8", "width": "96", "blocks": "3", "kernel": "3", "batch": "64", "minutes": "2.8"}, {"key": "wd5_eff0.4|8", "config": "wd5_eff0.4", "epochs": "8", "width": "96", "blocks": "3", "kernel": "3", "batch": "64", "minutes": "2.8"}, {"key": "wd5_eff0.5|8", "config": "wd5_eff0.5", "epochs": "8", "width": "96", "blocks": "3", "kernel": "3", "batch": "64", "minutes": "2.7"}, {"key": "wd2_eff0.8|8", "config": "wd2_eff0.8", "epochs": "8", "width": "96", "blocks": "3", "kernel": "3", "batch": "64", "minutes": "2.8"}, {"key": "wd8_eff0.3|8", "config": "wd8_eff0.3", "epochs": "8", "width": "96", "blocks": "3", "kernel": "3", "batch": "64", "minutes": "2.7"}, {"key": "wd10_eff0.2|8", "config": "wd10_eff0.2", "epochs": "8", "width": "96", "blocks": "3", "kernel": "3", "batch": "64", "minutes": "2.9"}, {"key": "wd8_eff0.2_ls0.1|8", "config": "wd8_eff0.2_ls0.1", "epochs": "8", "width": "96", "blocks": "3", "kernel": "3", "batch": "64", "minutes": "2.8"}, {"key": "llm_w96|5", "config": "llm_w96", "epochs": "5", "width": "96", "blocks": "3", "kernel": "3", "batch": "64", "minutes": "1.9"}, {"key": "gp_s44|5", "config": "gp_s44", "epochs": "5", "width": "56", "blocks": "2", "kernel": "5", "batch": "108", "minutes": "1.0"}, {"key": "llm_w96|8", "config": "llm_w96", "epochs": "8", "width": "96", "blocks": "3", "kernel": "3", "batch": "64", "minutes": "3.0"}, {"key": "llm_w96|7", "config": "llm_w96", "epochs": "7", "width": "96", "blocks": "3", "kernel": "3", "batch": "64", "minutes": "2.5"}, {"key": "llm_w64|5", "config": "llm_w64", "epochs": "5", "width": "64", "blocks": "3", "kernel": "3", "batch": "64", "minutes": "1.3"}, {"key": "gp_s42|5", "config": "gp_s42", "epochs": "5", "width": "56", "blocks": "2", "kernel": "3", "batch": "181", "minutes": "0.7"}, {"key": "llm_w64|8", "config": "llm_w64", "epochs": "8", "width": "64", "blocks": "3", "kernel": "3", "batch": "64", "minutes": "2.2"}, {"key": "llm_w64|7", "config": "llm_w64", "epochs": "7", "width": "64", "blocks": "3", "kernel": "3", "batch": "64", "minutes": "1.8"}, {"key": "llm_w96|3", "config": "llm_w96", "epochs": "3", "width": "96", "blocks": "3", "kernel": "3", "batch": "64", "minutes": "1.2"}, {"key": "gp_s44|3", "config": "gp_s44", "epochs": "3", "width": "56", "blocks": "2", "kernel": "5", "batch": "108", "minutes": "0.6"}, {"key": "gp_s44|8", "config": "gp_s44", "epochs": "8", "width": "56", "blocks": "2", "kernel": "5", "batch": "108", "minutes": "1.6"}, {"key": "gp_s44|7", "config": "gp_s44", "epochs": "7", "width": "56", "blocks": "2", "kernel": "5", "batch": "108", "minutes": "1.4"}, {"key": "llm_w64|3", "config": "llm_w64", "epochs": "3", "width": "64", "blocks": "3", "kernel": "3", "batch": "64", "minutes": "0.9"}, {"key": "gp_s42|3", "config": "gp_s42", "epochs": "3", "width": "56", "blocks": "2", "kernel": "3", "batch": "181", "minutes": "0.5"}, {"key": "gp_s42|8", "config": "gp_s42", "epochs": "8", "width": "56", "blocks": "2", "kernel": "3", "batch": "181", "minutes": "1.3"}, {"key": "gp_s42|7", "config": "gp_s42", "epochs": "7", "width": "56", "blocks": "2", "kernel": "3", "batch": "181", "minutes": "1.1"}], "prices": [{"model": "gpt-6-luna", "usd_per_m_input": "0.1", "usd_per_m_output": "0.5"}, {"model": "gpt-6.2-sol", "usd_per_m_input": "2.0", "usd_per_m_output": "10.0"}], "runs": [{"key": "s3|gp10|42", "setting_id": "s3", "setting": "CIFAR-10 · 3 维 · 10 epoch", "arm_id": "gp10", "arm": "GP-hedge（n_initial 10，网格）", "seed": "42", "best_pct": "90.9"}, {"key": "s3|gp10|43", "setting_id": "s3", "setting": "CIFAR-10 · 3 维 · 10 epoch", "arm_id": "gp10", "arm": "GP-hedge（n_initial 10，网格）", "seed": "43", "best_pct": "90.67"}, {"key": "s3|gp10|44", "setting_id": "s3", "setting": "CIFAR-10 · 3 维 · 10 epoch", "arm_id": "gp10", "arm": "GP-hedge（n_initial 10，网格）", "seed": "44", "best_pct": "90.62"}, {"key": "s3|gp10|45", "setting_id": "s3", "setting": "CIFAR-10 · 3 维 · 10 epoch", "arm_id": "gp10", "arm": "GP-hedge（n_initial 10，网格）", "seed": "45", "best_pct": "90.5"}, {"key": "s3|gp10|46", "setting_id": "s3", "setting": "CIFAR-10 · 3 维 · 10 epoch", "arm_id": "gp10", "arm": "GP-hedge（n_initial 10，网格）", "seed": "46", "best_pct": "90.14"}, {"key": "s3|gp10|47", "setting_id": "s3", "setting": "CIFAR-10 · 3 维 · 10 epoch", "arm_id": "gp10", "arm": "GP-hedge（n_initial 10，网格）", "seed": "47", "best_pct": "90.96"}, {"key": "s3|gp10|48", "setting_id": "s3", "setting": "CIFAR-10 · 3 维 · 10 epoch", "arm_id": "gp10", "arm": "GP-hedge（n_initial 10，网格）", "seed": "48", "best_pct": "90.45"}, {"key": "s3|gp10|49", "setting_id": "s3", "setting": "CIFAR-10 · 3 维 · 10 epoch", "arm_id": "gp10", "arm": "GP-hedge（n_initial 10，网格）", "seed": "49", "best_pct": "90.73"}, {"key": "s3|llm_blackbox|42", "setting_id": "s3", "setting": "CIFAR-10 · 3 维 · 10 epoch", "arm_id": "llm_blackbox", "arm": "LLM 黑盒（原 prompt）", "seed": "42", "best_pct": "90.41"}, {"key": "s3|llm_blackbox|43", "setting_id": "s3", "setting": "CIFAR-10 · 3 维 · 10 epoch", "arm_id": "llm_blackbox", "arm": "LLM 黑盒（原 prompt）", "seed": "43", "best_pct": "91.0"}, {"key": "s3|llm_blackbox|44", "setting_id": "s3", "setting": "CIFAR-10 · 3 维 · 10 epoch", "arm_id": "llm_blackbox", "arm": "LLM 黑盒（原 prompt）", "seed": "44", "best_pct": "90.76"}, {"key": "s3|llm_blackbox|45", "setting_id": "s3", "setting": "CIFAR-10 · 3 维 · 10 epoch", "arm_id": "llm_blackbox", "arm": "LLM 黑盒（原 prompt）", "seed": "45", "best_pct": "90.56"}, {"key": "s3|llm_blackbox|46", "setting_id": "s3", "setting": "CIFAR-10 · 3 维 · 10 epoch", "arm_id": "llm_blackbox", "arm": "LLM 黑盒（原 prompt）", "seed": "46", "best_pct": "89.98"}, {"key": "s3|llm_blackbox|47", "setting_id": "s3", "setting": "CIFAR-10 · 3 维 · 10 epoch", "arm_id": "llm_blackbox", "arm": "LLM 黑盒（原 prompt）", "seed": "47", "best_pct": "90.8"}, {"key": "s3|llm_blackbox|48", "setting_id": "s3", "setting": "CIFAR-10 · 3 维 · 10 epoch", "arm_id": "llm_blackbox", "arm": "LLM 黑盒（原 prompt）", "seed": "48", "best_pct": "91.01"}, {"key": "s3|llm_blackbox|49", "setting_id": "s3", "setting": "CIFAR-10 · 3 维 · 10 epoch", "arm_id": "llm_blackbox", "arm": "LLM 黑盒（原 prompt）", "seed": "49", "best_pct": "89.76"}, {"key": "s3|llm_informed|42", "setting_id": "s3", "setting": "CIFAR-10 · 3 维 · 10 epoch", "arm_id": "llm_informed", "arm": "LLM informed", "seed": "42", "best_pct": "90.4"}, {"key": "s3|llm_informed|43", "setting_id": "s3", "setting": "CIFAR-10 · 3 维 · 10 epoch", "arm_id": "llm_informed", "arm": "LLM informed", "seed": "43", "best_pct": "90.19"}, {"key": "s3|llm_informed|44", "setting_id": "s3", "setting": "CIFAR-10 · 3 维 · 10 epoch", "arm_id": "llm_informed", "arm": "LLM informed", "seed": "44", "best_pct": "87.3"}, {"key": "s3|llm_informed|45", "setting_id": "s3", "setting": "CIFAR-10 · 3 维 · 10 epoch", "arm_id": "llm_informed", "arm": "LLM informed", "seed": "45", "best_pct": "88.22"}, {"key": "s8|gp10|42", "setting_id": "s8", "setting": "CIFAR-10 · 8 维 · 10 epoch", "arm_id": "gp10", "arm": "GP-hedge（n_initial 10，网格）", "seed": "42", "best_pct": "90.89"}, {"key": "s8|gp10|43", "setting_id": "s8", "setting": "CIFAR-10 · 8 维 · 10 epoch", "arm_id": "gp10", "arm": "GP-hedge（n_initial 10，网格）", "seed": "43", "best_pct": "89.61"}, {"key": "s8|gp10|44", "setting_id": "s8", "setting": "CIFAR-10 · 8 维 · 10 epoch", "arm_id": "gp10", "arm": "GP-hedge（n_initial 10，网格）", "seed": "44", "best_pct": "89.59"}, {"key": "s8|gp10|45", "setting_id": "s8", "setting": "CIFAR-10 · 8 维 · 10 epoch", "arm_id": "gp10", "arm": "GP-hedge（n_initial 10，网格）", "seed": "45", "best_pct": "90.24"}, {"key": "s8|llm_blackbox|42", "setting_id": "s8", "setting": "CIFAR-10 · 8 维 · 10 epoch", "arm_id": "llm_blackbox", "arm": "LLM 黑盒（原 prompt）", "seed": "42", "best_pct": "90.0"}, {"key": "s8|llm_blackbox|43", "setting_id": "s8", "setting": "CIFAR-10 · 8 维 · 10 epoch", "arm_id": "llm_blackbox", "arm": "LLM 黑盒（原 prompt）", "seed": "43", "best_pct": "89.61"}, {"key": "s8|llm_blackbox|44", "setting_id": "s8", "setting": "CIFAR-10 · 8 维 · 10 epoch", "arm_id": "llm_blackbox", "arm": "LLM 黑盒（原 prompt）", "seed": "44", "best_pct": "89.76"}, {"key": "s8|llm_blackbox|45", "setting_id": "s8", "setting": "CIFAR-10 · 8 维 · 10 epoch", "arm_id": "llm_blackbox", "arm": "LLM 黑盒（原 prompt）", "seed": "45", "best_pct": "90.1"}, {"key": "s8|llm_informed|42", "setting_id": "s8", "setting": "CIFAR-10 · 8 维 · 10 epoch", "arm_id": "llm_informed", "arm": "LLM informed", "seed": "42", "best_pct": "90.89"}, {"key": "s8|llm_informed|43", "setting_id": "s8", "setting": "CIFAR-10 · 8 维 · 10 epoch", "arm_id": "llm_informed", "arm": "LLM informed", "seed": "43", "best_pct": "90.84"}, {"key": "s8|llm_informed|44", "setting_id": "s8", "setting": "CIFAR-10 · 8 维 · 10 epoch", "arm_id": "llm_informed", "arm": "LLM informed", "seed": "44", "best_pct": "90.97"}, {"key": "s8|llm_informed|45", "setting_id": "s8", "setting": "CIFAR-10 · 8 维 · 10 epoch", "arm_id": "llm_informed", "arm": "LLM informed", "seed": "45", "best_pct": "91.01"}, {"key": "s11|gp10|42", "setting_id": "s11", "setting": "CIFAR-10 · 11 维 · 10 epoch", "arm_id": "gp10", "arm": "GP-hedge（n_initial 10，网格）", "seed": "42", "best_pct": "90.38"}, {"key": "s11|gp10|43", "setting_id": "s11", "setting": "CIFAR-10 · 11 维 · 10 epoch", "arm_id": "gp10", "arm": "GP-hedge（n_initial 10，网格）", "seed": "43", "best_pct": "90.41"}, {"key": "s11|gp10|44", "setting_id": "s11", "setting": "CIFAR-10 · 11 维 · 10 epoch", "arm_id": "gp10", "arm": "GP-hedge（n_initial 10，网格）", "seed": "44", "best_pct": "90.59"}, {"key": "s11|gp10|45", "setting_id": "s11", "setting": "CIFAR-10 · 11 维 · 10 epoch", "arm_id": "gp10", "arm": "GP-hedge（n_initial 10，网格）", "seed": "45", "best_pct": "90.26"}, {"key": "s11|llm_blackbox|42", "setting_id": "s11", "setting": "CIFAR-10 · 11 维 · 10 epoch", "arm_id": "llm_blackbox", "arm": "LLM 黑盒（原 prompt）", "seed": "42", "best_pct": "90.55"}, {"key": "s11|llm_blackbox|43", "setting_id": "s11", "setting": "CIFAR-10 · 11 维 · 10 epoch", "arm_id": "llm_blackbox", "arm": "LLM 黑盒（原 prompt）", "seed": "43", "best_pct": "90.26"}, {"key": "s11|llm_blackbox|44", "setting_id": "s11", "setting": "CIFAR-10 · 11 维 · 10 epoch", "arm_id": "llm_blackbox", "arm": "LLM 黑盒（原 prompt）", "seed": "44", "best_pct": "90.04"}, {"key": "s11|llm_blackbox|45", "setting_id": "s11", "setting": "CIFAR-10 · 11 维 · 10 epoch", "arm_id": "llm_blackbox", "arm": "LLM 黑盒（原 prompt）", "seed": "45", "best_pct": "90.17"}, {"key": "s11|llm_informed|42", "setting_id": "s11", "setting": "CIFAR-10 · 11 维 · 10 epoch", "arm_id": "llm_informed", "arm": "LLM informed", "seed": "42", "best_pct": "91.37"}, {"key": "s11|llm_informed|43", "setting_id": "s11", "setting": "CIFAR-10 · 11 维 · 10 epoch", "arm_id": "llm_informed", "arm": "LLM informed", "seed": "43", "best_pct": "91.42"}, {"key": "s11|llm_informed|44", "setting_id": "s11", "setting": "CIFAR-10 · 11 维 · 10 epoch", "arm_id": "llm_informed", "arm": "LLM informed", "seed": "44", "best_pct": "91.4"}, {"key": "s11|llm_informed|45", "setting_id": "s11", "setting": "CIFAR-10 · 11 维 · 10 epoch", "arm_id": "llm_informed", "arm": "LLM informed", "seed": "45", "best_pct": "91.17"}, {"key": "s11e8|gp10|42", "setting_id": "s11e8", "setting": "CIFAR-10 · 11 维 · 8 epoch", "arm_id": "gp10", "arm": "GP-hedge（n_initial 10，网格）", "seed": "42", "best_pct": "89.23"}, {"key": "s11e8|gp10|43", "setting_id": "s11e8", "setting": "CIFAR-10 · 11 维 · 8 epoch", "arm_id": "gp10", "arm": "GP-hedge（n_initial 10，网格）", "seed": "43", "best_pct": "89.1"}, {"key": "s11e8|gp10|44", "setting_id": "s11e8", "setting": "CIFAR-10 · 11 维 · 8 epoch", "arm_id": "gp10", "arm": "GP-hedge（n_initial 10，网格）", "seed": "44", "best_pct": "89.45"}, {"key": "s11e8|gp10|45", "setting_id": "s11e8", "setting": "CIFAR-10 · 11 维 · 8 epoch", "arm_id": "gp10", "arm": "GP-hedge（n_initial 10，网格）", "seed": "45", "best_pct": "88.93"}, {"key": "s11e8|llm_blackbox|42", "setting_id": "s11e8", "setting": "CIFAR-10 · 11 维 · 8 epoch", "arm_id": "llm_blackbox", "arm": "LLM 黑盒（原 prompt）", "seed": "42", "best_pct": "89.05"}, {"key": "s11e8|llm_blackbox|43", "setting_id": "s11e8", "setting": "CIFAR-10 · 11 维 · 8 epoch", "arm_id": "llm_blackbox", "arm": "LLM 黑盒（原 prompt）", "seed": "43", "best_pct": "88.78"}, {"key": "s11e8|llm_blackbox|44", "setting_id": "s11e8", "setting": "CIFAR-10 · 11 维 · 8 epoch", "arm_id": "llm_blackbox", "arm": "LLM 黑盒（原 prompt）", "seed": "44", "best_pct": "89.84"}, {"key": "s11e8|llm_blackbox|45", "setting_id": "s11e8", "setting": "CIFAR-10 · 11 维 · 8 epoch", "arm_id": "llm_blackbox", "arm": "LLM 黑盒（原 prompt）", "seed": "45", "best_pct": "88.69"}, {"key": "s11e8|llm_informed|42", "setting_id": "s11e8", "setting": "CIFAR-10 · 11 维 · 8 epoch", "arm_id": "llm_informed", "arm": "LLM informed", "seed": "42", "best_pct": "90.45"}, {"key": "s11e8|llm_informed|43", "setting_id": "s11e8", "setting": "CIFAR-10 · 11 维 · 8 epoch", "arm_id": "llm_informed", "arm": "LLM informed", "seed": "43", "best_pct": "90.2"}, {"key": "s11e8|llm_informed|44", "setting_id": "s11e8", "setting": "CIFAR-10 · 11 维 · 8 epoch", "arm_id": "llm_informed", "arm": "LLM informed", "seed": "44", "best_pct": "89.69"}, {"key": "s11e8|llm_informed|45", "setting_id": "s11e8", "setting": "CIFAR-10 · 11 维 · 8 epoch", "arm_id": "llm_informed", "arm": "LLM informed", "seed": "45", "best_pct": "89.99"}, {"key": "c100|gp10|42", "setting_id": "c100", "setting": "CIFAR-100 · 11 维 · seed 42–45", "arm_id": "gp10", "arm": "GP-hedge（n_initial 10，网格）", "seed": "42", "best_pct": "65.23"}, {"key": "c100|gp10|43", "setting_id": "c100", "setting": "CIFAR-100 · 11 维 · seed 42–45", "arm_id": "gp10", "arm": "GP-hedge（n_initial 10，网格）", "seed": "43", "best_pct": "66.56"}, {"key": "c100|gp10|44", "setting_id": "c100", "setting": "CIFAR-100 · 11 维 · seed 42–45", "arm_id": "gp10", "arm": "GP-hedge（n_initial 10，网格）", "seed": "44", "best_pct": "65.62"}, {"key": "c100|gp10|45", "setting_id": "c100", "setting": "CIFAR-100 · 11 维 · seed 42–45", "arm_id": "gp10", "arm": "GP-hedge（n_initial 10，网格）", "seed": "45", "best_pct": "67.38"}, {"key": "c100|llm_blackbox|42", "setting_id": "c100", "setting": "CIFAR-100 · 11 维 · seed 42–45", "arm_id": "llm_blackbox", "arm": "LLM 黑盒（原 prompt）", "seed": "42", "best_pct": "65.41"}, {"key": "c100|llm_blackbox|43", "setting_id": "c100", "setting": "CIFAR-100 · 11 维 · seed 42–45", "arm_id": "llm_blackbox", "arm": "LLM 黑盒（原 prompt）", "seed": "43", "best_pct": "66.42"}, {"key": "c100|llm_blackbox|44", "setting_id": "c100", "setting": "CIFAR-100 · 11 维 · seed 42–45", "arm_id": "llm_blackbox", "arm": "LLM 黑盒（原 prompt）", "seed": "44", "best_pct": "63.99"}, {"key": "c100|llm_blackbox|45", "setting_id": "c100", "setting": "CIFAR-100 · 11 维 · seed 42–45", "arm_id": "llm_blackbox", "arm": "LLM 黑盒（原 prompt）", "seed": "45", "best_pct": "66.17"}, {"key": "c100|llm_informed|42", "setting_id": "c100", "setting": "CIFAR-100 · 11 维 · seed 42–45", "arm_id": "llm_informed", "arm": "LLM informed", "seed": "42", "best_pct": "71.14"}, {"key": "c100|llm_informed|43", "setting_id": "c100", "setting": "CIFAR-100 · 11 维 · seed 42–45", "arm_id": "llm_informed", "arm": "LLM informed", "seed": "43", "best_pct": "70.06"}, {"key": "c100|llm_informed|44", "setting_id": "c100", "setting": "CIFAR-100 · 11 维 · seed 42–45", "arm_id": "llm_informed", "arm": "LLM informed", "seed": "44", "best_pct": "69.57"}, {"key": "c100|llm_informed|45", "setting_id": "c100", "setting": "CIFAR-100 · 11 维 · seed 42–45", "arm_id": "llm_informed", "arm": "LLM informed", "seed": "45", "best_pct": "70.71"}, {"key": "c100L|gp10|46", "setting_id": "c100L", "setting": "CIFAR-100 · 11 维 · 锁定，新 seed 46–53", "arm_id": "gp10", "arm": "GP-hedge（n_initial 10，网格）", "seed": "46", "best_pct": "65.61"}, {"key": "c100L|gp10|47", "setting_id": "c100L", "setting": "CIFAR-100 · 11 维 · 锁定，新 seed 46–53", "arm_id": "gp10", "arm": "GP-hedge（n_initial 10，网格）", "seed": "47", "best_pct": "65.99"}, {"key": "c100L|gp10|48", "setting_id": "c100L", "setting": "CIFAR-100 · 11 维 · 锁定，新 seed 46–53", "arm_id": "gp10", "arm": "GP-hedge（n_initial 10，网格）", "seed": "48", "best_pct": "65.01"}, {"key": "c100L|gp10|49", "setting_id": "c100L", "setting": "CIFAR-100 · 11 维 · 锁定，新 seed 46–53", "arm_id": "gp10", "arm": "GP-hedge（n_initial 10，网格）", "seed": "49", "best_pct": "64.92"}, {"key": "c100L|gp10|50", "setting_id": "c100L", "setting": "CIFAR-100 · 11 维 · 锁定，新 seed 46–53", "arm_id": "gp10", "arm": "GP-hedge（n_initial 10，网格）", "seed": "50", "best_pct": "63.65"}, {"key": "c100L|gp10|51", "setting_id": "c100L", "setting": "CIFAR-100 · 11 维 · 锁定，新 seed 46–53", "arm_id": "gp10", "arm": "GP-hedge（n_initial 10，网格）", "seed": "51", "best_pct": "67.93"}, {"key": "c100L|gp10|52", "setting_id": "c100L", "setting": "CIFAR-100 · 11 维 · 锁定，新 seed 46–53", "arm_id": "gp10", "arm": "GP-hedge（n_initial 10，网格）", "seed": "52", "best_pct": "64.33"}, {"key": "c100L|gp10|53", "setting_id": "c100L", "setting": "CIFAR-100 · 11 维 · 锁定，新 seed 46–53", "arm_id": "gp10", "arm": "GP-hedge（n_initial 10，网格）", "seed": "53", "best_pct": "62.7"}, {"key": "c100L|gp5|46", "setting_id": "c100L", "setting": "CIFAR-100 · 11 维 · 锁定，新 seed 46–53", "arm_id": "gp5", "arm": "GP-hedge（n_initial 5）", "seed": "46", "best_pct": "63.03"}, {"key": "c100L|gp5|47", "setting_id": "c100L", "setting": "CIFAR-100 · 11 维 · 锁定，新 seed 46–53", "arm_id": "gp5", "arm": "GP-hedge（n_initial 5）", "seed": "47", "best_pct": "67.07"}, {"key": "c100L|gp5|48", "setting_id": "c100L", "setting": "CIFAR-100 · 11 维 · 锁定，新 seed 46–53", "arm_id": "gp5", "arm": "GP-hedge（n_initial 5）", "seed": "48", "best_pct": "64.43"}, {"key": "c100L|gp5|49", "setting_id": "c100L", "setting": "CIFAR-100 · 11 维 · 锁定，新 seed 46–53", "arm_id": "gp5", "arm": "GP-hedge（n_initial 5）", "seed": "49", "best_pct": "66.46"}, {"key": "c100L|gp5|50", "setting_id": "c100L", "setting": "CIFAR-100 · 11 维 · 锁定，新 seed 46–53", "arm_id": "gp5", "arm": "GP-hedge（n_initial 5）", "seed": "50", "best_pct": "65.65"}, {"key": "c100L|gp5|51", "setting_id": "c100L", "setting": "CIFAR-100 · 11 维 · 锁定，新 seed 46–53", "arm_id": "gp5", "arm": "GP-hedge（n_initial 5）", "seed": "51", "best_pct": "64.45"}, {"key": "c100L|gp5|52", "setting_id": "c100L", "setting": "CIFAR-100 · 11 维 · 锁定，新 seed 46–53", "arm_id": "gp5", "arm": "GP-hedge（n_initial 5）", "seed": "52", "best_pct": "66.51"}, {"key": "c100L|gp5|53", "setting_id": "c100L", "setting": "CIFAR-100 · 11 维 · 锁定，新 seed 46–53", "arm_id": "gp5", "arm": "GP-hedge（n_initial 5）", "seed": "53", "best_pct": "62.96"}, {"key": "c100L|gp_warm|46", "setting_id": "c100L", "setting": "CIFAR-100 · 11 维 · 锁定，新 seed 46–53", "arm_id": "gp_warm", "arm": "GP，从默认配方出发", "seed": "46", "best_pct": "65.56"}, {"key": "c100L|gp_warm|47", "setting_id": "c100L", "setting": "CIFAR-100 · 11 维 · 锁定，新 seed 46–53", "arm_id": "gp_warm", "arm": "GP，从默认配方出发", "seed": "47", "best_pct": "67.53"}, {"key": "c100L|gp_warm|48", "setting_id": "c100L", "setting": "CIFAR-100 · 11 维 · 锁定，新 seed 46–53", "arm_id": "gp_warm", "arm": "GP，从默认配方出发", "seed": "48", "best_pct": "64.43"}, {"key": "c100L|gp_warm|49", "setting_id": "c100L", "setting": "CIFAR-100 · 11 维 · 锁定，新 seed 46–53", "arm_id": "gp_warm", "arm": "GP，从默认配方出发", "seed": "49", "best_pct": "67.94"}, {"key": "c100L|gp_warm|50", "setting_id": "c100L", "setting": "CIFAR-100 · 11 维 · 锁定，新 seed 46–53", "arm_id": "gp_warm", "arm": "GP，从默认配方出发", "seed": "50", "best_pct": "66.17"}, {"key": "c100L|gp_warm|51", "setting_id": "c100L", "setting": "CIFAR-100 · 11 维 · 锁定，新 seed 46–53", "arm_id": "gp_warm", "arm": "GP，从默认配方出发", "seed": "51", "best_pct": "63.69"}, {"key": "c100L|gp_warm|52", "setting_id": "c100L", "setting": "CIFAR-100 · 11 维 · 锁定，新 seed 46–53", "arm_id": "gp_warm", "arm": "GP，从默认配方出发", "seed": "52", "best_pct": "68.87"}, {"key": "c100L|gp_warm|53", "setting_id": "c100L", "setting": "CIFAR-100 · 11 维 · 锁定，新 seed 46–53", "arm_id": "gp_warm", "arm": "GP，从默认配方出发", "seed": "53", "best_pct": "65.2"}, {"key": "c100L|llm_informed|46", "setting_id": "c100L", "setting": "CIFAR-100 · 11 维 · 锁定，新 seed 46–53", "arm_id": "llm_informed", "arm": "LLM informed", "seed": "46", "best_pct": "69.98"}, {"key": "c100L|llm_informed|47", "setting_id": "c100L", "setting": "CIFAR-100 · 11 维 · 锁定，新 seed 46–53", "arm_id": "llm_informed", "arm": "LLM informed", "seed": "47", "best_pct": "70.34"}, {"key": "c100L|llm_informed|48", "setting_id": "c100L", "setting": "CIFAR-100 · 11 维 · 锁定，新 seed 46–53", "arm_id": "llm_informed", "arm": "LLM informed", "seed": "48", "best_pct": "70.88"}, {"key": "c100L|llm_informed|49", "setting_id": "c100L", "setting": "CIFAR-100 · 11 维 · 锁定，新 seed 46–53", "arm_id": "llm_informed", "arm": "LLM informed", "seed": "49", "best_pct": "70.75"}, {"key": "c100L|llm_informed|50", "setting_id": "c100L", "setting": "CIFAR-100 · 11 维 · 锁定，新 seed 46–53", "arm_id": "llm_informed", "arm": "LLM informed", "seed": "50", "best_pct": "70.84"}, {"key": "c100L|llm_informed|51", "setting_id": "c100L", "setting": "CIFAR-100 · 11 维 · 锁定，新 seed 46–53", "arm_id": "llm_informed", "arm": "LLM informed", "seed": "51", "best_pct": "70.49"}, {"key": "c100L|llm_informed|52", "setting_id": "c100L", "setting": "CIFAR-100 · 11 维 · 锁定，新 seed 46–53", "arm_id": "llm_informed", "arm": "LLM informed", "seed": "52", "best_pct": "70.0"}, {"key": "c100L|llm_informed|53", "setting_id": "c100L", "setting": "CIFAR-100 · 11 维 · 锁定，新 seed 46–53", "arm_id": "llm_informed", "arm": "LLM informed", "seed": "53", "best_pct": "71.05"}], "tokens": [{"key": "t1", "sample": "CIFAR-100 11 knobs, informed", "iteration": "1", "prompt_tokens": "1065", "completion_tokens": "620", "reasoning_tokens": "419", "seconds": "6.3"}, {"key": "t2", "sample": "CIFAR-100 11 knobs, informed", "iteration": "5", "prompt_tokens": "1418", "completion_tokens": "817", "reasoning_tokens": "583", "seconds": "6.1"}, {"key": "t3", "sample": "CIFAR-100 11 knobs, informed", "iteration": "10", "prompt_tokens": "1788", "completion_tokens": "985", "reasoning_tokens": "745", "seconds": "7.3"}, {"key": "t4", "sample": "CIFAR-100 11 knobs, informed", "iteration": "10", "prompt_tokens": "1788", "completion_tokens": "1552", "reasoning_tokens": "1290", "seconds": "11.4"}, {"key": "t5", "sample": "CIFAR-100 11 knobs, shipped prompt", "iteration": "1", "prompt_tokens": "564", "completion_tokens": "292", "reasoning_tokens": "161", "seconds": "2.5"}, {"key": "t6", "sample": "CIFAR-100 11 knobs, shipped prompt", "iteration": "10", "prompt_tokens": "1285", "completion_tokens": "700", "reasoning_tokens": "534", "seconds": "4.9"}, {"key": "t7", "sample": "CIFAR-10 3 knobs, shipped prompt", "iteration": "1", "prompt_tokens": "452", "completion_tokens": "127", "reasoning_tokens": "42", "seconds": "1.3"}, {"key": "t8", "sample": "CIFAR-10 3 knobs, shipped prompt", "iteration": "10", "prompt_tokens": "701", "completion_tokens": "426", "reasoning_tokens": "268", "seconds": "3.2"}], "wallclock": [{"key": "s3|gp10", "setting_id": "s3", "setting": "CIFAR-10 · 3 维", "arm_id": "gp10", "arm": "GP-hedge（n_initial 10，网格）", "jobs_per_gpu": "2-3", "jobs_num": "2.5", "n_trajectories": "8", "wall_min_median": "37.8", "wall_min_low": "19.1", "wall_min_high": "49.4"}, {"key": "s3|llm_blackbox", "setting_id": "s3", "setting": "CIFAR-10 · 3 维", "arm_id": "llm_blackbox", "arm": "LLM 黑盒（原 prompt）", "jobs_per_gpu": "2-3", "jobs_num": "2.5", "n_trajectories": "8", "wall_min_median": "35.2", "wall_min_low": "23.9", "wall_min_high": "49.7"}, {"key": "s3|llm_informed", "setting_id": "s3", "setting": "CIFAR-10 · 3 维", "arm_id": "llm_informed", "arm": "LLM informed", "jobs_per_gpu": "2-3", "jobs_num": "2.5", "n_trajectories": "4", "wall_min_median": "43.1", "wall_min_low": "35.1", "wall_min_high": "51.1"}, {"key": "s3|llm_sol62", "setting_id": "s3", "setting": "CIFAR-10 · 3 维", "arm_id": "llm_sol62", "arm": "LLM 黑盒（gpt-6.2-sol）", "jobs_per_gpu": "2-3", "jobs_num": "2.5", "n_trajectories": "4", "wall_min_median": "46.0", "wall_min_low": "33.9", "wall_min_high": "49.8"}, {"key": "s11|gp10", "setting_id": "s11", "setting": "CIFAR-10 · 11 维", "arm_id": "gp10", "arm": "GP-hedge（n_initial 10，网格）", "jobs_per_gpu": "3", "jobs_num": "3", "n_trajectories": "4", "wall_min_median": "69.9", "wall_min_low": "48.4", "wall_min_high": "72.8"}, {"key": "s11|llm_blackbox", "setting_id": "s11", "setting": "CIFAR-10 · 11 维", "arm_id": "llm_blackbox", "arm": "LLM 黑盒（原 prompt）", "jobs_per_gpu": "3", "jobs_num": "3", "n_trajectories": "4", "wall_min_median": "57.4", "wall_min_low": "44.3", "wall_min_high": "74.9"}, {"key": "s11|llm_informed", "setting_id": "s11", "setting": "CIFAR-10 · 11 维", "arm_id": "llm_informed", "arm": "LLM informed", "jobs_per_gpu": "2-3", "jobs_num": "2.5", "n_trajectories": "4", "wall_min_median": "47.9", "wall_min_low": "40.2", "wall_min_high": "73.1"}, {"key": "s11|random", "setting_id": "s11", "setting": "CIFAR-10 · 11 维", "arm_id": "random", "arm": "随机搜索", "jobs_per_gpu": "2-3", "jobs_num": "2.5", "n_trajectories": "4", "wall_min_median": "34.0", "wall_min_low": "27.2", "wall_min_high": "41.0"}, {"key": "c100|gp10", "setting_id": "c100", "setting": "CIFAR-100 · 11 维", "arm_id": "gp10", "arm": "GP-hedge（n_initial 10，网格）", "jobs_per_gpu": "2", "jobs_num": "2", "n_trajectories": "8", "wall_min_median": "37.4", "wall_min_low": "31.4", "wall_min_high": "56.7"}, {"key": "c100|gp5", "setting_id": "c100", "setting": "CIFAR-100 · 11 维", "arm_id": "gp5", "arm": "GP-hedge（n_initial 5）", "jobs_per_gpu": "2", "jobs_num": "2", "n_trajectories": "8", "wall_min_median": "33.1", "wall_min_low": "26.9", "wall_min_high": "42.9"}, {"key": "c100|gp_warm", "setting_id": "c100", "setting": "CIFAR-100 · 11 维", "arm_id": "gp_warm", "arm": "GP，从默认配方出发", "jobs_per_gpu": "2", "jobs_num": "2", "n_trajectories": "8", "wall_min_median": "34.8", "wall_min_low": "19.7", "wall_min_high": "57.3"}, {"key": "c100|llm_informed", "setting_id": "c100", "setting": "CIFAR-100 · 11 维", "arm_id": "llm_informed", "arm": "LLM informed", "jobs_per_gpu": "2", "jobs_num": "2", "n_trajectories": "8", "wall_min_median": "46.0", "wall_min_low": "35.0", "wall_min_high": "73.2"}, {"key": "c100|random", "setting_id": "c100", "setting": "CIFAR-100 · 11 维", "arm_id": "random", "arm": "随机搜索", "jobs_per_gpu": "2", "jobs_num": "2", "n_trajectories": "4", "wall_min_median": "27.4", "wall_min_low": "25.8", "wall_min_high": "28.5"}, {"key": "c100|llm_blackbox", "setting_id": "c100", "setting": "CIFAR-100 · 11 维", "arm_id": "llm_blackbox", "arm": "LLM 黑盒（原 prompt）", "jobs_per_gpu": "3", "jobs_num": "3", "n_trajectories": "4", "wall_min_median": "61.5", "wall_min_low": "46.3", "wall_min_high": "62.0"}]};
+  const draws = {};
+  return {
+    colors: ['var(--c1)', 'var(--c2)', 'var(--c3)', 'var(--c4)'],
+    data: function (id) { return DATA[id] ? {status: 'ok', data: DATA[id]} : {status: 'missing', data: []}; },
+    calc: function (id, spec) { DATA[id] = spec.fn.apply(null, spec.inputs.map(function (i) { return DATA[i] || []; })); },
+    draw: function (name, fn) { draws[name] = fn; },
+    onData: function (fn) { fn(); },
+    run: function () {
+      Object.keys(draws).forEach(function (name) {
+        document.querySelectorAll('[data-draw="' + name + '"]').forEach(function (el) { draws[name](el); });
+      });
+    }
+  };
+})();
+</script></head><body><div id="dash-root"><meta name="dash-form" content="freeform">
+<style>
+  .cp { max-width: 1060px; margin: 0 auto; display: grid; gap: var(--cds-gap-xl); color: var(--color-fg); font-family: var(--font-anthropic-sans); }
+  .cp h1 { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: var(--cds-font-size-title); margin: 0; text-wrap: balance; }
+  .cp h2 { font-size: var(--cds-font-size-heading); font-weight: var(--cds-font-weight-medium); margin: 0; text-wrap: balance; }
+  .cp h3 { font-size: var(--cds-font-size-body); font-weight: var(--cds-font-weight-medium); margin: 0; }
+  .cp p, .cp li { line-height: 1.6; max-width: 72ch; margin: 0; }
+  .cp ul, .cp ol { margin: 0; padding-left: 1.3em; display: grid; gap: var(--cds-gap-xs); }
+  .cp-head { display: grid; gap: var(--cds-gap-md); }
+  .cp-lede { font-size: var(--cds-font-size-body); }
+  .cp-section { display: grid; gap: var(--cds-gap-lg); padding-top: var(--cds-pad-lg); border-top: 1px solid var(--color-border-line); }
+  .cp-keys { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: var(--cds-gap-md); }
+  .cp-card { background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: var(--cds-pad-lg); display: grid; gap: var(--cds-gap-sm); align-content: start; min-width: 0; }
+  .cp-big { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: var(--cds-font-size-title); font-variant-numeric: tabular-nums; }
+  .cp-cap { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
+  .cp-muted { color: var(--color-fg-muted); }
+  .cp-grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 440px), 1fr)); gap: var(--cds-gap-lg); }
+  .cp-plot { position: relative; min-height: 300px; }
+  .cp-tablewrap { overflow-x: auto; }
+  .cp table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; font-size: var(--cds-font-size-caption); }
+  .cp th, .cp td { padding: 6px 10px; border-bottom: 1px solid var(--color-border-line); text-align: left; white-space: nowrap; }
+  .cp th { color: var(--color-fg-muted); font-weight: var(--cds-font-weight-medium); }
+  .cp th.n, .cp td.n { text-align: right; }
+  .cp-tip { position: absolute; pointer-events: none; background: var(--cds-surface-popover); border: 1px solid var(--cds-border); box-shadow: var(--cds-shadow-popover);
+            border-radius: var(--cds-radius); padding: 6px 8px; font-size: var(--cds-font-size-caption); color: var(--color-fg); max-width: 260px; white-space: normal; z-index: 3; }
+  .cp-tip[hidden] { display: none; }
+  .cp .cp-axis text { fill: var(--cds-text-secondary); font-size: var(--cds-font-size-caption); font-family: var(--font-anthropic-sans); }
+  .cp .cp-axis line, .cp .cp-axis path { stroke: var(--cds-chart-axis); }
+  .cp .cp-gridline { stroke: var(--cds-chart-grid); }
+  .cp-svgtext { fill: var(--color-fg); font-size: var(--cds-font-size-caption); font-family: var(--font-anthropic-sans); }
+  .cp-svgmuted { fill: var(--cds-text-secondary); font-size: var(--cds-font-size-caption); font-family: var(--font-anthropic-sans); }
+  .cp details { border-top: 1px solid var(--color-border-line); padding-top: var(--cds-pad-md); }
+  .cp summary { cursor: pointer; font-weight: var(--cds-font-weight-medium); }
+  .cp dl { display: grid; gap: var(--cds-gap-sm); margin: var(--cds-gap-md) 0 0; }
+  .cp dt { font-weight: var(--cds-font-weight-medium); }
+  .cp dd { margin: 0 0 var(--cds-gap-xs); color: var(--color-fg-muted); max-width: 72ch; line-height: 1.55; }
+  .cp-note { border-left: 3px solid var(--color-warn); padding-left: var(--cds-pad-md); }
+</style>
+
+<div class="cp" data-read lang="zh-CN">
+  <header class="cp-head" id="top">
+    <h1>CIFAR 上的 LLM 优化器：进展汇报</h1>
+    <p class="cp-lede">在锁定的 CIFAR-100 设置上，用 <b data-draw="val" data-fmt="int" data-source="locked_paired" data-field="n" data-where="baseline_id=gp10">—</b> 个之前没用过的 seed 重跑：LLM informed（gpt-6-luna）的平均最好准确率是 <b data-draw="val" data-fmt="pct2" data-source="settings_summary" data-field="informed_mean" data-where="setting_id=c100L">—</b>，比 GP-hedge 高 <b data-draw="val" data-fmt="pts" data-source="locked_paired" data-field="mean_diff" data-where="baseline_id=gp10">—</b> 个点，比从默认配方出发的 GP 高 <b data-draw="val" data-fmt="pts" data-source="locked_paired" data-field="mean_diff" data-where="baseline_id=gp_warm">—</b> 个点，<b data-draw="val" data-fmt="int" data-source="locked_paired" data-field="wins" data-where="baseline_id=gp_warm">—</b>/<b data-draw="val" data-fmt="int" data-source="locked_paired" data-field="n" data-where="baseline_id=gp_warm">—</b> 个 seed 胜出。参数匿名的黑盒 LLM 在所有设置里都没有赢过 GP。</p>
+    <div class="cp-keys">
+      <div class="cp-card" id="key-c100">
+        <div class="cp-cap">主结果 · CIFAR-100 · 11 维 · 新 seed</div>
+        <div class="cp-big"><span data-draw="val" data-fmt="pct2" data-source="settings_summary" data-field="informed_mean" data-where="setting_id=c100L">—</span></div>
+        <div class="cp-cap">LLM informed 的平均最好准确率；GP-hedge <span data-draw="val" data-fmt="pct2" data-source="settings_summary" data-field="gp_mean" data-where="setting_id=c100L">—</span>，从默认配方出发的 GP <span data-draw="val" data-fmt="pct2" data-source="locked_paired" data-field="baseline_mean" data-where="baseline_id=gp_warm">—</span></div>
+      </div>
+      <div class="cp-card" id="key-c10-8ep">
+        <div class="cp-cap">CIFAR-10 · 11 维 · 每次只训 8 epoch</div>
+        <div class="cp-big"><span data-draw="val" data-fmt="pct2" data-source="settings_summary" data-field="informed_mean" data-where="setting_id=s11e8">—</span></div>
+        <div class="cp-cap">LLM informed 接近 90；GP-hedge 平均 <span data-draw="val" data-fmt="pct2" data-source="settings_summary" data-field="gp_mean" data-where="setting_id=s11e8">—</span>，最好的一个 seed 也只有 <span data-draw="val" data-fmt="pct2" data-source="settings_summary" data-field="gp_max" data-where="setting_id=s11e8">—</span></div>
+      </div>
+      <div class="cp-card" id="key-budget">
+        <div class="cp-cap">一条轨迹的预算 · CIFAR-100 · RTX A6000</div>
+        <div class="cp-big"><span data-draw="val" data-fmt="num1" data-source="budget" data-field="gpu_min" data-where="key=c100|llm_informed">—</span> GPU 分钟</div>
+        <div class="cp-cap">LLM informed 一条轨迹（10 次评估）；GP-hedge <span data-draw="val" data-fmt="num1" data-source="budget" data-field="gpu_min" data-where="key=c100|gp10">—</span> GPU 分钟。LLM 的 API 费用每条约 <span data-draw="val" data-fmt="usd" data-source="budget" data-field="usd" data-where="key=c100|llm_informed">—</span></div>
+      </div>
+    </div>
+  </header>
+
+  <section class="cp-section" id="main">
+    <h2>主结果：锁定的 CIFAR-100，新 seed 46–53</h2>
+    <p>搜索空间 11 维：8 个训练超参（lr、momentum、weight decay、batch size、label smoothing、warmup、nesterov、mixup）加 3 个卷积结构维度（宽度、每段 block 数、卷积核）。每次评估从头训练一个 ResNet 10 epoch，每条轨迹 10 次评估，取其中最好的测试准确率。这个设置是在看过 seed 42–45 的结果后定下的，之后不再改动，再用从没用过的 seed 46–53 确认。</p>
+      <div class="cp-card" id="curve-chart">
+        <h3>前 k 次评估的最好准确率（8 个 seed 平均）</h3>
+        <div class="cp-plot" data-draw="curveChart" data-source="curve"></div>
+        <p class="cp-cap">第 1 次评估后，LLM informed 是 <span data-draw="val" data-fmt="pct2" data-source="curve" data-field="mean_best_pct" data-where="key=llm_informed|1">—</span>，从默认配方出发的 GP 是 <span data-draw="val" data-fmt="pct2" data-source="curve" data-field="mean_best_pct" data-where="key=gp_warm|1">—</span>，起点相近；第 10 次后分别是 <span data-draw="val" data-fmt="pct2" data-source="curve" data-field="mean_best_pct" data-where="key=llm_informed|10">—</span> 和 <span data-draw="val" data-fmt="pct2" data-source="curve" data-field="mean_best_pct" data-where="key=gp_warm|10">—</span>。差距是在搜索过程中拉开的。</p>
+      </div>
+      <div class="cp-card" id="paired-table">
+        <h3>LLM informed 减各个 GP，同一 seed 配对</h3>
+        <div class="cp-tablewrap">
+          <table data-source="locked_paired" data-row-key="baseline_id">
+            <thead><tr>
+              <th data-field="baseline">对比的 GP</th>
+              <th class="n" data-field="baseline_mean" data-fmt="pct2">GP 平均</th>
+              <th class="n" data-field="mean_diff" data-fmt="pts">平均领先</th>
+              <th class="n" data-field="min_diff" data-fmt="pts">最小</th>
+              <th class="n" data-field="wins" data-fmt="int">胜出 seed</th>
+              <th class="n" data-field="ge3" data-fmt="int">领先 ≥3 个点</th>
+              <th class="n" data-field="sign_p" data-fmt="p">符号检验 p</th>
+              <th class="n" data-field="paired_t" data-fmt="num1">配对 t</th>
+            </tr></thead>
+            <tbody data-draw="rows"></tbody>
+          </table>
+        </div>
+        <p class="cp-cap">领先以准确率的百分点计。GP-hedge（n_initial 10）的 10 个点全是 skopt 网格点；n_initial 5 是 5 个网格点之后由 GP 选 5 个点；"从默认配方出发"先评估 ResNet-18 的常规训练配方，再走 4 个网格点和 5 步 GP。</p>
+      </div>
+    <div class="cp-card" id="seed-table">
+      <h3>每个 seed 的最好准确率</h3>
+      <div class="cp-tablewrap">
+        <table data-source="locked_by_seed" data-row-key="seed">
+          <thead><tr>
+            <th data-field="seed">seed</th>
+            <th class="n" data-field="gp10" data-fmt="pct2">GP-hedge（n_initial 10）</th>
+            <th class="n" data-field="gp5" data-fmt="pct2">GP-hedge（n_initial 5）</th>
+            <th class="n" data-field="gp_warm" data-fmt="pct2">GP，从默认配方出发</th>
+            <th class="n" data-field="llm_informed" data-fmt="pct2">LLM informed</th>
+            <th class="n" data-field="lead_warm" data-fmt="pts">领先默认配方 GP</th>
+          </tr></thead>
+          <tbody data-draw="rows"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="cp-section" id="settings">
+    <h2>每一步试过的设置，包括没赢的</h2>
+    <p>前五行是开发过程中看着结果一步步换的设置，所以它们的差距不能单独当证据；最后一行是锁定后在新 seed 上的确认。3 维时黑盒 LLM 和 GP 打平，informed 反而落后（它照搬了长训练的常规默认值）；加维度、换成 CIFAR-100 后，告诉 LLM 参数含义的版本拉开了差距，而参数匿名的黑盒 LLM 始终没有赢过 GP。</p>
+    <div class="cp-card" id="lead-chart">
+      <h3>LLM 减 GP-hedge 的平均领先（百分点，同一 seed 配对）</h3>
+      <div class="cp-plot" data-draw="leadChart" data-source="settings_summary"></div>
+    </div>
+    <div class="cp-card" id="settings-table">
+      <h3>各设置的平均最好准确率</h3>
+      <div class="cp-tablewrap">
+        <table data-source="settings_summary" data-row-key="setting_id">
+          <thead><tr>
+            <th data-field="setting">设置</th>
+            <th class="n" data-field="n_seeds" data-fmt="int">GP seed 数</th>
+            <th class="n" data-field="gp_mean" data-fmt="pct2">GP-hedge</th>
+            <th class="n" data-field="blackbox_mean" data-fmt="pct2">LLM 黑盒</th>
+            <th class="n" data-field="informed_mean" data-fmt="pct2">LLM informed</th>
+            <th class="n" data-field="lead_informed" data-fmt="pts">informed 领先</th>
+            <th class="n" data-field="wins_informed" data-fmt="int">胜出</th>
+            <th class="n" data-field="pairs_informed" data-fmt="int">配对 seed</th>
+          </tr></thead>
+          <tbody data-draw="rows"></tbody>
+        </table>
+      </div>
+      <p class="cp-cap">11 维的四行都是修复取整 bug 后重跑的结果。3 维那一行的 informed 只跑了 4 个 seed，所以只和 GP 的同 4 个 seed 配对。</p>
+    </div>
+  </section>
+
+  <section class="cp-section" id="budget-section">
+    <h2>一条轨迹的预算估计</h2>
+    <p>一条轨迹是一个优化器在一个 seed 上跑满 10 次评估。成本几乎全在 GPU 训练上，LLM 的 API 费用每条不到一美分。GPU 分钟按"墙钟时间 ÷ 同一张卡上同时运行的任务数"估算（RTX A6000 48GB），墙钟取每种优化器所有轨迹的中位数。</p>
+    <div class="cp-card" id="budget-table">
+      <h3>每种优化器一条轨迹</h3>
+      <div class="cp-tablewrap">
+        <table data-source="budget" data-row-key="key">
+          <thead><tr>
+            <th data-field="setting">设置</th>
+            <th data-field="arm">优化器</th>
+            <th class="n" data-field="n_trajectories" data-fmt="int">轨迹数</th>
+            <th class="n" data-field="wall_min_median" data-fmt="num1">墙钟（分钟）</th>
+            <th data-field="jobs_per_gpu">同卡任务数</th>
+            <th class="n" data-field="gpu_min" data-fmt="num1">GPU 分钟（估）</th>
+            <th class="n" data-field="llm_calls" data-fmt="int">LLM 调用</th>
+            <th class="n" data-field="tok_in" data-fmt="tok">输入 token</th>
+            <th class="n" data-field="tok_out" data-fmt="tok">输出 token</th>
+            <th class="n" data-field="usd" data-fmt="usd">LLM 费用</th>
+          </tr></thead>
+          <tbody data-draw="rows"></tbody>
+        </table>
+      </div>
+      <p class="cp-cap">token 数来自实测：从真实轨迹里抽 8 条 prompt，按优化器原来的方式重新调用 gpt-6-luna，读取 API 返回的用量（下表）。每条轨迹的输入 token 按第 1 次和第 10 次调用的平均乘 10 估算（prompt 随历史变长），输出按实测平均乘 10。CIFAR-10 11 维沿用 CIFAR-100 的实测值，两者 prompt 只差数据集名称；gpt-6.2-sol 的 token 没有实测，按 gpt-6-luna 3 维的用量和它自己的单价估算；3 维的 informed 没有实测，留空。单价来自 OpenRouter 公开价目：gpt-6-luna 每百万 token 输入 <span data-draw="val" data-fmt="usd2" data-source="prices" data-field="usd_per_m_input" data-where="model=gpt-6-luna">—</span>、输出 <span data-draw="val" data-fmt="usd2" data-source="prices" data-field="usd_per_m_output" data-where="model=gpt-6-luna">—</span>，gpt-6.2-sol 输入 <span data-draw="val" data-fmt="usd2" data-source="prices" data-field="usd_per_m_input" data-where="model=gpt-6.2-sol">—</span>、输出 <span data-draw="val" data-fmt="usd2" data-source="prices" data-field="usd_per_m_output" data-where="model=gpt-6.2-sol">—</span>。</p>
+    </div>
+    <div class="cp-grid2">
+      <div class="cp-card" id="token-table">
+        <h3>实测：每次 LLM 调用的 token</h3>
+        <div class="cp-tablewrap">
+          <table data-source="tokens" data-row-key="key">
+            <thead><tr>
+              <th data-field="sample">prompt 来源</th>
+              <th class="n" data-field="iteration" data-fmt="int">第几次</th>
+              <th class="n" data-field="prompt_tokens" data-fmt="tok">输入</th>
+              <th class="n" data-field="completion_tokens" data-fmt="tok">输出</th>
+              <th class="n" data-field="reasoning_tokens" data-fmt="tok">其中推理</th>
+              <th class="n" data-field="seconds" data-fmt="num1">秒</th>
+            </tr></thead>
+            <tbody data-draw="rows"></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="cp-card" id="pilot-card">
+        <h3>核对：单卡独占时的单次评估用时</h3>
+        <p class="cp-cap">预实验里一张卡只跑一个任务。训 10 epoch 时，宽度不超过 64 的网络单次评估 <span data-draw="val" data-fmt="num1" data-source="pilot_summary" data-field="min_minutes" data-where="key=10">—</span>–<span data-draw="val" data-fmt="num1" data-source="pilot_summary" data-field="max_minutes" data-where="key=10">—</span> 分钟；LLM 偏好的宽度 96、每段 3 个 block 的网络只训 8 epoch 就要 <span data-draw="val" data-fmt="num1" data-source="pilot" data-field="minutes" data-where="key=llm_w96|8">—</span> 分钟。10 次评估合计十几到三十多 GPU 分钟，和上表的估算一致。</p>
+        <div class="cp-tablewrap">
+          <table data-source="pilot" data-row-key="key">
+            <thead><tr>
+              <th data-field="config">配置</th>
+              <th class="n" data-field="epochs" data-fmt="int">epoch</th>
+              <th class="n" data-field="width" data-fmt="int">宽度</th>
+              <th class="n" data-field="blocks" data-fmt="int">block</th>
+              <th class="n" data-field="kernel" data-fmt="int">核</th>
+              <th class="n" data-field="batch" data-fmt="int">batch</th>
+              <th class="n" data-field="minutes" data-fmt="num1">分钟</th>
+            </tr></thead>
+            <tbody data-draw="rows" data-filter="epochs=10"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="cp-section" id="caveats">
+    <h2>需要说明的地方</h2>
+    <ul>
+      <li><b>赢的是 informed 版本。</b>LLM 被告知每个参数的含义（不给推荐值）；参数匿名的黑盒 LLM 在所有设置里都略输给 GP。论文里要把这两种情况分开讲。</li>
+      <li><b>设置是看过结果后选的。</b>从 3 维到 CIFAR-100 的每一步都是看了结果再换的，上表列出了所有设置。锁定后用新 seed 确认，只能排除"挑 seed"，不能排除"挑设置"。</li>
+      <li><b>测试集选优。</b>所有优化器都是在测试集上取 10 次里最好的一次，没有单独的验证集，绝对准确率偏乐观；但各方法一视同仁。</li>
+      <li><b>修过一个取整 bug。</b>11 维目标函数原来用 Python 的 round()，GP 网格里每段 block 数的三档（1.5、2.0、2.5）全被取成 2。已改为四舍五入并重跑受影响的组，领先幅度基本不变；页面上 11 维的数字都是修复后的。</li>
+      <li><b>GP-hedge 的原设置是纯网格。</b>n_initial 等于预算 10 时 GP 一步都不选，网格也不碰边界（宽度最大 80）。改成 n_initial 5 让 GP 真正搜索，结果几乎一样；从默认配方出发的 GP 好一些，但仍明显落后。</li>
+      <li><b>目标函数只看准确率。</b>不惩罚模型大小，选大网络本身就占便宜。带参数量上限的版本（8M）没有采用：那个上限是看着 GP 的网格选的，会让 GP 有一个 seed 一个合法点都没有。</li>
+      <li class="cp-note"><b>10 月的旧轨迹不能用。</b>用 gen_bo_traj.py 生成的 gpt-6-luna、gpt-6.1-sol、deepseek 等 CIFAR 轨迹方向反了（目标函数返回负准确率，脚本又按最大化跑，LLM 一直在把准确率往 10% 推），既不能当结果，也不能当蒸馏数据。</li>
+    </ul>
+  </section>
+
+  <section class="cp-section" id="next">
+    <h2>下一步</h2>
+    <ol>
+      <li>论文主表：锁定的 CIFAR-100 结果，加上所有试过的设置（包括 3 维打平和黑盒 LLM 输给 GP）。</li>
+      <li>补一个带参数量约束的 NAS 版本：上限独立设定（例如不超过 ResNet-18 的大小），并且让所有优化器都在评估前检查约束。</li>
+      <li>换一个数据集或网络族复现，确认不是 CIFAR-100 特有的现象。</li>
+      <li>分析黑盒 LLM 为什么赢不了：轨迹里保存了每一步的推理，可以看它在哪里走错。</li>
+      <li>在锁定设置上补其他 LLM（例如 gpt-6.2-sol），看领先是否随模型变化。</li>
+    </ol>
+  </section>
+
+  <details id="definitions">
+    <summary>名词解释</summary>
+    <dl>
+      <dt>轨迹</dt><dd>一个优化器在一个 seed 上的完整运行：10 次评估，每次训练一个网络并测出测试准确率。表里的"最好准确率"是 10 次里最高的一次。</dd>
+      <dt>LLM informed / 黑盒</dt><dd>两种都用 gpt-6-luna 当优化器。informed 的 prompt 说明每个参数是什么、目标是什么（不给推荐值）；黑盒的 prompt 只给匿名的 x0、x1……和数值。</dd>
+      <dt>GP-hedge</dt><dd>skopt 的高斯过程优化器，采集函数是 gp_hedge。n_initial 是 GP 开始选点前用网格设计的点数。</dd>
+      <dt>领先（百分点）</dt><dd>同一个 seed 上两个优化器最好准确率之差，再对 seed 取平均。</dd>
+      <dt>GPU 分钟（估）</dt><dd>墙钟时间除以同一张卡上同时运行的任务数。LLM 等待 API 回复的时间算在墙钟里，但不占 GPU，所以对 LLM 略有高估。</dd>
+    </dl>
+  </details>
+</div>
+
+<script>
+window.cp = window.cp || {};
+
+// ---------- formatting and lookup ----------
+cp.fmt = function (v, f) {
+  if (v === null || v === undefined || v === '') return '—';
+  const x = +v;
+  if (f && isNaN(x)) return String(v);
+  switch (f) {
+    case 'pct2': return x.toFixed(2) + '%';
+    case 'pts': return (x > 0 ? '+' : x < 0 ? '-' : '') + Math.abs(x).toFixed(2);
+    case 'num1': return x.toFixed(1);
+    case 'int': return String(Math.round(x));
+    case 'usd': return '$' + x.toFixed(4);
+    case 'usd2': return '$' + x.toFixed(2);
+    case 'tok': return d3.format(',')(Math.round(x));
+    case 'p': return x < 0.001 ? '< 0.001' : x.toFixed(3);
+    default: return String(v);
+  }
+};
+cp.find = function (rows, where) {
+  if (!where) return rows[0];
+  const conds = where.split('&').map(function (c) {
+    const i = c.indexOf('=');
+    return [decodeURIComponent(c.slice(0, i)), decodeURIComponent(c.slice(i + 1))];
+  });
+  return rows.find((r) => conds.every(([k, v]) => String(r[k]) === v));
+};
+cp.failText = function (d) { return d.status === 'error' ? '这部分没有加载出来。' : '—'; };
+cp.mean = function (a) { return a.length ? a.reduce((s, x) => s + x, 0) / a.length : null; };
+// legend whose entries flow left to right and wrap before xMax; returns the y below it
+cp.legend = function (svg, items, x0, y0, xMax) {
+  let x = x0, y = y0;
+  items.forEach(function (it) {
+    const t = svg.append('text').attr('class', 'cp-svgtext').text(it.name);
+    const w = t.node().getComputedTextLength() || 12 * it.name.length;
+    if (x > x0 && x + 18 + w > xMax) { x = x0; y += 20; }
+    if (it.kind === 'line') {
+      svg.append('line').attr('x1', x).attr('x2', x + 14).attr('y1', y).attr('y2', y).style('stroke', it.color).attr('stroke-width', 2);
+    } else {
+      svg.append('rect').attr('x', x).attr('y', y - 5).attr('width', 12).attr('height', 10).attr('rx', 2).style('fill', it.color);
+    }
+    t.attr('x', x + 18).attr('y', y + 4);
+    x += 18 + w + 20;
+  });
+  return y + 12;
+};
+
+// ---------- values worked out from the data ----------
+dash.calc('settings_summary', {
+  inputs: ['runs'],
+  title: '各设置的平均最好准确率与配对领先',
+  description: '每个设置里 GP-hedge（n_initial 10）、LLM 黑盒、LLM informed 各 seed 最好准确率的平均，GP-hedge 各 seed 的最高值，以及 LLM 减 GP-hedge 在同一 seed 上的平均差和胜出 seed 数。',
+  fn: (runs) => {
+    const order = [], by = {};
+    runs.forEach(function (r) {
+      if (!by[r.setting_id]) { by[r.setting_id] = { setting: r.setting, arms: {} }; order.push(r.setting_id); }
+      (by[r.setting_id].arms[r.arm_id] = by[r.setting_id].arms[r.arm_id] || {})[r.seed] = +r.best_pct;
+    });
+    const paired = function (a, b) {
+      if (!a || !b) return null;
+      const d = Object.keys(a).filter((s) => s in b).map((s) => a[s] - b[s]);
+      return d.length ? { n: d.length, mean: cp.mean(d), wins: d.filter((x) => x > 0).length } : null;
+    };
+    return order.map(function (id) {
+      const A = by[id].arms, gp = A.gp10 || {}, gpv = Object.values(gp);
+      const inf = paired(A.llm_informed, gp), bb = paired(A.llm_blackbox, gp);
+      return {
+        setting_id: id, setting: by[id].setting, n_seeds: gpv.length, gp_mean: cp.mean(gpv),
+        gp_max: gpv.length ? Math.max(...gpv) : null,
+        blackbox_mean: A.llm_blackbox ? cp.mean(Object.values(A.llm_blackbox)) : null,
+        informed_mean: A.llm_informed ? cp.mean(Object.values(A.llm_informed)) : null,
+        lead_informed: inf ? inf.mean : null, wins_informed: inf ? inf.wins : null, pairs_informed: inf ? inf.n : null,
+        lead_blackbox: bb ? bb.mean : null, wins_blackbox: bb ? bb.wins : null
+      };
+    });
+  }
+});
+
+dash.calc('locked_by_seed', {
+  inputs: ['runs'],
+  title: '锁定的 CIFAR-100：每个 seed 的最好准确率',
+  description: '锁定设置（新 seed 46–53）里四个优化器每个 seed 的最好准确率，以及 LLM informed 减从默认配方出发的 GP 的差。',
+  fn: (runs) => {
+    const rows = {};
+    runs.filter((r) => r.setting_id === 'c100L').forEach(function (r) {
+      (rows[r.seed] = rows[r.seed] || { seed: r.seed })[r.arm_id] = +r.best_pct;
+    });
+    return Object.values(rows).sort((a, b) => +a.seed - +b.seed).map(function (r) {
+      return Object.assign({}, r, { lead_warm: (r.llm_informed != null && r.gp_warm != null) ? r.llm_informed - r.gp_warm : null });
+    });
+  }
+});
+
+dash.calc('locked_paired', {
+  inputs: ['runs'],
+  title: '锁定的 CIFAR-100：LLM informed 减各个 GP',
+  description: '同一 seed 上 LLM informed 减每个 GP 的最好准确率之差：平均、最小、胜出 seed 数、领先至少 3 个百分点的 seed 数、精确符号检验的双侧 p 值和配对 t 统计量。',
+  fn: (runs) => {
+    const TARGET = 3; // the 3-point lead the person asked for
+    const L = runs.filter((r) => r.setting_id === 'c100L'), by = {}, label = {};
+    L.forEach(function (r) { (by[r.arm_id] = by[r.arm_id] || {})[r.seed] = +r.best_pct; label[r.arm_id] = r.arm; });
+    if (!by.llm_informed) return [];
+    const choose = function (n, k) { let c = 1; for (let i = 1; i <= k; i++) c = c * (n - k + i) / i; return c; };
+    return ['gp10', 'gp5', 'gp_warm'].filter((b) => by[b]).map(function (b) {
+      const seeds = Object.keys(by.llm_informed).filter((s) => s in by[b]);
+      const d = seeds.map((s) => by.llm_informed[s] - by[b][s]), n = d.length, m = cp.mean(d);
+      const sd = Math.sqrt(d.reduce((s, x) => s + (x - m) * (x - m), 0) / (n - 1));
+      const wins = d.filter((x) => x > 0).length, losses = d.filter((x) => x < 0).length, k = Math.min(wins, losses);
+      let tail = 0; for (let i = 0; i <= k; i++) tail += choose(wins + losses, i);
+      return {
+        baseline_id: b, baseline: label[b], n: n, baseline_mean: cp.mean(seeds.map((s) => by[b][s])), mean_diff: m,
+        min_diff: Math.min(...d), max_diff: Math.max(...d), wins: wins, ge3: d.filter((x) => x >= TARGET).length,
+        sign_p: Math.min(1, 2 * tail / Math.pow(2, wins + losses)), paired_t: m / (sd / Math.sqrt(n))
+      };
+    });
+  }
+});
+
+dash.calc('budget', {
+  inputs: ['wallclock', 'tokens', 'prices'],
+  title: '每种优化器一条轨迹的预算',
+  description: 'GPU 分钟 = 每条轨迹墙钟时间的中位数 ÷ 同卡任务数（2–3 个时按 2.5）。LLM 每条轨迹调用 10 次：输入 token = 10 × 第 1 次与第 10 次实测输入的平均，输出 token = 10 × 实测输出的平均；费用按 OpenRouter 单价。CIFAR-10 11 维沿用 CIFAR-100 的实测 token，gpt-6.2-sol 沿用 gpt-6-luna 3 维的实测 token。',
+  fn: (wallclock, tokens, prices) => {
+    const EVALS = 10; // evaluations per trajectory in every run
+    const price = {}; prices.forEach((p) => { price[p.model] = p; });
+    const groups = {};
+    tokens.forEach(function (t) {
+      const g = groups[t.sample] = groups[t.sample] || { first: [], last: [], out: [] };
+      if (+t.iteration === 1) g.first.push(+t.prompt_tokens);
+      if (+t.iteration === EVALS) g.last.push(+t.prompt_tokens);
+      g.out.push(+t.completion_tokens);
+    });
+    const perTrajectory = function (sample) {
+      const g = groups[sample];
+      return g ? { tok_in: EVALS * (cp.mean(g.first) + cp.mean(g.last)) / 2, tok_out: EVALS * cp.mean(g.out) } : null;
+    };
+    // which measured prompts and which model stand for each LLM optimizer
+    const PLAN = {
+      'c100|llm_informed': ['CIFAR-100 11 knobs, informed', 'gpt-6-luna'],
+      'c100|llm_blackbox': ['CIFAR-100 11 knobs, shipped prompt', 'gpt-6-luna'],
+      's11|llm_informed': ['CIFAR-100 11 knobs, informed', 'gpt-6-luna'],
+      's11|llm_blackbox': ['CIFAR-100 11 knobs, shipped prompt', 'gpt-6-luna'],
+      's3|llm_blackbox': ['CIFAR-10 3 knobs, shipped prompt', 'gpt-6-luna'],
+      's3|llm_sol62': ['CIFAR-10 3 knobs, shipped prompt', 'gpt-6.2-sol']
+    };
+    const SETTING_ORDER = { c100: 0, s11: 1, s3: 2 };
+    return wallclock.map(function (w) {
+      const isLLM = w.arm_id.indexOf('llm') === 0, plan = PLAN[w.key];
+      const tk = plan ? perTrajectory(plan[0]) : null, pr = plan ? price[plan[1]] : null;
+      return {
+        key: w.key, setting_id: w.setting_id, setting: w.setting, arm: w.arm, n_trajectories: +w.n_trajectories,
+        wall_min_median: +w.wall_min_median, jobs_per_gpu: w.jobs_per_gpu, gpu_min: +w.wall_min_median / +w.jobs_num,
+        llm_calls: isLLM ? EVALS : 0, tok_in: tk ? tk.tok_in : (isLLM ? null : 0), tok_out: tk ? tk.tok_out : (isLLM ? null : 0),
+        usd: (tk && pr) ? tk.tok_in * pr.usd_per_m_input / 1e6 + tk.tok_out * pr.usd_per_m_output / 1e6 : (isLLM ? null : 0)
+      };
+    }).sort((a, b) => SETTING_ORDER[a.setting_id] - SETTING_ORDER[b.setting_id]);
+  }
+});
+
+dash.calc('pilot_summary', {
+  inputs: ['pilot'],
+  title: '单卡独占时 10 epoch 单次评估用时的范围',
+  description: '预实验里训 10 epoch 的配置（宽度都不超过 64），单次评估分钟数的最小值和最大值。',
+  fn: (pilot) => {
+    const ten = pilot.filter((r) => +r.epochs === 10).map((r) => +r.minutes);
+    return ten.length ? [{ key: '10', n: ten.length, min_minutes: Math.min(...ten), max_minutes: Math.max(...ten) }] : [];
+  }
+});
+
+// ---------- numbers and tables ----------
+dash.draw('val', function (el) {
+  const d = dash.data(el.getAttribute('data-source'));
+  if (d.status !== 'ok') { el.textContent = '—'; return; }
+  const row = cp.find(d.data || [], el.getAttribute('data-where'));
+  el.textContent = row ? cp.fmt(row[el.getAttribute('data-field')], el.getAttribute('data-fmt')) : '—';
+});
+
+dash.draw('rows', function (tbody) {
+  const table = tbody.closest('table');
+  const d = dash.data(table.getAttribute('data-source'));
+  const ths = Array.from(table.querySelectorAll('thead th'));
+  if (d.status !== 'ok') {
+    const tr = document.createElement('tr'), td = document.createElement('td');
+    td.colSpan = ths.length;
+    td.textContent = d.status === 'error' ? '这张表没有加载出来。' : '加载中…';
+    tr.appendChild(td);
+    tbody.replaceChildren(tr);
+    return;
+  }
+  const key = table.getAttribute('data-row-key'), filt = tbody.getAttribute('data-filter');
+  let rows = d.data || [];
+  if (filt) { const i = filt.indexOf('='); const k = filt.slice(0, i), v = filt.slice(i + 1); rows = rows.filter((r) => String(r[k]) === v); }
+  tbody.replaceChildren(...rows.map(function (r) {
+    const tr = document.createElement('tr');
+    tr.setAttribute('data-key', encodeURIComponent(String(r[key])));
+    ths.forEach(function (th) {
+      const td = document.createElement('td');
+      if (th.classList.contains('n')) td.className = 'n';
+      td.textContent = cp.fmt(r[th.getAttribute('data-field')], th.getAttribute('data-fmt'));
+      tr.appendChild(td);
+    });
+    return tr;
+  }));
+});
+
+// ---------- best accuracy after k evaluations, locked CIFAR-100 run ----------
+dash.draw('curveChart', function (el) {
+  const d = dash.data('curve');
+  el.replaceChildren();
+  if (d.status !== 'ok') { el.textContent = cp.failText(d); return; }
+  const ORDER = ['llm_informed', 'gp_warm', 'gp5', 'gp10'];
+  const series = ORDER.map(function (id, i) {
+    const rows = d.data.filter((r) => r.arm_id === id).sort((a, b) => +a.k - +b.k);
+    return { id: id, color: dash.colors[i], name: rows.length ? rows[0].arm : id, pts: rows.map((r) => ({ k: +r.k, y: +r.mean_best_pct, r: r })) };
+  }).filter((s) => s.pts.length);
+  if (!series.length) { el.textContent = '—'; return; }
+  const W = Math.max(280, el.clientWidth || 520), H = 320;
+  const svg = d3.select(el).append('svg').attr('viewBox', '0 0 ' + W + ' ' + H).attr('width', '100%').attr('role', 'img')
+    .attr('aria-label', '锁定的 CIFAR-100 实验里四个优化器前 k 次评估的最好准确率，8 个 seed 平均');
+  const legBottom = cp.legend(svg, series.map((s) => ({ name: s.name, color: s.color, kind: 'line' })), 8, 12, W - 8);
+  const m = { t: legBottom + 16, r: 16, b: 36, l: 48 };
+  const ys = series.flatMap((s) => s.pts.map((p) => p.y));
+  const x = d3.scaleLinear().domain([1, 10]).range([m.l, W - m.r]);
+  const y = d3.scaleLinear().domain([d3.min(ys) - 0.5, d3.max(ys) + 0.5]).nice().range([H - m.b, m.t]);
+  svg.append('g').selectAll('line').data(y.ticks(5)).join('line').attr('class', 'cp-gridline')
+    .attr('x1', m.l).attr('x2', W - m.r).attr('y1', (t) => y(t)).attr('y2', (t) => y(t));
+  svg.append('g').attr('class', 'cp-axis').attr('transform', 'translate(0,' + (H - m.b) + ')')
+    .call(d3.axisBottom(x).tickValues(W < 420 ? [1, 4, 7, 10] : d3.range(1, 11)).tickFormat(d3.format('d')).tickSizeOuter(0));
+  svg.append('g').attr('class', 'cp-axis').attr('transform', 'translate(' + m.l + ',0)')
+    .call(d3.axisLeft(y).ticks(5).tickFormat((t) => t + '%').tickSizeOuter(0));
+  svg.append('text').attr('class', 'cp-svgmuted').attr('x', (m.l + W - m.r) / 2).attr('y', H - 4).attr('text-anchor', 'middle').text('评估次数 k');
+  const tip = d3.select(el).append('div').attr('class', 'cp-tip').attr('hidden', '');
+  series.forEach(function (s) {
+    svg.append('path').datum(s.pts).attr('fill', 'none').style('stroke', s.color).attr('stroke-width', 2)
+      .attr('d', d3.line().x((p) => x(p.k)).y((p) => y(p.y)));
+    svg.append('g').selectAll('circle').data(s.pts).join('circle')
+      .attr('cx', (p) => x(p.k)).attr('cy', (p) => y(p.y)).attr('r', 4).style('fill', s.color).style('stroke', 'var(--color-panel)').attr('stroke-width', 1.5)
+      .attr('data-source', 'curve').attr('data-field', 'mean_best_pct').attr('data-where', (p) => 'key=' + p.r.key)
+      .on('pointerenter', function (ev, p) {
+        tip.attr('hidden', null).text(s.name + '：前 ' + p.k + ' 次最好 ' + cp.fmt(p.y, 'pct2'));
+        const bx = el.getBoundingClientRect();
+        tip.style('left', Math.min(ev.clientX - bx.left + 12, bx.width - 200) + 'px').style('top', Math.max(0, ev.clientY - bx.top - 40) + 'px');
+      })
+      .on('pointerleave', function () { tip.attr('hidden', ''); });
+  });
+});
+
+// ---------- lead of each LLM over GP-hedge, every setting tried ----------
+dash.draw('leadChart', function (el) {
+  const d = dash.data('settings_summary');
+  el.replaceChildren();
+  if (d.status !== 'ok') { el.textContent = cp.failText(d); return; }
+  const rows = d.data || [];
+  if (!rows.length) { el.textContent = '—'; return; }
+  const W = Math.max(280, el.clientWidth || 600), rowH = 62;
+  const svg = d3.select(el).append('svg').attr('width', '100%').attr('role', 'img')
+    .attr('aria-label', '每个设置里 LLM informed 和 LLM 黑盒相对 GP-hedge 的平均领先，单位百分点');
+  const C = [dash.colors[0], dash.colors[1]];
+  const legBottom = cp.legend(svg, [{ name: 'LLM informed − GP-hedge', color: C[0] }, { name: 'LLM 黑盒 − GP-hedge', color: C[1] }], 8, 12, W - 8);
+  const m = { t: legBottom + 10, r: 60, b: 28, l: 8 };
+  const H = m.t + rows.length * rowH + m.b;
+  svg.attr('viewBox', '0 0 ' + W + ' ' + H);
+  const vals = rows.flatMap((r) => [r.lead_informed, r.lead_blackbox]).filter((v) => v != null);
+  const x = d3.scaleLinear().domain([Math.min(0, d3.min(vals)) - 0.5, Math.max(0, d3.max(vals)) + 0.5]).range([m.l + 44, W - m.r]);
+  svg.append('g').selectAll('line').data(x.ticks(5)).join('line').attr('class', 'cp-gridline')
+    .attr('x1', (t) => x(t)).attr('x2', (t) => x(t)).attr('y1', m.t).attr('y2', H - m.b);
+  svg.append('g').attr('class', 'cp-axis').attr('transform', 'translate(0,' + (H - m.b) + ')')
+    .call(d3.axisBottom(x).ticks(5).tickFormat((t) => (t > 0 ? '+' : '') + t).tickSizeOuter(0));
+  svg.append('line').attr('x1', x(0)).attr('x2', x(0)).attr('y1', m.t).attr('y2', H - m.b).style('stroke', 'var(--cds-chart-reference)');
+  rows.forEach(function (r, i) {
+    const y0 = m.t + i * rowH;
+    const lab = svg.append('text').attr('class', 'cp-svgtext').attr('x', m.l).attr('y', y0 + 14).text(r.setting)
+      .attr('data-source', 'settings_summary').attr('data-field', 'setting').attr('data-where', 'setting_id=' + r.setting_id);
+    // a narrow chart gets the compact spelling of the same setting name, so the edge never cuts it
+    if ((lab.node().getComputedTextLength() || 0) > W - m.l - 8) lab.text(String(r.setting).replace('CIFAR-', 'C').replace(/ · /g, '·'));
+    [['lead_informed', 0], ['lead_blackbox', 1]].forEach(function ([field, j]) {
+      const v = r[field];
+      const yy = y0 + 22 + j * 16;
+      if (v == null) {
+        svg.append('text').attr('class', 'cp-svgmuted').attr('x', x(0) + 6).attr('y', yy + 10).text('没跑');
+        return;
+      }
+      const a = x(Math.min(0, v)), b = x(Math.max(0, v));
+      svg.append('rect').attr('x', a).attr('y', yy).attr('width', Math.max(1, b - a)).attr('height', 12).attr('rx', 2).style('fill', C[j])
+        .attr('data-source', 'settings_summary').attr('data-field', field).attr('data-where', 'setting_id=' + r.setting_id);
+      svg.append('text').attr('class', 'cp-svgtext').attr('x', v >= 0 ? b + 6 : a - 6).attr('y', yy + 10)
+        .attr('text-anchor', v >= 0 ? 'start' : 'end').text(cp.fmt(v, 'pts'))
+        .attr('data-source', 'settings_summary').attr('data-field', field).attr('data-where', 'setting_id=' + r.setting_id);
+    });
+  });
+});
+
+</script>
+</div><script>dash.run(); var t; window.addEventListener("resize", function () { clearTimeout(t); t = setTimeout(dash.run, 200); });</script></body></html>
