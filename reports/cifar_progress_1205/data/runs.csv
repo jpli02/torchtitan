@@ -1,101 +1,101 @@
-key,setting_id,setting,arm_id,arm,seed,best_pct
-s3|gp10|42,s3,CIFAR-10 · 3 knobs · 10 epochs,gp10,"GP-hedge (n_initial 10, grid)",42,90.9
-s3|gp10|43,s3,CIFAR-10 · 3 knobs · 10 epochs,gp10,"GP-hedge (n_initial 10, grid)",43,90.67
-s3|gp10|44,s3,CIFAR-10 · 3 knobs · 10 epochs,gp10,"GP-hedge (n_initial 10, grid)",44,90.62
-s3|gp10|45,s3,CIFAR-10 · 3 knobs · 10 epochs,gp10,"GP-hedge (n_initial 10, grid)",45,90.5
-s3|gp10|46,s3,CIFAR-10 · 3 knobs · 10 epochs,gp10,"GP-hedge (n_initial 10, grid)",46,90.14
-s3|gp10|47,s3,CIFAR-10 · 3 knobs · 10 epochs,gp10,"GP-hedge (n_initial 10, grid)",47,90.96
-s3|gp10|48,s3,CIFAR-10 · 3 knobs · 10 epochs,gp10,"GP-hedge (n_initial 10, grid)",48,90.45
-s3|gp10|49,s3,CIFAR-10 · 3 knobs · 10 epochs,gp10,"GP-hedge (n_initial 10, grid)",49,90.73
-s3|llm_blackbox|42,s3,CIFAR-10 · 3 knobs · 10 epochs,llm_blackbox,LLM black-box (shipped prompt),42,90.41
-s3|llm_blackbox|43,s3,CIFAR-10 · 3 knobs · 10 epochs,llm_blackbox,LLM black-box (shipped prompt),43,91.0
-s3|llm_blackbox|44,s3,CIFAR-10 · 3 knobs · 10 epochs,llm_blackbox,LLM black-box (shipped prompt),44,90.76
-s3|llm_blackbox|45,s3,CIFAR-10 · 3 knobs · 10 epochs,llm_blackbox,LLM black-box (shipped prompt),45,90.56
-s3|llm_blackbox|46,s3,CIFAR-10 · 3 knobs · 10 epochs,llm_blackbox,LLM black-box (shipped prompt),46,89.98
-s3|llm_blackbox|47,s3,CIFAR-10 · 3 knobs · 10 epochs,llm_blackbox,LLM black-box (shipped prompt),47,90.8
-s3|llm_blackbox|48,s3,CIFAR-10 · 3 knobs · 10 epochs,llm_blackbox,LLM black-box (shipped prompt),48,91.01
-s3|llm_blackbox|49,s3,CIFAR-10 · 3 knobs · 10 epochs,llm_blackbox,LLM black-box (shipped prompt),49,89.76
-s3|llm_informed|42,s3,CIFAR-10 · 3 knobs · 10 epochs,llm_informed,LLM informed,42,90.4
-s3|llm_informed|43,s3,CIFAR-10 · 3 knobs · 10 epochs,llm_informed,LLM informed,43,90.19
-s3|llm_informed|44,s3,CIFAR-10 · 3 knobs · 10 epochs,llm_informed,LLM informed,44,87.3
-s3|llm_informed|45,s3,CIFAR-10 · 3 knobs · 10 epochs,llm_informed,LLM informed,45,88.22
-s8|gp10|42,s8,CIFAR-10 · 8 knobs · 10 epochs,gp10,"GP-hedge (n_initial 10, grid)",42,90.89
-s8|gp10|43,s8,CIFAR-10 · 8 knobs · 10 epochs,gp10,"GP-hedge (n_initial 10, grid)",43,89.61
-s8|gp10|44,s8,CIFAR-10 · 8 knobs · 10 epochs,gp10,"GP-hedge (n_initial 10, grid)",44,89.59
-s8|gp10|45,s8,CIFAR-10 · 8 knobs · 10 epochs,gp10,"GP-hedge (n_initial 10, grid)",45,90.24
-s8|llm_blackbox|42,s8,CIFAR-10 · 8 knobs · 10 epochs,llm_blackbox,LLM black-box (shipped prompt),42,90.0
-s8|llm_blackbox|43,s8,CIFAR-10 · 8 knobs · 10 epochs,llm_blackbox,LLM black-box (shipped prompt),43,89.61
-s8|llm_blackbox|44,s8,CIFAR-10 · 8 knobs · 10 epochs,llm_blackbox,LLM black-box (shipped prompt),44,89.76
-s8|llm_blackbox|45,s8,CIFAR-10 · 8 knobs · 10 epochs,llm_blackbox,LLM black-box (shipped prompt),45,90.1
-s8|llm_informed|42,s8,CIFAR-10 · 8 knobs · 10 epochs,llm_informed,LLM informed,42,90.89
-s8|llm_informed|43,s8,CIFAR-10 · 8 knobs · 10 epochs,llm_informed,LLM informed,43,90.84
-s8|llm_informed|44,s8,CIFAR-10 · 8 knobs · 10 epochs,llm_informed,LLM informed,44,90.97
-s8|llm_informed|45,s8,CIFAR-10 · 8 knobs · 10 epochs,llm_informed,LLM informed,45,91.01
-s11|gp10|42,s11,CIFAR-10 · 11 knobs · 10 epochs,gp10,"GP-hedge (n_initial 10, grid)",42,90.38
-s11|gp10|43,s11,CIFAR-10 · 11 knobs · 10 epochs,gp10,"GP-hedge (n_initial 10, grid)",43,90.41
-s11|gp10|44,s11,CIFAR-10 · 11 knobs · 10 epochs,gp10,"GP-hedge (n_initial 10, grid)",44,90.59
-s11|gp10|45,s11,CIFAR-10 · 11 knobs · 10 epochs,gp10,"GP-hedge (n_initial 10, grid)",45,90.26
-s11|llm_blackbox|42,s11,CIFAR-10 · 11 knobs · 10 epochs,llm_blackbox,LLM black-box (shipped prompt),42,90.55
-s11|llm_blackbox|43,s11,CIFAR-10 · 11 knobs · 10 epochs,llm_blackbox,LLM black-box (shipped prompt),43,90.26
-s11|llm_blackbox|44,s11,CIFAR-10 · 11 knobs · 10 epochs,llm_blackbox,LLM black-box (shipped prompt),44,90.04
-s11|llm_blackbox|45,s11,CIFAR-10 · 11 knobs · 10 epochs,llm_blackbox,LLM black-box (shipped prompt),45,90.17
-s11|llm_informed|42,s11,CIFAR-10 · 11 knobs · 10 epochs,llm_informed,LLM informed,42,91.37
-s11|llm_informed|43,s11,CIFAR-10 · 11 knobs · 10 epochs,llm_informed,LLM informed,43,91.42
-s11|llm_informed|44,s11,CIFAR-10 · 11 knobs · 10 epochs,llm_informed,LLM informed,44,91.4
-s11|llm_informed|45,s11,CIFAR-10 · 11 knobs · 10 epochs,llm_informed,LLM informed,45,91.17
-s11e8|gp10|42,s11e8,CIFAR-10 · 11 knobs · 8 epochs,gp10,"GP-hedge (n_initial 10, grid)",42,89.23
-s11e8|gp10|43,s11e8,CIFAR-10 · 11 knobs · 8 epochs,gp10,"GP-hedge (n_initial 10, grid)",43,89.1
-s11e8|gp10|44,s11e8,CIFAR-10 · 11 knobs · 8 epochs,gp10,"GP-hedge (n_initial 10, grid)",44,89.45
-s11e8|gp10|45,s11e8,CIFAR-10 · 11 knobs · 8 epochs,gp10,"GP-hedge (n_initial 10, grid)",45,88.93
-s11e8|llm_blackbox|42,s11e8,CIFAR-10 · 11 knobs · 8 epochs,llm_blackbox,LLM black-box (shipped prompt),42,89.05
-s11e8|llm_blackbox|43,s11e8,CIFAR-10 · 11 knobs · 8 epochs,llm_blackbox,LLM black-box (shipped prompt),43,88.78
-s11e8|llm_blackbox|44,s11e8,CIFAR-10 · 11 knobs · 8 epochs,llm_blackbox,LLM black-box (shipped prompt),44,89.84
-s11e8|llm_blackbox|45,s11e8,CIFAR-10 · 11 knobs · 8 epochs,llm_blackbox,LLM black-box (shipped prompt),45,88.69
-s11e8|llm_informed|42,s11e8,CIFAR-10 · 11 knobs · 8 epochs,llm_informed,LLM informed,42,90.45
-s11e8|llm_informed|43,s11e8,CIFAR-10 · 11 knobs · 8 epochs,llm_informed,LLM informed,43,90.2
-s11e8|llm_informed|44,s11e8,CIFAR-10 · 11 knobs · 8 epochs,llm_informed,LLM informed,44,89.69
-s11e8|llm_informed|45,s11e8,CIFAR-10 · 11 knobs · 8 epochs,llm_informed,LLM informed,45,89.99
-c100|gp10|42,c100,CIFAR-100 · 11 knobs · seeds 42–45,gp10,"GP-hedge (n_initial 10, grid)",42,65.23
-c100|gp10|43,c100,CIFAR-100 · 11 knobs · seeds 42–45,gp10,"GP-hedge (n_initial 10, grid)",43,66.56
-c100|gp10|44,c100,CIFAR-100 · 11 knobs · seeds 42–45,gp10,"GP-hedge (n_initial 10, grid)",44,65.62
-c100|gp10|45,c100,CIFAR-100 · 11 knobs · seeds 42–45,gp10,"GP-hedge (n_initial 10, grid)",45,67.38
-c100|llm_blackbox|42,c100,CIFAR-100 · 11 knobs · seeds 42–45,llm_blackbox,LLM black-box (shipped prompt),42,65.41
-c100|llm_blackbox|43,c100,CIFAR-100 · 11 knobs · seeds 42–45,llm_blackbox,LLM black-box (shipped prompt),43,66.42
-c100|llm_blackbox|44,c100,CIFAR-100 · 11 knobs · seeds 42–45,llm_blackbox,LLM black-box (shipped prompt),44,63.99
-c100|llm_blackbox|45,c100,CIFAR-100 · 11 knobs · seeds 42–45,llm_blackbox,LLM black-box (shipped prompt),45,66.17
-c100|llm_informed|42,c100,CIFAR-100 · 11 knobs · seeds 42–45,llm_informed,LLM informed,42,71.14
-c100|llm_informed|43,c100,CIFAR-100 · 11 knobs · seeds 42–45,llm_informed,LLM informed,43,70.06
-c100|llm_informed|44,c100,CIFAR-100 · 11 knobs · seeds 42–45,llm_informed,LLM informed,44,69.57
-c100|llm_informed|45,c100,CIFAR-100 · 11 knobs · seeds 42–45,llm_informed,LLM informed,45,70.71
-c100L|gp10|46,c100L,"CIFAR-100 · 11 knobs · locked, new seeds 46–53",gp10,"GP-hedge (n_initial 10, grid)",46,65.61
-c100L|gp10|47,c100L,"CIFAR-100 · 11 knobs · locked, new seeds 46–53",gp10,"GP-hedge (n_initial 10, grid)",47,65.99
-c100L|gp10|48,c100L,"CIFAR-100 · 11 knobs · locked, new seeds 46–53",gp10,"GP-hedge (n_initial 10, grid)",48,65.01
-c100L|gp10|49,c100L,"CIFAR-100 · 11 knobs · locked, new seeds 46–53",gp10,"GP-hedge (n_initial 10, grid)",49,64.92
-c100L|gp10|50,c100L,"CIFAR-100 · 11 knobs · locked, new seeds 46–53",gp10,"GP-hedge (n_initial 10, grid)",50,63.65
-c100L|gp10|51,c100L,"CIFAR-100 · 11 knobs · locked, new seeds 46–53",gp10,"GP-hedge (n_initial 10, grid)",51,67.93
-c100L|gp10|52,c100L,"CIFAR-100 · 11 knobs · locked, new seeds 46–53",gp10,"GP-hedge (n_initial 10, grid)",52,64.33
-c100L|gp10|53,c100L,"CIFAR-100 · 11 knobs · locked, new seeds 46–53",gp10,"GP-hedge (n_initial 10, grid)",53,62.7
-c100L|gp5|46,c100L,"CIFAR-100 · 11 knobs · locked, new seeds 46–53",gp5,GP-hedge (n_initial 5),46,63.03
-c100L|gp5|47,c100L,"CIFAR-100 · 11 knobs · locked, new seeds 46–53",gp5,GP-hedge (n_initial 5),47,67.07
-c100L|gp5|48,c100L,"CIFAR-100 · 11 knobs · locked, new seeds 46–53",gp5,GP-hedge (n_initial 5),48,64.43
-c100L|gp5|49,c100L,"CIFAR-100 · 11 knobs · locked, new seeds 46–53",gp5,GP-hedge (n_initial 5),49,66.46
-c100L|gp5|50,c100L,"CIFAR-100 · 11 knobs · locked, new seeds 46–53",gp5,GP-hedge (n_initial 5),50,65.65
-c100L|gp5|51,c100L,"CIFAR-100 · 11 knobs · locked, new seeds 46–53",gp5,GP-hedge (n_initial 5),51,64.45
-c100L|gp5|52,c100L,"CIFAR-100 · 11 knobs · locked, new seeds 46–53",gp5,GP-hedge (n_initial 5),52,66.51
-c100L|gp5|53,c100L,"CIFAR-100 · 11 knobs · locked, new seeds 46–53",gp5,GP-hedge (n_initial 5),53,62.96
-c100L|gp_warm|46,c100L,"CIFAR-100 · 11 knobs · locked, new seeds 46–53",gp_warm,GP from the default recipe,46,65.56
-c100L|gp_warm|47,c100L,"CIFAR-100 · 11 knobs · locked, new seeds 46–53",gp_warm,GP from the default recipe,47,67.53
-c100L|gp_warm|48,c100L,"CIFAR-100 · 11 knobs · locked, new seeds 46–53",gp_warm,GP from the default recipe,48,64.43
-c100L|gp_warm|49,c100L,"CIFAR-100 · 11 knobs · locked, new seeds 46–53",gp_warm,GP from the default recipe,49,67.94
-c100L|gp_warm|50,c100L,"CIFAR-100 · 11 knobs · locked, new seeds 46–53",gp_warm,GP from the default recipe,50,66.17
-c100L|gp_warm|51,c100L,"CIFAR-100 · 11 knobs · locked, new seeds 46–53",gp_warm,GP from the default recipe,51,63.69
-c100L|gp_warm|52,c100L,"CIFAR-100 · 11 knobs · locked, new seeds 46–53",gp_warm,GP from the default recipe,52,68.87
-c100L|gp_warm|53,c100L,"CIFAR-100 · 11 knobs · locked, new seeds 46–53",gp_warm,GP from the default recipe,53,65.2
-c100L|llm_informed|46,c100L,"CIFAR-100 · 11 knobs · locked, new seeds 46–53",llm_informed,LLM informed,46,69.98
-c100L|llm_informed|47,c100L,"CIFAR-100 · 11 knobs · locked, new seeds 46–53",llm_informed,LLM informed,47,70.34
-c100L|llm_informed|48,c100L,"CIFAR-100 · 11 knobs · locked, new seeds 46–53",llm_informed,LLM informed,48,70.88
-c100L|llm_informed|49,c100L,"CIFAR-100 · 11 knobs · locked, new seeds 46–53",llm_informed,LLM informed,49,70.75
-c100L|llm_informed|50,c100L,"CIFAR-100 · 11 knobs · locked, new seeds 46–53",llm_informed,LLM informed,50,70.84
-c100L|llm_informed|51,c100L,"CIFAR-100 · 11 knobs · locked, new seeds 46–53",llm_informed,LLM informed,51,70.49
-c100L|llm_informed|52,c100L,"CIFAR-100 · 11 knobs · locked, new seeds 46–53",llm_informed,LLM informed,52,70.0
-c100L|llm_informed|53,c100L,"CIFAR-100 · 11 knobs · locked, new seeds 46–53",llm_informed,LLM informed,53,71.05
+key,setting_id,setting,arm_id,arm,seed,best_pct,best_k
+s3|gp10|42,s3,CIFAR-10 · 3 knobs · 10 epochs,gp10,"GP-hedge (n_initial 10, grid)",42,90.9,8
+s3|gp10|43,s3,CIFAR-10 · 3 knobs · 10 epochs,gp10,"GP-hedge (n_initial 10, grid)",43,90.67,9
+s3|gp10|44,s3,CIFAR-10 · 3 knobs · 10 epochs,gp10,"GP-hedge (n_initial 10, grid)",44,90.62,6
+s3|gp10|45,s3,CIFAR-10 · 3 knobs · 10 epochs,gp10,"GP-hedge (n_initial 10, grid)",45,90.5,8
+s3|gp10|46,s3,CIFAR-10 · 3 knobs · 10 epochs,gp10,"GP-hedge (n_initial 10, grid)",46,90.14,1
+s3|gp10|47,s3,CIFAR-10 · 3 knobs · 10 epochs,gp10,"GP-hedge (n_initial 10, grid)",47,90.96,6
+s3|gp10|48,s3,CIFAR-10 · 3 knobs · 10 epochs,gp10,"GP-hedge (n_initial 10, grid)",48,90.45,2
+s3|gp10|49,s3,CIFAR-10 · 3 knobs · 10 epochs,gp10,"GP-hedge (n_initial 10, grid)",49,90.73,4
+s3|llm_blackbox|42,s3,CIFAR-10 · 3 knobs · 10 epochs,llm_blackbox,LLM black-box (shipped prompt),42,90.41,6
+s3|llm_blackbox|43,s3,CIFAR-10 · 3 knobs · 10 epochs,llm_blackbox,LLM black-box (shipped prompt),43,91.0,8
+s3|llm_blackbox|44,s3,CIFAR-10 · 3 knobs · 10 epochs,llm_blackbox,LLM black-box (shipped prompt),44,90.76,7
+s3|llm_blackbox|45,s3,CIFAR-10 · 3 knobs · 10 epochs,llm_blackbox,LLM black-box (shipped prompt),45,90.56,6
+s3|llm_blackbox|46,s3,CIFAR-10 · 3 knobs · 10 epochs,llm_blackbox,LLM black-box (shipped prompt),46,89.98,7
+s3|llm_blackbox|47,s3,CIFAR-10 · 3 knobs · 10 epochs,llm_blackbox,LLM black-box (shipped prompt),47,90.8,6
+s3|llm_blackbox|48,s3,CIFAR-10 · 3 knobs · 10 epochs,llm_blackbox,LLM black-box (shipped prompt),48,91.01,6
+s3|llm_blackbox|49,s3,CIFAR-10 · 3 knobs · 10 epochs,llm_blackbox,LLM black-box (shipped prompt),49,89.76,7
+s3|llm_informed|42,s3,CIFAR-10 · 3 knobs · 10 epochs,llm_informed,LLM informed,42,90.4,10
+s3|llm_informed|43,s3,CIFAR-10 · 3 knobs · 10 epochs,llm_informed,LLM informed,43,90.19,10
+s3|llm_informed|44,s3,CIFAR-10 · 3 knobs · 10 epochs,llm_informed,LLM informed,44,87.3,2
+s3|llm_informed|45,s3,CIFAR-10 · 3 knobs · 10 epochs,llm_informed,LLM informed,45,88.22,9
+s8|gp10|42,s8,CIFAR-10 · 8 knobs · 10 epochs,gp10,"GP-hedge (n_initial 10, grid)",42,90.89,1
+s8|gp10|43,s8,CIFAR-10 · 8 knobs · 10 epochs,gp10,"GP-hedge (n_initial 10, grid)",43,89.61,8
+s8|gp10|44,s8,CIFAR-10 · 8 knobs · 10 epochs,gp10,"GP-hedge (n_initial 10, grid)",44,89.59,9
+s8|gp10|45,s8,CIFAR-10 · 8 knobs · 10 epochs,gp10,"GP-hedge (n_initial 10, grid)",45,90.24,7
+s8|llm_blackbox|42,s8,CIFAR-10 · 8 knobs · 10 epochs,llm_blackbox,LLM black-box (shipped prompt),42,90.0,6
+s8|llm_blackbox|43,s8,CIFAR-10 · 8 knobs · 10 epochs,llm_blackbox,LLM black-box (shipped prompt),43,89.61,7
+s8|llm_blackbox|44,s8,CIFAR-10 · 8 knobs · 10 epochs,llm_blackbox,LLM black-box (shipped prompt),44,89.76,10
+s8|llm_blackbox|45,s8,CIFAR-10 · 8 knobs · 10 epochs,llm_blackbox,LLM black-box (shipped prompt),45,90.1,7
+s8|llm_informed|42,s8,CIFAR-10 · 8 knobs · 10 epochs,llm_informed,LLM informed,42,90.89,8
+s8|llm_informed|43,s8,CIFAR-10 · 8 knobs · 10 epochs,llm_informed,LLM informed,43,90.84,9
+s8|llm_informed|44,s8,CIFAR-10 · 8 knobs · 10 epochs,llm_informed,LLM informed,44,90.97,7
+s8|llm_informed|45,s8,CIFAR-10 · 8 knobs · 10 epochs,llm_informed,LLM informed,45,91.01,6
+s11|gp10|42,s11,CIFAR-10 · 11 knobs · 10 epochs,gp10,"GP-hedge (n_initial 10, grid)",42,90.38,6
+s11|gp10|43,s11,CIFAR-10 · 11 knobs · 10 epochs,gp10,"GP-hedge (n_initial 10, grid)",43,90.41,3
+s11|gp10|44,s11,CIFAR-10 · 11 knobs · 10 epochs,gp10,"GP-hedge (n_initial 10, grid)",44,90.59,6
+s11|gp10|45,s11,CIFAR-10 · 11 knobs · 10 epochs,gp10,"GP-hedge (n_initial 10, grid)",45,90.26,4
+s11|llm_blackbox|42,s11,CIFAR-10 · 11 knobs · 10 epochs,llm_blackbox,LLM black-box (shipped prompt),42,90.55,8
+s11|llm_blackbox|43,s11,CIFAR-10 · 11 knobs · 10 epochs,llm_blackbox,LLM black-box (shipped prompt),43,90.26,8
+s11|llm_blackbox|44,s11,CIFAR-10 · 11 knobs · 10 epochs,llm_blackbox,LLM black-box (shipped prompt),44,90.04,5
+s11|llm_blackbox|45,s11,CIFAR-10 · 11 knobs · 10 epochs,llm_blackbox,LLM black-box (shipped prompt),45,90.17,2
+s11|llm_informed|42,s11,CIFAR-10 · 11 knobs · 10 epochs,llm_informed,LLM informed,42,91.37,8
+s11|llm_informed|43,s11,CIFAR-10 · 11 knobs · 10 epochs,llm_informed,LLM informed,43,91.42,8
+s11|llm_informed|44,s11,CIFAR-10 · 11 knobs · 10 epochs,llm_informed,LLM informed,44,91.4,6
+s11|llm_informed|45,s11,CIFAR-10 · 11 knobs · 10 epochs,llm_informed,LLM informed,45,91.17,9
+s11e8|gp10|42,s11e8,CIFAR-10 · 11 knobs · 8 epochs,gp10,"GP-hedge (n_initial 10, grid)",42,89.23,6
+s11e8|gp10|43,s11e8,CIFAR-10 · 11 knobs · 8 epochs,gp10,"GP-hedge (n_initial 10, grid)",43,89.1,7
+s11e8|gp10|44,s11e8,CIFAR-10 · 11 knobs · 8 epochs,gp10,"GP-hedge (n_initial 10, grid)",44,89.45,6
+s11e8|gp10|45,s11e8,CIFAR-10 · 11 knobs · 8 epochs,gp10,"GP-hedge (n_initial 10, grid)",45,88.93,4
+s11e8|llm_blackbox|42,s11e8,CIFAR-10 · 11 knobs · 8 epochs,llm_blackbox,LLM black-box (shipped prompt),42,89.05,5
+s11e8|llm_blackbox|43,s11e8,CIFAR-10 · 11 knobs · 8 epochs,llm_blackbox,LLM black-box (shipped prompt),43,88.78,10
+s11e8|llm_blackbox|44,s11e8,CIFAR-10 · 11 knobs · 8 epochs,llm_blackbox,LLM black-box (shipped prompt),44,89.84,7
+s11e8|llm_blackbox|45,s11e8,CIFAR-10 · 11 knobs · 8 epochs,llm_blackbox,LLM black-box (shipped prompt),45,88.69,5
+s11e8|llm_informed|42,s11e8,CIFAR-10 · 11 knobs · 8 epochs,llm_informed,LLM informed,42,90.45,9
+s11e8|llm_informed|43,s11e8,CIFAR-10 · 11 knobs · 8 epochs,llm_informed,LLM informed,43,90.2,7
+s11e8|llm_informed|44,s11e8,CIFAR-10 · 11 knobs · 8 epochs,llm_informed,LLM informed,44,89.69,8
+s11e8|llm_informed|45,s11e8,CIFAR-10 · 11 knobs · 8 epochs,llm_informed,LLM informed,45,89.99,10
+c100|gp10|42,c100,CIFAR-100 · 11 knobs · seeds 42–45,gp10,"GP-hedge (n_initial 10, grid)",42,65.23,8
+c100|gp10|43,c100,CIFAR-100 · 11 knobs · seeds 42–45,gp10,"GP-hedge (n_initial 10, grid)",43,66.56,10
+c100|gp10|44,c100,CIFAR-100 · 11 knobs · seeds 42–45,gp10,"GP-hedge (n_initial 10, grid)",44,65.62,5
+c100|gp10|45,c100,CIFAR-100 · 11 knobs · seeds 42–45,gp10,"GP-hedge (n_initial 10, grid)",45,67.38,10
+c100|llm_blackbox|42,c100,CIFAR-100 · 11 knobs · seeds 42–45,llm_blackbox,LLM black-box (shipped prompt),42,65.41,4
+c100|llm_blackbox|43,c100,CIFAR-100 · 11 knobs · seeds 42–45,llm_blackbox,LLM black-box (shipped prompt),43,66.42,10
+c100|llm_blackbox|44,c100,CIFAR-100 · 11 knobs · seeds 42–45,llm_blackbox,LLM black-box (shipped prompt),44,63.99,6
+c100|llm_blackbox|45,c100,CIFAR-100 · 11 knobs · seeds 42–45,llm_blackbox,LLM black-box (shipped prompt),45,66.17,4
+c100|llm_informed|42,c100,CIFAR-100 · 11 knobs · seeds 42–45,llm_informed,LLM informed,42,71.14,5
+c100|llm_informed|43,c100,CIFAR-100 · 11 knobs · seeds 42–45,llm_informed,LLM informed,43,70.06,7
+c100|llm_informed|44,c100,CIFAR-100 · 11 knobs · seeds 42–45,llm_informed,LLM informed,44,69.57,10
+c100|llm_informed|45,c100,CIFAR-100 · 11 knobs · seeds 42–45,llm_informed,LLM informed,45,70.71,7
+c100L|gp10|46,c100L,"CIFAR-100 · 11 knobs · locked, new seeds 46–53",gp10,"GP-hedge (n_initial 10, grid)",46,65.61,8
+c100L|gp10|47,c100L,"CIFAR-100 · 11 knobs · locked, new seeds 46–53",gp10,"GP-hedge (n_initial 10, grid)",47,65.99,9
+c100L|gp10|48,c100L,"CIFAR-100 · 11 knobs · locked, new seeds 46–53",gp10,"GP-hedge (n_initial 10, grid)",48,65.01,4
+c100L|gp10|49,c100L,"CIFAR-100 · 11 knobs · locked, new seeds 46–53",gp10,"GP-hedge (n_initial 10, grid)",49,64.92,10
+c100L|gp10|50,c100L,"CIFAR-100 · 11 knobs · locked, new seeds 46–53",gp10,"GP-hedge (n_initial 10, grid)",50,63.65,8
+c100L|gp10|51,c100L,"CIFAR-100 · 11 knobs · locked, new seeds 46–53",gp10,"GP-hedge (n_initial 10, grid)",51,67.93,5
+c100L|gp10|52,c100L,"CIFAR-100 · 11 knobs · locked, new seeds 46–53",gp10,"GP-hedge (n_initial 10, grid)",52,64.33,5
+c100L|gp10|53,c100L,"CIFAR-100 · 11 knobs · locked, new seeds 46–53",gp10,"GP-hedge (n_initial 10, grid)",53,62.7,6
+c100L|gp5|46,c100L,"CIFAR-100 · 11 knobs · locked, new seeds 46–53",gp5,GP-hedge (n_initial 5),46,63.03,1
+c100L|gp5|47,c100L,"CIFAR-100 · 11 knobs · locked, new seeds 46–53",gp5,GP-hedge (n_initial 5),47,67.07,2
+c100L|gp5|48,c100L,"CIFAR-100 · 11 knobs · locked, new seeds 46–53",gp5,GP-hedge (n_initial 5),48,64.43,3
+c100L|gp5|49,c100L,"CIFAR-100 · 11 knobs · locked, new seeds 46–53",gp5,GP-hedge (n_initial 5),49,66.46,10
+c100L|gp5|50,c100L,"CIFAR-100 · 11 knobs · locked, new seeds 46–53",gp5,GP-hedge (n_initial 5),50,65.65,4
+c100L|gp5|51,c100L,"CIFAR-100 · 11 knobs · locked, new seeds 46–53",gp5,GP-hedge (n_initial 5),51,64.45,9
+c100L|gp5|52,c100L,"CIFAR-100 · 11 knobs · locked, new seeds 46–53",gp5,GP-hedge (n_initial 5),52,66.51,4
+c100L|gp5|53,c100L,"CIFAR-100 · 11 knobs · locked, new seeds 46–53",gp5,GP-hedge (n_initial 5),53,62.96,2
+c100L|gp_warm|46,c100L,"CIFAR-100 · 11 knobs · locked, new seeds 46–53",gp_warm,GP from the default recipe,46,65.56,6
+c100L|gp_warm|47,c100L,"CIFAR-100 · 11 knobs · locked, new seeds 46–53",gp_warm,GP from the default recipe,47,67.53,8
+c100L|gp_warm|48,c100L,"CIFAR-100 · 11 knobs · locked, new seeds 46–53",gp_warm,GP from the default recipe,48,64.43,3
+c100L|gp_warm|49,c100L,"CIFAR-100 · 11 knobs · locked, new seeds 46–53",gp_warm,GP from the default recipe,49,67.94,7
+c100L|gp_warm|50,c100L,"CIFAR-100 · 11 knobs · locked, new seeds 46–53",gp_warm,GP from the default recipe,50,66.17,7
+c100L|gp_warm|51,c100L,"CIFAR-100 · 11 knobs · locked, new seeds 46–53",gp_warm,GP from the default recipe,51,63.69,1
+c100L|gp_warm|52,c100L,"CIFAR-100 · 11 knobs · locked, new seeds 46–53",gp_warm,GP from the default recipe,52,68.87,6
+c100L|gp_warm|53,c100L,"CIFAR-100 · 11 knobs · locked, new seeds 46–53",gp_warm,GP from the default recipe,53,65.2,10
+c100L|llm_informed|46,c100L,"CIFAR-100 · 11 knobs · locked, new seeds 46–53",llm_informed,LLM informed,46,69.98,9
+c100L|llm_informed|47,c100L,"CIFAR-100 · 11 knobs · locked, new seeds 46–53",llm_informed,LLM informed,47,70.34,9
+c100L|llm_informed|48,c100L,"CIFAR-100 · 11 knobs · locked, new seeds 46–53",llm_informed,LLM informed,48,70.88,8
+c100L|llm_informed|49,c100L,"CIFAR-100 · 11 knobs · locked, new seeds 46–53",llm_informed,LLM informed,49,70.75,9
+c100L|llm_informed|50,c100L,"CIFAR-100 · 11 knobs · locked, new seeds 46–53",llm_informed,LLM informed,50,70.84,6
+c100L|llm_informed|51,c100L,"CIFAR-100 · 11 knobs · locked, new seeds 46–53",llm_informed,LLM informed,51,70.49,6
+c100L|llm_informed|52,c100L,"CIFAR-100 · 11 knobs · locked, new seeds 46–53",llm_informed,LLM informed,52,70.0,6
+c100L|llm_informed|53,c100L,"CIFAR-100 · 11 knobs · locked, new seeds 46–53",llm_informed,LLM informed,53,71.05,8

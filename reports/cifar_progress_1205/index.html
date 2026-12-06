@@ -86,7 +86,7 @@
           <tbody data-draw="rows"></tbody>
         </table>
       </div>
-      <p class="cp-cap">Leads are in percentage points of accuracy. GP-hedge with n_initial 10 evaluates only skopt grid points; with n_initial 5 it takes 5 grid points and then chooses 5 points itself; "from the default recipe" first evaluates the standard ResNet-18 training recipe, then 4 grid points and 5 GP steps.</p>
+      <p class="cp-cap">Leads are in percentage points of accuracy. GP-hedge with n_initial 10 evaluates only skopt grid points; with n_initial 5 it takes 5 grid points and then chooses 5 points itself; "from the default recipe" first evaluates the standard ResNet-18 training recipe, then 4 grid points and 5 GP steps. The next section explains the three.</p>
     </div>
     <div class="cp-card" id="seed-table">
       <h3>Best accuracy per seed</h3>
@@ -104,6 +104,60 @@
         </table>
       </div>
     </div>
+  </section>
+
+  <section class="cp-section" id="gp-baselines">
+    <h2>The three GP-hedge baselines</h2>
+    <p>All three are skopt's Optimizer (version 0.10.2) as boptim-agent wraps it: the same Gaussian-process model and the same gp_hedge acquisition rule, on the same 11 knobs, bounds and seeds as the LLM, with the same 10 evaluations. They differ only in which points come first and in how many of the 10 the GP chooses itself. In every earlier setting the GP-hedge baseline is the first of them, n_initial 10.</p>
+    <div class="cp-card" id="gp-baseline-table">
+      <div class="cp-tablewrap">
+        <table>
+          <thead><tr>
+            <th>Baseline</th>
+            <th>Evaluations 1–5</th>
+            <th>Evaluations 6–10</th>
+            <th class="n">Mean best</th>
+            <th class="n">Informed LLM lead</th>
+            <th class="n">Seeds where a GP pick was best</th>
+          </tr></thead>
+          <tbody>
+            <tr>
+              <td>GP-hedge, n_initial 10 (grid)</td>
+              <td>grid points</td>
+              <td>grid points</td>
+              <td class="n"><span data-draw="val" data-fmt="pct2" data-source="locked_paired" data-field="baseline_mean" data-where="baseline_id=gp10">—</span></td>
+              <td class="n"><span data-draw="val" data-fmt="pts" data-source="locked_paired" data-field="mean_diff" data-where="baseline_id=gp10">—</span></td>
+              <td class="n"><span data-draw="val" data-fmt="int" data-source="gp_best_source" data-field="from_gp" data-where="baseline_id=gp10">—</span> of <span data-draw="val" data-fmt="int" data-source="gp_best_source" data-field="n" data-where="baseline_id=gp10">—</span></td>
+            </tr>
+            <tr>
+              <td>GP-hedge, n_initial 5</td>
+              <td>grid points</td>
+              <td>chosen by the GP</td>
+              <td class="n"><span data-draw="val" data-fmt="pct2" data-source="locked_paired" data-field="baseline_mean" data-where="baseline_id=gp5">—</span></td>
+              <td class="n"><span data-draw="val" data-fmt="pts" data-source="locked_paired" data-field="mean_diff" data-where="baseline_id=gp5">—</span></td>
+              <td class="n"><span data-draw="val" data-fmt="int" data-source="gp_best_source" data-field="from_gp" data-where="baseline_id=gp5">—</span> of <span data-draw="val" data-fmt="int" data-source="gp_best_source" data-field="n" data-where="baseline_id=gp5">—</span></td>
+            </tr>
+            <tr>
+              <td>GP from the default recipe</td>
+              <td>the default recipe, then grid points</td>
+              <td>chosen by the GP</td>
+              <td class="n"><span data-draw="val" data-fmt="pct2" data-source="locked_paired" data-field="baseline_mean" data-where="baseline_id=gp_warm">—</span></td>
+              <td class="n"><span data-draw="val" data-fmt="pts" data-source="locked_paired" data-field="mean_diff" data-where="baseline_id=gp_warm">—</span></td>
+              <td class="n"><span data-draw="val" data-fmt="int" data-source="gp_best_source" data-field="from_gp" data-where="baseline_id=gp_warm">—</span> of <span data-draw="val" data-fmt="int" data-source="gp_best_source" data-field="n" data-where="baseline_id=gp_warm">—</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="cp-cap">Locked CIFAR-100 run, new seeds 46–53; the lead is in percentage points, paired by seed. On every seed, evaluations 2–5 of the warm start are the same grid points as evaluations 2–5 of n_initial 5 and gave the same accuracies, so these two baselines differ only in evaluation 1 and in what the GP picks after it. On the warm start's other seeds the best point was the default recipe itself on <span data-draw="val" data-fmt="int" data-source="gp_best_source" data-field="from_default" data-where="baseline_id=gp_warm">—</span> and a grid point on <span data-draw="val" data-fmt="int" data-source="gp_best_source" data-field="from_grid" data-where="baseline_id=gp_warm">—</span>.</p>
+    </div>
+    <ul>
+      <li><b>Why three.</b> n_initial 10 is boptim-agent's default (the --n_initial flag of main.py). With a budget of 10 evaluations every point then comes from skopt's initial grid, and the GP model is first fitted after the last one, so it never picks a point. n_initial 5 keeps half of the grid and lets the GP choose the other half, to test whether model-guided search closes the gap. The warm start gives the GP what an informed LLM knows, the textbook recipe, as its first evaluation, to test whether the LLM wins only by knowing a good place to start.</li>
+      <li><b>The grid.</b> skopt's grid design puts every knob at evenly spaced interior levels: a quarter, a half and three quarters of its range with 10 points, a third and two thirds with 5. The scale is linear for every knob, learning rate and weight decay included, because the bounds are passed as plain intervals; the seed only changes how the levels are combined. Decoded, the 10-point grid tries widths 40, 56 and 80 with 2 or 3 blocks per stage, and the 5-point grid widths 40 and 72 with always 2 blocks. No grid point switches mixup, label smoothing or warm-up off, or uses momentum above 0.75 or weight decay below 0.0025, whereas the textbook recipe switches all three off and uses momentum 0.9 and weight decay 0.0005.</li>
+      <li><b>The GP's own picks</b> are not tied to these levels: across the 80 points the GP chose in the n_initial 5 and warm-start runs, widths range from 16 to 96 and blocks from 1 to 3, and 15 of the points switch mixup off.</li>
+      <li><b>The model.</b> skopt's default GP: a constant times a Matérn kernel (ν = 2.5) with its own length scale for each knob, plus a fitted Gaussian noise term, on normalised targets. It models negative test accuracy, which skopt minimises, and is refitted after every evaluation once the initial points are used up.</li>
+      <li><b>The acquisition rule, gp_hedge.</b> At each step expected improvement, probability of improvement and the lower confidence bound (skopt's defaults, ξ = 0.01 and κ = 1.96) each propose a point, and one proposal is drawn at random. A rule's odds grow with how well the refitted model rates the points it proposed before (a softmax over accumulated gains, with η = 1).</li>
+      <li><b>The default recipe</b> is ResNet-18 with the usual CIFAR training settings: learning rate 0.1, momentum 0.9, weight decay 0.0005, batch 128, no label smoothing, warm-up, Nesterov or mixup, width 64, 2 blocks per stage, kernel 3. It is told to the optimizer as its first observation and counts as one of its 5 initial points, so skopt then serves grid points 2–5 and the GP picks evaluations 6–10.</li>
+    </ul>
   </section>
 
   <section class="cp-section" id="settings">

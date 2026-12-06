@@ -116,6 +116,23 @@ dash.calc('locked_paired', {
   }
 });
 
+dash.calc('gp_best_source', {
+  inputs: ['runs'],
+  title: 'Locked CIFAR-100: where each GP baseline found its best point',
+  description: 'For each GP baseline of the locked run, the number of seeds whose best evaluation was the default recipe (evaluation 1 of the warm start), a grid point (evaluations 1-10 with n_initial 10, 1-5 with n_initial 5, 2-5 of the warm start) or a point the GP chose itself (evaluations 6-10 of the other two).',
+  fn: (runs) => {
+    const N_INIT = { gp10: 10, gp5: 5, gp_warm: 5 }; // design points before the GP picks; the warm start's include the default
+    const L = runs.filter((r) => r.setting_id === 'c100L');
+    return Object.keys(N_INIT).map(function (id) {
+      const k = L.filter((r) => r.arm_id === id).map((r) => +r.best_k);
+      if (!k.length) return null;
+      const fromDefault = id === 'gp_warm' ? k.filter((x) => x === 1).length : 0;
+      const fromGP = k.filter((x) => x > N_INIT[id]).length;
+      return { baseline_id: id, n: k.length, from_default: fromDefault, from_grid: k.length - fromDefault - fromGP, from_gp: fromGP };
+    }).filter(Boolean);
+  }
+});
+
 dash.calc('budget', {
   inputs: ['wallclock', 'tokens', 'prices'],
   title: 'Budget of one trajectory per optimizer',

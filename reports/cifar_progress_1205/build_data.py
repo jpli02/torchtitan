@@ -48,8 +48,10 @@ for sid, slabel, folder, arms in SETTINGS:
     for arm, aid in arms.items():
         per_k = [[] for _ in range(10)]
         for seed, vals in trajectories(folder, arm):
+            # best_k: the evaluation (1..10) that first reached the best accuracy, as main.py's strict best-so-far records it
             runs.append({"key": f"{sid}|{aid}|{seed}", "setting_id": sid, "setting": slabel, "arm_id": aid,
-                         "arm": ARM_LABEL[aid], "seed": seed, "best_pct": round(100 * max(vals), 2)})
+                         "arm": ARM_LABEL[aid], "seed": seed, "best_pct": round(100 * max(vals), 2),
+                         "best_k": 1 + vals.index(max(vals))})
             for k in range(10):
                 per_k[k].append(max(vals[: k + 1]))
         if sid == "c100L":
