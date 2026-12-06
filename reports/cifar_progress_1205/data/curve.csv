@@ -1,0 +1,41 @@
+key,arm_id,arm,k,mean_best_pct,n
+gp10|1,gp10,GP-hedge（n_initial 10，网格）,1,60.54,8
+gp10|2,gp10,GP-hedge（n_initial 10，网格）,2,61.93,8
+gp10|3,gp10,GP-hedge（n_initial 10，网格）,3,62.32,8
+gp10|4,gp10,GP-hedge（n_initial 10，网格）,4,62.97,8
+gp10|5,gp10,GP-hedge（n_initial 10，网格）,5,63.9,8
+gp10|6,gp10,GP-hedge（n_initial 10，网格）,6,64.22,8
+gp10|7,gp10,GP-hedge（n_initial 10，网格）,7,64.22,8
+gp10|8,gp10,GP-hedge（n_initial 10，网格）,8,64.55,8
+gp10|9,gp10,GP-hedge（n_initial 10，网格）,9,64.91,8
+gp10|10,gp10,GP-hedge（n_initial 10，网格）,10,65.02,8
+gp5|1,gp5,GP-hedge（n_initial 5）,1,62.38,8
+gp5|2,gp5,GP-hedge（n_initial 5）,2,63.55,8
+gp5|3,gp5,GP-hedge（n_initial 5）,3,63.87,8
+gp5|4,gp5,GP-hedge（n_initial 5）,4,64.46,8
+gp5|5,gp5,GP-hedge（n_initial 5）,5,64.67,8
+gp5|6,gp5,GP-hedge（n_initial 5）,6,64.67,8
+gp5|7,gp5,GP-hedge（n_initial 5）,7,64.67,8
+gp5|8,gp5,GP-hedge（n_initial 5）,8,64.82,8
+gp5|9,gp5,GP-hedge（n_initial 5）,9,64.84,8
+gp5|10,gp5,GP-hedge（n_initial 5）,10,65.07,8
+gp_warm|1,gp_warm,GP，从默认配方出发,1,63.48,8
+gp_warm|2,gp_warm,GP，从默认配方出发,2,64.01,8
+gp_warm|3,gp_warm,GP，从默认配方出发,3,64.27,8
+gp_warm|4,gp_warm,GP，从默认配方出发,4,64.94,8
+gp_warm|5,gp_warm,GP，从默认配方出发,5,64.94,8
+gp_warm|6,gp_warm,GP，从默认配方出发,6,65.58,8
+gp_warm|7,gp_warm,GP，从默认配方出发,7,65.87,8
+gp_warm|8,gp_warm,GP，从默认配方出发,8,65.93,8
+gp_warm|9,gp_warm,GP，从默认配方出发,9,65.93,8
+gp_warm|10,gp_warm,GP，从默认配方出发,10,66.17,8
+llm_informed|1,llm_informed,LLM informed,1,63.72,8
+llm_informed|2,llm_informed,LLM informed,2,67.14,8
+llm_informed|3,llm_informed,LLM informed,3,68.48,8
+llm_informed|4,llm_informed,LLM informed,4,69.28,8
+llm_informed|5,llm_informed,LLM informed,5,69.84,8
+llm_informed|6,llm_informed,LLM informed,6,70.17,8
+llm_informed|7,llm_informed,LLM informed,7,70.19,8
+llm_informed|8,llm_informed,LLM informed,8,70.37,8
+llm_informed|9,llm_informed,LLM informed,9,70.54,8
+llm_informed|10,llm_informed,LLM informed,10,70.54,8

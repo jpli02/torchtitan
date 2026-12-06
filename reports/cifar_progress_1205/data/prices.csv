@@ -1,0 +1,3 @@
+model,usd_per_m_input,usd_per_m_output
+gpt-6-luna,0.1,0.5
+gpt-6.2-sol,2.0,10.0

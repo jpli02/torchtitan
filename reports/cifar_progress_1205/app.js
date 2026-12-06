@@ -1,0 +1,291 @@
+window.cp = window.cp || {};
+
+// ---------- formatting and lookup ----------
+cp.fmt = function (v, f) {
+  if (v === null || v === undefined || v === '') return '—';
+  const x = +v;
+  if (f && isNaN(x)) return String(v);
+  switch (f) {
+    case 'pct2': return x.toFixed(2) + '%';
+    case 'pts': return (x > 0 ? '+' : x < 0 ? '-' : '') + Math.abs(x).toFixed(2);
+    case 'num1': return x.toFixed(1);
+    case 'int': return String(Math.round(x));
+    case 'usd': return '$' + x.toFixed(4);
+    case 'usd2': return '$' + x.toFixed(2);
+    case 'tok': return d3.format(',')(Math.round(x));
+    case 'p': return x < 0.001 ? '< 0.001' : x.toFixed(3);
+    default: return String(v);
+  }
+};
+cp.find = function (rows, where) {
+  if (!where) return rows[0];
+  const conds = where.split('&').map(function (c) {
+    const i = c.indexOf('=');
+    return [decodeURIComponent(c.slice(0, i)), decodeURIComponent(c.slice(i + 1))];
+  });
+  return rows.find((r) => conds.every(([k, v]) => String(r[k]) === v));
+};
+cp.failText = function (d) { return d.status === 'error' ? '这部分没有加载出来。' : '—'; };
+cp.mean = function (a) { return a.length ? a.reduce((s, x) => s + x, 0) / a.length : null; };
+// legend whose entries flow left to right and wrap before xMax; returns the y below it
+cp.legend = function (svg, items, x0, y0, xMax) {
+  let x = x0, y = y0;
+  items.forEach(function (it) {
+    const t = svg.append('text').attr('class', 'cp-svgtext').text(it.name);
+    const w = t.node().getComputedTextLength() || 12 * it.name.length;
+    if (x > x0 && x + 18 + w > xMax) { x = x0; y += 20; }
+    if (it.kind === 'line') {
+      svg.append('line').attr('x1', x).attr('x2', x + 14).attr('y1', y).attr('y2', y).style('stroke', it.color).attr('stroke-width', 2);
+    } else {
+      svg.append('rect').attr('x', x).attr('y', y - 5).attr('width', 12).attr('height', 10).attr('rx', 2).style('fill', it.color);
+    }
+    t.attr('x', x + 18).attr('y', y + 4);
+    x += 18 + w + 20;
+  });
+  return y + 12;
+};
+
+// ---------- values worked out from the data ----------
+dash.calc('settings_summary', {
+  inputs: ['runs'],
+  title: '各设置的平均最好准确率与配对领先',
+  description: '每个设置里 GP-hedge（n_initial 10）、LLM 黑盒、LLM informed 各 seed 最好准确率的平均，GP-hedge 各 seed 的最高值，以及 LLM 减 GP-hedge 在同一 seed 上的平均差和胜出 seed 数。',
+  fn: (runs) => {
+    const order = [], by = {};
+    runs.forEach(function (r) {
+      if (!by[r.setting_id]) { by[r.setting_id] = { setting: r.setting, arms: {} }; order.push(r.setting_id); }
+      (by[r.setting_id].arms[r.arm_id] = by[r.setting_id].arms[r.arm_id] || {})[r.seed] = +r.best_pct;
+    });
+    const paired = function (a, b) {
+      if (!a || !b) return null;
+      const d = Object.keys(a).filter((s) => s in b).map((s) => a[s] - b[s]);
+      return d.length ? { n: d.length, mean: cp.mean(d), wins: d.filter((x) => x > 0).length } : null;
+    };
+    return order.map(function (id) {
+      const A = by[id].arms, gp = A.gp10 || {}, gpv = Object.values(gp);
+      const inf = paired(A.llm_informed, gp), bb = paired(A.llm_blackbox, gp);
+      return {
+        setting_id: id, setting: by[id].setting, n_seeds: gpv.length, gp_mean: cp.mean(gpv),
+        gp_max: gpv.length ? Math.max(...gpv) : null,
+        blackbox_mean: A.llm_blackbox ? cp.mean(Object.values(A.llm_blackbox)) : null,
+        informed_mean: A.llm_informed ? cp.mean(Object.values(A.llm_informed)) : null,
+        lead_informed: inf ? inf.mean : null, wins_informed: inf ? inf.wins : null, pairs_informed: inf ? inf.n : null,
+        lead_blackbox: bb ? bb.mean : null, wins_blackbox: bb ? bb.wins : null
+      };
+    });
+  }
+});
+
+dash.calc('locked_by_seed', {
+  inputs: ['runs'],
+  title: '锁定的 CIFAR-100：每个 seed 的最好准确率',
+  description: '锁定设置（新 seed 46–53）里四个优化器每个 seed 的最好准确率，以及 LLM informed 减从默认配方出发的 GP 的差。',
+  fn: (runs) => {
+    const rows = {};
+    runs.filter((r) => r.setting_id === 'c100L').forEach(function (r) {
+      (rows[r.seed] = rows[r.seed] || { seed: r.seed })[r.arm_id] = +r.best_pct;
+    });
+    return Object.values(rows).sort((a, b) => +a.seed - +b.seed).map(function (r) {
+      return Object.assign({}, r, { lead_warm: (r.llm_informed != null && r.gp_warm != null) ? r.llm_informed - r.gp_warm : null });
+    });
+  }
+});
+
+dash.calc('locked_paired', {
+  inputs: ['runs'],
+  title: '锁定的 CIFAR-100：LLM informed 减各个 GP',
+  description: '同一 seed 上 LLM informed 减每个 GP 的最好准确率之差：平均、最小、胜出 seed 数、领先至少 3 个百分点的 seed 数、精确符号检验的双侧 p 值和配对 t 统计量。',
+  fn: (runs) => {
+    const TARGET = 3; // the 3-point lead the person asked for
+    const L = runs.filter((r) => r.setting_id === 'c100L'), by = {}, label = {};
+    L.forEach(function (r) { (by[r.arm_id] = by[r.arm_id] || {})[r.seed] = +r.best_pct; label[r.arm_id] = r.arm; });
+    if (!by.llm_informed) return [];
+    const choose = function (n, k) { let c = 1; for (let i = 1; i <= k; i++) c = c * (n - k + i) / i; return c; };
+    return ['gp10', 'gp5', 'gp_warm'].filter((b) => by[b]).map(function (b) {
+      const seeds = Object.keys(by.llm_informed).filter((s) => s in by[b]);
+      const d = seeds.map((s) => by.llm_informed[s] - by[b][s]), n = d.length, m = cp.mean(d);
+      const sd = Math.sqrt(d.reduce((s, x) => s + (x - m) * (x - m), 0) / (n - 1));
+      const wins = d.filter((x) => x > 0).length, losses = d.filter((x) => x < 0).length, k = Math.min(wins, losses);
+      let tail = 0; for (let i = 0; i <= k; i++) tail += choose(wins + losses, i);
+      return {
+        baseline_id: b, baseline: label[b], n: n, baseline_mean: cp.mean(seeds.map((s) => by[b][s])), mean_diff: m,
+        min_diff: Math.min(...d), max_diff: Math.max(...d), wins: wins, ge3: d.filter((x) => x >= TARGET).length,
+        sign_p: Math.min(1, 2 * tail / Math.pow(2, wins + losses)), paired_t: m / (sd / Math.sqrt(n))
+      };
+    });
+  }
+});
+
+dash.calc('budget', {
+  inputs: ['wallclock', 'tokens', 'prices'],
+  title: '每种优化器一条轨迹的预算',
+  description: 'GPU 分钟 = 每条轨迹墙钟时间的中位数 ÷ 同卡任务数（2–3 个时按 2.5）。LLM 每条轨迹调用 10 次：输入 token = 10 × 第 1 次与第 10 次实测输入的平均，输出 token = 10 × 实测输出的平均；费用按 OpenRouter 单价。CIFAR-10 11 维沿用 CIFAR-100 的实测 token，gpt-6.2-sol 沿用 gpt-6-luna 3 维的实测 token。',
+  fn: (wallclock, tokens, prices) => {
+    const EVALS = 10; // evaluations per trajectory in every run
+    const price = {}; prices.forEach((p) => { price[p.model] = p; });
+    const groups = {};
+    tokens.forEach(function (t) {
+      const g = groups[t.sample] = groups[t.sample] || { first: [], last: [], out: [] };
+      if (+t.iteration === 1) g.first.push(+t.prompt_tokens);
+      if (+t.iteration === EVALS) g.last.push(+t.prompt_tokens);
+      g.out.push(+t.completion_tokens);
+    });
+    const perTrajectory = function (sample) {
+      const g = groups[sample];
+      return g ? { tok_in: EVALS * (cp.mean(g.first) + cp.mean(g.last)) / 2, tok_out: EVALS * cp.mean(g.out) } : null;
+    };
+    // which measured prompts and which model stand for each LLM optimizer
+    const PLAN = {
+      'c100|llm_informed': ['CIFAR-100 11 knobs, informed', 'gpt-6-luna'],
+      'c100|llm_blackbox': ['CIFAR-100 11 knobs, shipped prompt', 'gpt-6-luna'],
+      's11|llm_informed': ['CIFAR-100 11 knobs, informed', 'gpt-6-luna'],
+      's11|llm_blackbox': ['CIFAR-100 11 knobs, shipped prompt', 'gpt-6-luna'],
+      's3|llm_blackbox': ['CIFAR-10 3 knobs, shipped prompt', 'gpt-6-luna'],
+      's3|llm_sol62': ['CIFAR-10 3 knobs, shipped prompt', 'gpt-6.2-sol']
+    };
+    const SETTING_ORDER = { c100: 0, s11: 1, s3: 2 };
+    return wallclock.map(function (w) {
+      const isLLM = w.arm_id.indexOf('llm') === 0, plan = PLAN[w.key];
+      const tk = plan ? perTrajectory(plan[0]) : null, pr = plan ? price[plan[1]] : null;
+      return {
+        key: w.key, setting_id: w.setting_id, setting: w.setting, arm: w.arm, n_trajectories: +w.n_trajectories,
+        wall_min_median: +w.wall_min_median, jobs_per_gpu: w.jobs_per_gpu, gpu_min: +w.wall_min_median / +w.jobs_num,
+        llm_calls: isLLM ? EVALS : 0, tok_in: tk ? tk.tok_in : (isLLM ? null : 0), tok_out: tk ? tk.tok_out : (isLLM ? null : 0),
+        usd: (tk && pr) ? tk.tok_in * pr.usd_per_m_input / 1e6 + tk.tok_out * pr.usd_per_m_output / 1e6 : (isLLM ? null : 0)
+      };
+    }).sort((a, b) => SETTING_ORDER[a.setting_id] - SETTING_ORDER[b.setting_id]);
+  }
+});
+
+dash.calc('pilot_summary', {
+  inputs: ['pilot'],
+  title: '单卡独占时 10 epoch 单次评估用时的范围',
+  description: '预实验里训 10 epoch 的配置（宽度都不超过 64），单次评估分钟数的最小值和最大值。',
+  fn: (pilot) => {
+    const ten = pilot.filter((r) => +r.epochs === 10).map((r) => +r.minutes);
+    return ten.length ? [{ key: '10', n: ten.length, min_minutes: Math.min(...ten), max_minutes: Math.max(...ten) }] : [];
+  }
+});
+
+// ---------- numbers and tables ----------
+dash.draw('val', function (el) {
+  const d = dash.data(el.getAttribute('data-source'));
+  if (d.status !== 'ok') { el.textContent = '—'; return; }
+  const row = cp.find(d.data || [], el.getAttribute('data-where'));
+  el.textContent = row ? cp.fmt(row[el.getAttribute('data-field')], el.getAttribute('data-fmt')) : '—';
+});
+
+dash.draw('rows', function (tbody) {
+  const table = tbody.closest('table');
+  const d = dash.data(table.getAttribute('data-source'));
+  const ths = Array.from(table.querySelectorAll('thead th'));
+  if (d.status !== 'ok') {
+    const tr = document.createElement('tr'), td = document.createElement('td');
+    td.colSpan = ths.length;
+    td.textContent = d.status === 'error' ? '这张表没有加载出来。' : '加载中…';
+    tr.appendChild(td);
+    tbody.replaceChildren(tr);
+    return;
+  }
+  const key = table.getAttribute('data-row-key'), filt = tbody.getAttribute('data-filter');
+  let rows = d.data || [];
+  if (filt) { const i = filt.indexOf('='); const k = filt.slice(0, i), v = filt.slice(i + 1); rows = rows.filter((r) => String(r[k]) === v); }
+  tbody.replaceChildren(...rows.map(function (r) {
+    const tr = document.createElement('tr');
+    tr.setAttribute('data-key', encodeURIComponent(String(r[key])));
+    ths.forEach(function (th) {
+      const td = document.createElement('td');
+      if (th.classList.contains('n')) td.className = 'n';
+      td.textContent = cp.fmt(r[th.getAttribute('data-field')], th.getAttribute('data-fmt'));
+      tr.appendChild(td);
+    });
+    return tr;
+  }));
+});
+
+// ---------- best accuracy after k evaluations, locked CIFAR-100 run ----------
+dash.draw('curveChart', function (el) {
+  const d = dash.data('curve');
+  el.replaceChildren();
+  if (d.status !== 'ok') { el.textContent = cp.failText(d); return; }
+  const ORDER = ['llm_informed', 'gp_warm', 'gp5', 'gp10'];
+  const series = ORDER.map(function (id, i) {
+    const rows = d.data.filter((r) => r.arm_id === id).sort((a, b) => +a.k - +b.k);
+    return { id: id, color: dash.colors[i], name: rows.length ? rows[0].arm : id, pts: rows.map((r) => ({ k: +r.k, y: +r.mean_best_pct, r: r })) };
+  }).filter((s) => s.pts.length);
+  if (!series.length) { el.textContent = '—'; return; }
+  const W = Math.max(280, el.clientWidth || 520), H = 320;
+  const svg = d3.select(el).append('svg').attr('viewBox', '0 0 ' + W + ' ' + H).attr('width', '100%').attr('role', 'img')
+    .attr('aria-label', '锁定的 CIFAR-100 实验里四个优化器前 k 次评估的最好准确率，8 个 seed 平均');
+  const legBottom = cp.legend(svg, series.map((s) => ({ name: s.name, color: s.color, kind: 'line' })), 8, 12, W - 8);
+  const m = { t: legBottom + 16, r: 16, b: 36, l: 48 };
+  const ys = series.flatMap((s) => s.pts.map((p) => p.y));
+  const x = d3.scaleLinear().domain([1, 10]).range([m.l, W - m.r]);
+  const y = d3.scaleLinear().domain([d3.min(ys) - 0.5, d3.max(ys) + 0.5]).nice().range([H - m.b, m.t]);
+  svg.append('g').selectAll('line').data(y.ticks(5)).join('line').attr('class', 'cp-gridline')
+    .attr('x1', m.l).attr('x2', W - m.r).attr('y1', (t) => y(t)).attr('y2', (t) => y(t));
+  svg.append('g').attr('class', 'cp-axis').attr('transform', 'translate(0,' + (H - m.b) + ')')
+    .call(d3.axisBottom(x).tickValues(W < 420 ? [1, 4, 7, 10] : d3.range(1, 11)).tickFormat(d3.format('d')).tickSizeOuter(0));
+  svg.append('g').attr('class', 'cp-axis').attr('transform', 'translate(' + m.l + ',0)')
+    .call(d3.axisLeft(y).ticks(5).tickFormat((t) => t + '%').tickSizeOuter(0));
+  svg.append('text').attr('class', 'cp-svgmuted').attr('x', (m.l + W - m.r) / 2).attr('y', H - 4).attr('text-anchor', 'middle').text('评估次数 k');
+  const tip = d3.select(el).append('div').attr('class', 'cp-tip').attr('hidden', '');
+  series.forEach(function (s) {
+    svg.append('path').datum(s.pts).attr('fill', 'none').style('stroke', s.color).attr('stroke-width', 2)
+      .attr('d', d3.line().x((p) => x(p.k)).y((p) => y(p.y)));
+    svg.append('g').selectAll('circle').data(s.pts).join('circle')
+      .attr('cx', (p) => x(p.k)).attr('cy', (p) => y(p.y)).attr('r', 4).style('fill', s.color).style('stroke', 'var(--color-panel)').attr('stroke-width', 1.5)
+      .attr('data-source', 'curve').attr('data-field', 'mean_best_pct').attr('data-where', (p) => 'key=' + p.r.key)
+      .on('pointerenter', function (ev, p) {
+        tip.attr('hidden', null).text(s.name + '：前 ' + p.k + ' 次最好 ' + cp.fmt(p.y, 'pct2'));
+        const bx = el.getBoundingClientRect();
+        tip.style('left', Math.min(ev.clientX - bx.left + 12, bx.width - 200) + 'px').style('top', Math.max(0, ev.clientY - bx.top - 40) + 'px');
+      })
+      .on('pointerleave', function () { tip.attr('hidden', ''); });
+  });
+});
+
+// ---------- lead of each LLM over GP-hedge, every setting tried ----------
+dash.draw('leadChart', function (el) {
+  const d = dash.data('settings_summary');
+  el.replaceChildren();
+  if (d.status !== 'ok') { el.textContent = cp.failText(d); return; }
+  const rows = d.data || [];
+  if (!rows.length) { el.textContent = '—'; return; }
+  const W = Math.max(280, el.clientWidth || 600), rowH = 62;
+  const svg = d3.select(el).append('svg').attr('width', '100%').attr('role', 'img')
+    .attr('aria-label', '每个设置里 LLM informed 和 LLM 黑盒相对 GP-hedge 的平均领先，单位百分点');
+  const C = [dash.colors[0], dash.colors[1]];
+  const legBottom = cp.legend(svg, [{ name: 'LLM informed − GP-hedge', color: C[0] }, { name: 'LLM 黑盒 − GP-hedge', color: C[1] }], 8, 12, W - 8);
+  const m = { t: legBottom + 10, r: 60, b: 28, l: 8 };
+  const H = m.t + rows.length * rowH + m.b;
+  svg.attr('viewBox', '0 0 ' + W + ' ' + H);
+  const vals = rows.flatMap((r) => [r.lead_informed, r.lead_blackbox]).filter((v) => v != null);
+  const x = d3.scaleLinear().domain([Math.min(0, d3.min(vals)) - 0.5, Math.max(0, d3.max(vals)) + 0.5]).range([m.l + 44, W - m.r]);
+  svg.append('g').selectAll('line').data(x.ticks(5)).join('line').attr('class', 'cp-gridline')
+    .attr('x1', (t) => x(t)).attr('x2', (t) => x(t)).attr('y1', m.t).attr('y2', H - m.b);
+  svg.append('g').attr('class', 'cp-axis').attr('transform', 'translate(0,' + (H - m.b) + ')')
+    .call(d3.axisBottom(x).ticks(5).tickFormat((t) => (t > 0 ? '+' : '') + t).tickSizeOuter(0));
+  svg.append('line').attr('x1', x(0)).attr('x2', x(0)).attr('y1', m.t).attr('y2', H - m.b).style('stroke', 'var(--cds-chart-reference)');
+  rows.forEach(function (r, i) {
+    const y0 = m.t + i * rowH;
+    const lab = svg.append('text').attr('class', 'cp-svgtext').attr('x', m.l).attr('y', y0 + 14).text(r.setting)
+      .attr('data-source', 'settings_summary').attr('data-field', 'setting').attr('data-where', 'setting_id=' + r.setting_id);
+    // a narrow chart gets the compact spelling of the same setting name, so the edge never cuts it
+    if ((lab.node().getComputedTextLength() || 0) > W - m.l - 8) lab.text(String(r.setting).replace('CIFAR-', 'C').replace(/ · /g, '·'));
+    [['lead_informed', 0], ['lead_blackbox', 1]].forEach(function ([field, j]) {
+      const v = r[field];
+      const yy = y0 + 22 + j * 16;
+      if (v == null) {
+        svg.append('text').attr('class', 'cp-svgmuted').attr('x', x(0) + 6).attr('y', yy + 10).text('没跑');
+        return;
+      }
+      const a = x(Math.min(0, v)), b = x(Math.max(0, v));
+      svg.append('rect').attr('x', a).attr('y', yy).attr('width', Math.max(1, b - a)).attr('height', 12).attr('rx', 2).style('fill', C[j])
+        .attr('data-source', 'settings_summary').attr('data-field', field).attr('data-where', 'setting_id=' + r.setting_id);
+      svg.append('text').attr('class', 'cp-svgtext').attr('x', v >= 0 ? b + 6 : a - 6).attr('y', yy + 10)
+        .attr('text-anchor', v >= 0 ? 'start' : 'end').text(cp.fmt(v, 'pts'))
+        .attr('data-source', 'settings_summary').attr('data-field', field).attr('data-where', 'setting_id=' + r.setting_id);
+    });
+  });
+});
