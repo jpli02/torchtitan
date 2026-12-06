@@ -46,8 +46,8 @@ window.dash = (function () {
   };
 })();
 </script>""" % json.dumps(data, ensure_ascii=False)
-html = ('<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">'
-        '<title>CIFAR LLM-BO 进展</title>'
+html = ('<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">'
+        '<title>CIFAR LLM-BO Progress</title>'
         '<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>'
         '<style>:root{' + TOKENS + '} body{margin:0;padding:24px 16px;background:var(--color-bg);font-family:var(--font-anthropic-sans);}</style>'
         + mock + '</head><body><div id="dash-root">' + page + '</div>'

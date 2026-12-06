@@ -25,7 +25,7 @@ cp.find = function (rows, where) {
   });
   return rows.find((r) => conds.every(([k, v]) => String(r[k]) === v));
 };
-cp.failText = function (d) { return d.status === 'error' ? '这部分没有加载出来。' : '—'; };
+cp.failText = function (d) { return d.status === 'error' ? 'This part could not load.' : '—'; };
 cp.mean = function (a) { return a.length ? a.reduce((s, x) => s + x, 0) / a.length : null; };
 // legend whose entries flow left to right and wrap before xMax; returns the y below it
 cp.legend = function (svg, items, x0, y0, xMax) {
@@ -48,8 +48,8 @@ cp.legend = function (svg, items, x0, y0, xMax) {
 // ---------- values worked out from the data ----------
 dash.calc('settings_summary', {
   inputs: ['runs'],
-  title: '各设置的平均最好准确率与配对领先',
-  description: '每个设置里 GP-hedge（n_initial 10）、LLM 黑盒、LLM informed 各 seed 最好准确率的平均，GP-hedge 各 seed 的最高值，以及 LLM 减 GP-hedge 在同一 seed 上的平均差和胜出 seed 数。',
+  title: 'Mean best accuracy and paired lead per setting',
+  description: 'For each setting: the mean over seeds of the best accuracy of GP-hedge (n_initial 10), the black-box LLM and the informed LLM; the highest GP-hedge seed; and the mean difference LLM minus GP-hedge on the same seeds, with the number of seeds the LLM wins.',
   fn: (runs) => {
     const order = [], by = {};
     runs.forEach(function (r) {
@@ -78,8 +78,8 @@ dash.calc('settings_summary', {
 
 dash.calc('locked_by_seed', {
   inputs: ['runs'],
-  title: '锁定的 CIFAR-100：每个 seed 的最好准确率',
-  description: '锁定设置（新 seed 46–53）里四个优化器每个 seed 的最好准确率，以及 LLM informed 减从默认配方出发的 GP 的差。',
+  title: 'Locked CIFAR-100: best accuracy per seed',
+  description: 'Best accuracy of the four optimizers on each seed of the locked setting (new seeds 46–53), and the informed LLM minus the GP started from the default recipe.',
   fn: (runs) => {
     const rows = {};
     runs.filter((r) => r.setting_id === 'c100L').forEach(function (r) {
@@ -93,8 +93,8 @@ dash.calc('locked_by_seed', {
 
 dash.calc('locked_paired', {
   inputs: ['runs'],
-  title: '锁定的 CIFAR-100：LLM informed 减各个 GP',
-  description: '同一 seed 上 LLM informed 减每个 GP 的最好准确率之差：平均、最小、胜出 seed 数、领先至少 3 个百分点的 seed 数、精确符号检验的双侧 p 值和配对 t 统计量。',
+  title: 'Locked CIFAR-100: informed LLM minus each GP',
+  description: 'Best-accuracy difference, informed LLM minus each GP, on the same seeds: mean, smallest, seeds won, seeds with a lead of at least 3 percentage points, the two-sided exact sign-test p value and the paired t statistic.',
   fn: (runs) => {
     const TARGET = 3; // the 3-point lead the person asked for
     const L = runs.filter((r) => r.setting_id === 'c100L'), by = {}, label = {};
@@ -118,8 +118,8 @@ dash.calc('locked_paired', {
 
 dash.calc('budget', {
   inputs: ['wallclock', 'tokens', 'prices'],
-  title: '每种优化器一条轨迹的预算',
-  description: 'GPU 分钟 = 每条轨迹墙钟时间的中位数 ÷ 同卡任务数（2–3 个时按 2.5）。LLM 每条轨迹调用 10 次：输入 token = 10 × 第 1 次与第 10 次实测输入的平均，输出 token = 10 × 实测输出的平均；费用按 OpenRouter 单价。CIFAR-10 11 维沿用 CIFAR-100 的实测 token，gpt-6.2-sol 沿用 gpt-6-luna 3 维的实测 token。',
+  title: 'Budget of one trajectory per optimizer',
+  description: 'GPU-minutes = median wall-clock per trajectory / jobs sharing the GPU (2.5 where it was 2-3). An LLM makes 10 calls per trajectory: input tokens = 10 x the mean of the measured first and tenth call inputs, output tokens = 10 x the measured mean output; cost at OpenRouter list prices. CIFAR-10 with 11 knobs uses the CIFAR-100 token measurements; gpt-6.2-sol uses gpt-6-luna 3-knob token measurements.',
   fn: (wallclock, tokens, prices) => {
     const EVALS = 10; // evaluations per trajectory in every run
     const price = {}; prices.forEach((p) => { price[p.model] = p; });
@@ -159,8 +159,8 @@ dash.calc('budget', {
 
 dash.calc('pilot_summary', {
   inputs: ['pilot'],
-  title: '单卡独占时 10 epoch 单次评估用时的范围',
-  description: '预实验里训 10 epoch 的配置（宽度都不超过 64），单次评估分钟数的最小值和最大值。',
+  title: 'Minutes per 10-epoch evaluation alone on a GPU',
+  description: 'Smallest and largest minutes per evaluation among the pilot configurations trained for 10 epochs (all of width 64 or less).',
   fn: (pilot) => {
     const ten = pilot.filter((r) => +r.epochs === 10).map((r) => +r.minutes);
     return ten.length ? [{ key: '10', n: ten.length, min_minutes: Math.min(...ten), max_minutes: Math.max(...ten) }] : [];
@@ -182,7 +182,7 @@ dash.draw('rows', function (tbody) {
   if (d.status !== 'ok') {
     const tr = document.createElement('tr'), td = document.createElement('td');
     td.colSpan = ths.length;
-    td.textContent = d.status === 'error' ? '这张表没有加载出来。' : '加载中…';
+    td.textContent = d.status === 'error' ? 'This table could not load.' : 'Loading…';
     tr.appendChild(td);
     tbody.replaceChildren(tr);
     return;
@@ -216,7 +216,7 @@ dash.draw('curveChart', function (el) {
   if (!series.length) { el.textContent = '—'; return; }
   const W = Math.max(280, el.clientWidth || 520), H = 320;
   const svg = d3.select(el).append('svg').attr('viewBox', '0 0 ' + W + ' ' + H).attr('width', '100%').attr('role', 'img')
-    .attr('aria-label', '锁定的 CIFAR-100 实验里四个优化器前 k 次评估的最好准确率，8 个 seed 平均');
+    .attr('aria-label', 'Best accuracy after k evaluations for the four optimizers of the locked CIFAR-100 run, mean of 8 seeds');
   const legBottom = cp.legend(svg, series.map((s) => ({ name: s.name, color: s.color, kind: 'line' })), 8, 12, W - 8);
   const m = { t: legBottom + 16, r: 16, b: 36, l: 48 };
   const ys = series.flatMap((s) => s.pts.map((p) => p.y));
@@ -228,7 +228,7 @@ dash.draw('curveChart', function (el) {
     .call(d3.axisBottom(x).tickValues(W < 420 ? [1, 4, 7, 10] : d3.range(1, 11)).tickFormat(d3.format('d')).tickSizeOuter(0));
   svg.append('g').attr('class', 'cp-axis').attr('transform', 'translate(' + m.l + ',0)')
     .call(d3.axisLeft(y).ticks(5).tickFormat((t) => t + '%').tickSizeOuter(0));
-  svg.append('text').attr('class', 'cp-svgmuted').attr('x', (m.l + W - m.r) / 2).attr('y', H - 4).attr('text-anchor', 'middle').text('评估次数 k');
+  svg.append('text').attr('class', 'cp-svgmuted').attr('x', (m.l + W - m.r) / 2).attr('y', H - 4).attr('text-anchor', 'middle').text('evaluations k');
   const tip = d3.select(el).append('div').attr('class', 'cp-tip').attr('hidden', '');
   series.forEach(function (s) {
     svg.append('path').datum(s.pts).attr('fill', 'none').style('stroke', s.color).attr('stroke-width', 2)
@@ -237,7 +237,7 @@ dash.draw('curveChart', function (el) {
       .attr('cx', (p) => x(p.k)).attr('cy', (p) => y(p.y)).attr('r', 4).style('fill', s.color).style('stroke', 'var(--color-panel)').attr('stroke-width', 1.5)
       .attr('data-source', 'curve').attr('data-field', 'mean_best_pct').attr('data-where', (p) => 'key=' + p.r.key)
       .on('pointerenter', function (ev, p) {
-        tip.attr('hidden', null).text(s.name + '：前 ' + p.k + ' 次最好 ' + cp.fmt(p.y, 'pct2'));
+        tip.attr('hidden', null).text(s.name + ': best of the first ' + p.k + ', ' + cp.fmt(p.y, 'pct2'));
         const bx = el.getBoundingClientRect();
         tip.style('left', Math.min(ev.clientX - bx.left + 12, bx.width - 200) + 'px').style('top', Math.max(0, ev.clientY - bx.top - 40) + 'px');
       })
@@ -254,9 +254,9 @@ dash.draw('leadChart', function (el) {
   if (!rows.length) { el.textContent = '—'; return; }
   const W = Math.max(280, el.clientWidth || 600), rowH = 62;
   const svg = d3.select(el).append('svg').attr('width', '100%').attr('role', 'img')
-    .attr('aria-label', '每个设置里 LLM informed 和 LLM 黑盒相对 GP-hedge 的平均领先，单位百分点');
+    .attr('aria-label', 'Mean lead of the informed and the black-box LLM over GP-hedge in every setting, in percentage points');
   const C = [dash.colors[0], dash.colors[1]];
-  const legBottom = cp.legend(svg, [{ name: 'LLM informed − GP-hedge', color: C[0] }, { name: 'LLM 黑盒 − GP-hedge', color: C[1] }], 8, 12, W - 8);
+  const legBottom = cp.legend(svg, [{ name: 'LLM informed − GP-hedge', color: C[0] }, { name: 'LLM black-box − GP-hedge', color: C[1] }], 8, 12, W - 8);
   const m = { t: legBottom + 10, r: 60, b: 28, l: 8 };
   const H = m.t + rows.length * rowH + m.b;
   svg.attr('viewBox', '0 0 ' + W + ' ' + H);
@@ -277,7 +277,7 @@ dash.draw('leadChart', function (el) {
       const v = r[field];
       const yy = y0 + 22 + j * 16;
       if (v == null) {
-        svg.append('text').attr('class', 'cp-svgmuted').attr('x', x(0) + 6).attr('y', yy + 10).text('没跑');
+        svg.append('text').attr('class', 'cp-svgmuted').attr('x', x(0) + 6).attr('y', yy + 10).text('not run');
         return;
       }
       const a = x(Math.min(0, v)), b = x(Math.max(0, v));

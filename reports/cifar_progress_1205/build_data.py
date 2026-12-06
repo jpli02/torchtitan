@@ -16,21 +16,21 @@ S = "/home/jli199/boptim_scratch"
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data")
 os.makedirs(OUT, exist_ok=True)
 
-ARM_LABEL = {"gp10": "GP-hedge（n_initial 10，网格）", "gp5": "GP-hedge（n_initial 5）", "gp_warm": "GP，从默认配方出发",
-             "llm_blackbox": "LLM 黑盒（原 prompt）", "llm_informed": "LLM informed", "random": "随机搜索"}
+ARM_LABEL = {"gp10": "GP-hedge (n_initial 10, grid)", "gp5": "GP-hedge (n_initial 5)", "gp_warm": "GP from the default recipe",
+             "llm_blackbox": "LLM black-box (shipped prompt)", "llm_informed": "LLM informed", "random": "Random search"}
 # setting id, label, result folder, {folder arm name: arm id}. 11-knob folders are the *_fix reruns (rounding bug fixed).
 SETTINGS = [
-    ("s3", "CIFAR-10 · 3 维 · 10 epoch", "cifar_bo_1122",
+    ("s3", "CIFAR-10 · 3 knobs · 10 epochs", "cifar_bo_1122",
      {"gp_hedge": "gp10", "luna6_default": "llm_blackbox", "luna6_informed": "llm_informed"}),
-    ("s8", "CIFAR-10 · 8 维 · 10 epoch", "cifar_hd_1123",
+    ("s8", "CIFAR-10 · 8 knobs · 10 epochs", "cifar_hd_1123",
      {"gp10": "gp10", "luna_default": "llm_blackbox", "luna_informed": "llm_informed"}),
-    ("s11", "CIFAR-10 · 11 维 · 10 epoch", "cifar_arch_1125_fix",
+    ("s11", "CIFAR-10 · 11 knobs · 10 epochs", "cifar_arch_1125_fix",
      {"gp10": "gp10", "luna_default": "llm_blackbox", "luna_informed": "llm_informed"}),
-    ("s11e8", "CIFAR-10 · 11 维 · 8 epoch", "cifar_arch_8ep_1130_fix",
+    ("s11e8", "CIFAR-10 · 11 knobs · 8 epochs", "cifar_arch_8ep_1130_fix",
      {"gp10": "gp10", "luna_default": "llm_blackbox", "luna_informed": "llm_informed"}),
-    ("c100", "CIFAR-100 · 11 维 · seed 42–45", "cifar100_arch_1126_fix",
+    ("c100", "CIFAR-100 · 11 knobs · seeds 42–45", "cifar100_arch_1126_fix",
      {"gp10": "gp10", "luna_default": "llm_blackbox", "luna_informed": "llm_informed"}),
-    ("c100L", "CIFAR-100 · 11 维 · 锁定，新 seed 46–53", "cifar100_arch_locked_1202",
+    ("c100L", "CIFAR-100 · 11 knobs · locked, new seeds 46–53", "cifar100_arch_locked_1202",
      {"gp10": "gp10", "gp5": "gp5", "gp_warm": "gp_warm", "luna_informed": "llm_informed"}),
 ]
 
@@ -64,10 +64,10 @@ ARM_FROM_FOLDER = {"gp_hedge": "gp10", "gp10": "gp10", "gp5": "gp5", "gp_warm": 
 wall = []
 for setting, arm, jobs, n, med, lo, hi in json.load(open(f"{S}/cifar_budget_wallclock.json")):
     aid = ARM_FROM_FOLDER[arm]
-    label = "LLM 黑盒（gpt-6.2-sol）" if aid == "llm_sol62" else ARM_LABEL[aid]
+    label = "LLM black-box (gpt-6.2-sol)" if aid == "llm_sol62" else ARM_LABEL[aid]
     sid = "s3" if "3 knobs" in setting else ("c100" if "CIFAR-100" in setting else "s11")
-    wall.append({"key": f"{sid}|{aid}", "setting_id": sid, "setting": {"s3": "CIFAR-10 · 3 维", "s11": "CIFAR-10 · 11 维",
-                 "c100": "CIFAR-100 · 11 维"}[sid], "arm_id": aid, "arm": label, "jobs_per_gpu": jobs,
+    wall.append({"key": f"{sid}|{aid}", "setting_id": sid, "setting": {"s3": "CIFAR-10 · 3 knobs", "s11": "CIFAR-10 · 11 knobs",
+                 "c100": "CIFAR-100 · 11 knobs"}[sid], "arm_id": aid, "arm": label, "jobs_per_gpu": jobs,
                  "jobs_num": {"2": 2, "3": 3, "2-3": 2.5}[jobs], "n_trajectories": n, "wall_min_median": med,
                  "wall_min_low": lo, "wall_min_high": hi})
 

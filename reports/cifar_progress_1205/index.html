@@ -38,67 +38,67 @@
   .cp-note { border-left: 3px solid var(--color-warn); padding-left: var(--cds-pad-md); }
 </style>
 
-<div class="cp" data-read lang="zh-CN">
+<div class="cp" data-read lang="en">
   <header class="cp-head" id="top">
-    <h1>CIFAR 上的 LLM 优化器：进展汇报</h1>
-    <p class="cp-lede">在锁定的 CIFAR-100 设置上，用 <b data-draw="val" data-fmt="int" data-source="locked_paired" data-field="n" data-where="baseline_id=gp10">—</b> 个之前没用过的 seed 重跑：LLM informed（gpt-6-luna）的平均最好准确率是 <b data-draw="val" data-fmt="pct2" data-source="settings_summary" data-field="informed_mean" data-where="setting_id=c100L">—</b>，比 GP-hedge 高 <b data-draw="val" data-fmt="pts" data-source="locked_paired" data-field="mean_diff" data-where="baseline_id=gp10">—</b> 个点，比从默认配方出发的 GP 高 <b data-draw="val" data-fmt="pts" data-source="locked_paired" data-field="mean_diff" data-where="baseline_id=gp_warm">—</b> 个点，<b data-draw="val" data-fmt="int" data-source="locked_paired" data-field="wins" data-where="baseline_id=gp_warm">—</b>/<b data-draw="val" data-fmt="int" data-source="locked_paired" data-field="n" data-where="baseline_id=gp_warm">—</b> 个 seed 胜出。参数匿名的黑盒 LLM 在所有设置里都没有赢过 GP。</p>
+    <h1>An LLM as the optimizer on CIFAR: progress report</h1>
+    <p class="cp-lede">In the locked CIFAR-100 setting, rerun on <b data-draw="val" data-fmt="int" data-source="locked_paired" data-field="n" data-where="baseline_id=gp10">—</b> seeds never used before, the informed LLM optimizer (gpt-6-luna) reaches a mean best accuracy of <b data-draw="val" data-fmt="pct2" data-source="settings_summary" data-field="informed_mean" data-where="setting_id=c100L">—</b>: <b data-draw="val" data-fmt="pts" data-source="locked_paired" data-field="mean_diff" data-where="baseline_id=gp10">—</b> points above GP-hedge and <b data-draw="val" data-fmt="pts" data-source="locked_paired" data-field="mean_diff" data-where="baseline_id=gp_warm">—</b> points above a GP started from the default recipe, winning on <b data-draw="val" data-fmt="int" data-source="locked_paired" data-field="wins" data-where="baseline_id=gp_warm">—</b> of <b data-draw="val" data-fmt="int" data-source="locked_paired" data-field="n" data-where="baseline_id=gp_warm">—</b> seeds. The black-box LLM, which sees only anonymous parameters, did not beat GP in any setting.</p>
     <div class="cp-keys">
       <div class="cp-card" id="key-c100">
-        <div class="cp-cap">主结果 · CIFAR-100 · 11 维 · 新 seed</div>
+        <div class="cp-cap">Headline · CIFAR-100 · 11 knobs · new seeds</div>
         <div class="cp-big"><span data-draw="val" data-fmt="pct2" data-source="settings_summary" data-field="informed_mean" data-where="setting_id=c100L">—</span></div>
-        <div class="cp-cap">LLM informed 的平均最好准确率；GP-hedge <span data-draw="val" data-fmt="pct2" data-source="settings_summary" data-field="gp_mean" data-where="setting_id=c100L">—</span>，从默认配方出发的 GP <span data-draw="val" data-fmt="pct2" data-source="locked_paired" data-field="baseline_mean" data-where="baseline_id=gp_warm">—</span></div>
+        <div class="cp-cap">Mean best accuracy of the informed LLM; GP-hedge <span data-draw="val" data-fmt="pct2" data-source="settings_summary" data-field="gp_mean" data-where="setting_id=c100L">—</span>, GP from the default recipe <span data-draw="val" data-fmt="pct2" data-source="locked_paired" data-field="baseline_mean" data-where="baseline_id=gp_warm">—</span></div>
       </div>
       <div class="cp-card" id="key-c10-8ep">
-        <div class="cp-cap">CIFAR-10 · 11 维 · 每次只训 8 epoch</div>
+        <div class="cp-cap">CIFAR-10 · 11 knobs · 8 epochs per evaluation</div>
         <div class="cp-big"><span data-draw="val" data-fmt="pct2" data-source="settings_summary" data-field="informed_mean" data-where="setting_id=s11e8">—</span></div>
-        <div class="cp-cap">LLM informed 接近 90；GP-hedge 平均 <span data-draw="val" data-fmt="pct2" data-source="settings_summary" data-field="gp_mean" data-where="setting_id=s11e8">—</span>，最好的一个 seed 也只有 <span data-draw="val" data-fmt="pct2" data-source="settings_summary" data-field="gp_max" data-where="setting_id=s11e8">—</span></div>
+        <div class="cp-cap">The informed LLM reaches about 90; GP-hedge averages <span data-draw="val" data-fmt="pct2" data-source="settings_summary" data-field="gp_mean" data-where="setting_id=s11e8">—</span>, and its best seed only <span data-draw="val" data-fmt="pct2" data-source="settings_summary" data-field="gp_max" data-where="setting_id=s11e8">—</span></div>
       </div>
       <div class="cp-card" id="key-budget">
-        <div class="cp-cap">一条轨迹的预算 · CIFAR-100 · RTX A6000</div>
-        <div class="cp-big"><span data-draw="val" data-fmt="num1" data-source="budget" data-field="gpu_min" data-where="key=c100|llm_informed">—</span> GPU 分钟</div>
-        <div class="cp-cap">LLM informed 一条轨迹（10 次评估）；GP-hedge <span data-draw="val" data-fmt="num1" data-source="budget" data-field="gpu_min" data-where="key=c100|gp10">—</span> GPU 分钟。LLM 的 API 费用每条约 <span data-draw="val" data-fmt="usd" data-source="budget" data-field="usd" data-where="key=c100|llm_informed">—</span></div>
+        <div class="cp-cap">Budget per trajectory · CIFAR-100 · RTX A6000</div>
+        <div class="cp-big"><span data-draw="val" data-fmt="num1" data-source="budget" data-field="gpu_min" data-where="key=c100|llm_informed">—</span> GPU-min</div>
+        <div class="cp-cap">One trajectory (10 evaluations) of the informed LLM; GP-hedge <span data-draw="val" data-fmt="num1" data-source="budget" data-field="gpu_min" data-where="key=c100|gp10">—</span> GPU-min. The LLM API costs about <span data-draw="val" data-fmt="usd" data-source="budget" data-field="usd" data-where="key=c100|llm_informed">—</span> per trajectory</div>
       </div>
     </div>
   </header>
 
   <section class="cp-section" id="main">
-    <h2>主结果：锁定的 CIFAR-100，新 seed 46–53</h2>
-    <p>搜索空间 11 维：8 个训练超参（lr、momentum、weight decay、batch size、label smoothing、warmup、nesterov、mixup）加 3 个卷积结构维度（宽度、每段 block 数、卷积核）。每次评估从头训练一个 ResNet 10 epoch，每条轨迹 10 次评估，取其中最好的测试准确率。这个设置是在看过 seed 42–45 的结果后定下的，之后不再改动，再用从没用过的 seed 46–53 确认。</p>
-      <div class="cp-card" id="curve-chart">
-        <h3>前 k 次评估的最好准确率（8 个 seed 平均）</h3>
-        <div class="cp-plot" data-draw="curveChart" data-source="curve"></div>
-        <p class="cp-cap">第 1 次评估后，LLM informed 是 <span data-draw="val" data-fmt="pct2" data-source="curve" data-field="mean_best_pct" data-where="key=llm_informed|1">—</span>，从默认配方出发的 GP 是 <span data-draw="val" data-fmt="pct2" data-source="curve" data-field="mean_best_pct" data-where="key=gp_warm|1">—</span>，起点相近；第 10 次后分别是 <span data-draw="val" data-fmt="pct2" data-source="curve" data-field="mean_best_pct" data-where="key=llm_informed|10">—</span> 和 <span data-draw="val" data-fmt="pct2" data-source="curve" data-field="mean_best_pct" data-where="key=gp_warm|10">—</span>。差距是在搜索过程中拉开的。</p>
+    <h2>Headline: locked CIFAR-100, new seeds 46–53</h2>
+    <p>The search space has 11 knobs: 8 training hyperparameters (learning rate, momentum, weight decay, batch size, label smoothing, warm-up, Nesterov, mixup) and 3 convolutional architecture knobs (width, blocks per stage, kernel size). Each evaluation trains a ResNet from scratch for 10 epochs; a trajectory has 10 evaluations and is scored by the best test accuracy among them. The setting was fixed after seeing seeds 42–45, then confirmed on seeds 46–53, which had never been used.</p>
+    <div class="cp-card" id="curve-chart">
+      <h3>Best accuracy after k evaluations (mean of 8 seeds)</h3>
+      <div class="cp-plot" data-draw="curveChart" data-source="curve"></div>
+      <p class="cp-cap">After the first evaluation the informed LLM is at <span data-draw="val" data-fmt="pct2" data-source="curve" data-field="mean_best_pct" data-where="key=llm_informed|1">—</span> and the GP started from the default recipe at <span data-draw="val" data-fmt="pct2" data-source="curve" data-field="mean_best_pct" data-where="key=gp_warm|1">—</span>, nearly the same start; after ten they are at <span data-draw="val" data-fmt="pct2" data-source="curve" data-field="mean_best_pct" data-where="key=llm_informed|10">—</span> and <span data-draw="val" data-fmt="pct2" data-source="curve" data-field="mean_best_pct" data-where="key=gp_warm|10">—</span>. The gap opens during the search.</p>
+    </div>
+    <div class="cp-card" id="paired-table">
+      <h3>Informed LLM minus each GP, paired by seed</h3>
+      <div class="cp-tablewrap">
+        <table data-source="locked_paired" data-row-key="baseline_id">
+          <thead><tr>
+            <th data-field="baseline">Baseline</th>
+            <th class="n" data-field="baseline_mean" data-fmt="pct2">Baseline mean</th>
+            <th class="n" data-field="mean_diff" data-fmt="pts">Mean lead</th>
+            <th class="n" data-field="min_diff" data-fmt="pts">Smallest</th>
+            <th class="n" data-field="wins" data-fmt="int">Seeds won</th>
+            <th class="n" data-field="ge3" data-fmt="int">Seeds ≥ 3 pts</th>
+            <th class="n" data-field="sign_p" data-fmt="p">Sign test p</th>
+            <th class="n" data-field="paired_t" data-fmt="num1">Paired t</th>
+          </tr></thead>
+          <tbody data-draw="rows"></tbody>
+        </table>
       </div>
-      <div class="cp-card" id="paired-table">
-        <h3>LLM informed 减各个 GP，同一 seed 配对</h3>
-        <div class="cp-tablewrap">
-          <table data-source="locked_paired" data-row-key="baseline_id">
-            <thead><tr>
-              <th data-field="baseline">对比的 GP</th>
-              <th class="n" data-field="baseline_mean" data-fmt="pct2">GP 平均</th>
-              <th class="n" data-field="mean_diff" data-fmt="pts">平均领先</th>
-              <th class="n" data-field="min_diff" data-fmt="pts">最小</th>
-              <th class="n" data-field="wins" data-fmt="int">胜出 seed</th>
-              <th class="n" data-field="ge3" data-fmt="int">领先 ≥3 个点</th>
-              <th class="n" data-field="sign_p" data-fmt="p">符号检验 p</th>
-              <th class="n" data-field="paired_t" data-fmt="num1">配对 t</th>
-            </tr></thead>
-            <tbody data-draw="rows"></tbody>
-          </table>
-        </div>
-        <p class="cp-cap">领先以准确率的百分点计。GP-hedge（n_initial 10）的 10 个点全是 skopt 网格点；n_initial 5 是 5 个网格点之后由 GP 选 5 个点；"从默认配方出发"先评估 ResNet-18 的常规训练配方，再走 4 个网格点和 5 步 GP。</p>
-      </div>
+      <p class="cp-cap">Leads are in percentage points of accuracy. GP-hedge with n_initial 10 evaluates only skopt grid points; with n_initial 5 it takes 5 grid points and then chooses 5 points itself; "from the default recipe" first evaluates the standard ResNet-18 training recipe, then 4 grid points and 5 GP steps.</p>
+    </div>
     <div class="cp-card" id="seed-table">
-      <h3>每个 seed 的最好准确率</h3>
+      <h3>Best accuracy per seed</h3>
       <div class="cp-tablewrap">
         <table data-source="locked_by_seed" data-row-key="seed">
           <thead><tr>
-            <th data-field="seed">seed</th>
-            <th class="n" data-field="gp10" data-fmt="pct2">GP-hedge（n_initial 10）</th>
-            <th class="n" data-field="gp5" data-fmt="pct2">GP-hedge（n_initial 5）</th>
-            <th class="n" data-field="gp_warm" data-fmt="pct2">GP，从默认配方出发</th>
+            <th data-field="seed">Seed</th>
+            <th class="n" data-field="gp10" data-fmt="pct2">GP-hedge (n_initial 10)</th>
+            <th class="n" data-field="gp5" data-fmt="pct2">GP-hedge (n_initial 5)</th>
+            <th class="n" data-field="gp_warm" data-fmt="pct2">GP from the default recipe</th>
             <th class="n" data-field="llm_informed" data-fmt="pct2">LLM informed</th>
-            <th class="n" data-field="lead_warm" data-fmt="pts">领先默认配方 GP</th>
+            <th class="n" data-field="lead_warm" data-fmt="pts">Lead over default-recipe GP</th>
           </tr></thead>
           <tbody data-draw="rows"></tbody>
         </table>
@@ -107,87 +107,87 @@
   </section>
 
   <section class="cp-section" id="settings">
-    <h2>每一步试过的设置，包括没赢的</h2>
-    <p>前五行是开发过程中看着结果一步步换的设置，所以它们的差距不能单独当证据；最后一行是锁定后在新 seed 上的确认。3 维时黑盒 LLM 和 GP 打平，informed 反而落后（它照搬了长训练的常规默认值）；加维度、换成 CIFAR-100 后，告诉 LLM 参数含义的版本拉开了差距，而参数匿名的黑盒 LLM 始终没有赢过 GP。</p>
+    <h2>Every setting tried, including those the LLM did not win</h2>
+    <p>The first five rows are settings changed one after another during development, each after seeing results, so their gaps are not evidence on their own; the last row is the confirmation on new seeds once the setting was locked. With 3 knobs the black-box LLM ties GP and the informed LLM falls behind (it copied defaults meant for long training runs). With more knobs, and on CIFAR-100, the LLM that is told what each knob means pulls ahead, while the black-box LLM never beats GP.</p>
     <div class="cp-card" id="lead-chart">
-      <h3>LLM 减 GP-hedge 的平均领先（百分点，同一 seed 配对）</h3>
+      <h3>Mean lead over GP-hedge (percentage points, paired by seed)</h3>
       <div class="cp-plot" data-draw="leadChart" data-source="settings_summary"></div>
     </div>
     <div class="cp-card" id="settings-table">
-      <h3>各设置的平均最好准确率</h3>
+      <h3>Mean best accuracy per setting</h3>
       <div class="cp-tablewrap">
         <table data-source="settings_summary" data-row-key="setting_id">
           <thead><tr>
-            <th data-field="setting">设置</th>
-            <th class="n" data-field="n_seeds" data-fmt="int">GP seed 数</th>
+            <th data-field="setting">Setting</th>
+            <th class="n" data-field="n_seeds" data-fmt="int">GP seeds</th>
             <th class="n" data-field="gp_mean" data-fmt="pct2">GP-hedge</th>
-            <th class="n" data-field="blackbox_mean" data-fmt="pct2">LLM 黑盒</th>
+            <th class="n" data-field="blackbox_mean" data-fmt="pct2">LLM black-box</th>
             <th class="n" data-field="informed_mean" data-fmt="pct2">LLM informed</th>
-            <th class="n" data-field="lead_informed" data-fmt="pts">informed 领先</th>
-            <th class="n" data-field="wins_informed" data-fmt="int">胜出</th>
-            <th class="n" data-field="pairs_informed" data-fmt="int">配对 seed</th>
+            <th class="n" data-field="lead_informed" data-fmt="pts">Informed lead</th>
+            <th class="n" data-field="wins_informed" data-fmt="int">Wins</th>
+            <th class="n" data-field="pairs_informed" data-fmt="int">Paired seeds</th>
           </tr></thead>
           <tbody data-draw="rows"></tbody>
         </table>
       </div>
-      <p class="cp-cap">11 维的四行都是修复取整 bug 后重跑的结果。3 维那一行的 informed 只跑了 4 个 seed，所以只和 GP 的同 4 个 seed 配对。</p>
+      <p class="cp-cap">The four 11-knob rows were rerun after the rounding fix. The 3-knob informed arm ran 4 seeds only, so it is paired with the same 4 GP seeds.</p>
     </div>
   </section>
 
   <section class="cp-section" id="budget-section">
-    <h2>一条轨迹的预算估计</h2>
-    <p>一条轨迹是一个优化器在一个 seed 上跑满 10 次评估。成本几乎全在 GPU 训练上，LLM 的 API 费用每条不到一美分。GPU 分钟按"墙钟时间 ÷ 同一张卡上同时运行的任务数"估算（RTX A6000 48GB），墙钟取每种优化器所有轨迹的中位数。</p>
+    <h2>Budget per trajectory</h2>
+    <p>A trajectory is one optimizer running all 10 evaluations on one seed. Nearly all of the cost is GPU training; the LLM API costs under one cent per trajectory. GPU-minutes are estimated as wall-clock time divided by the number of jobs sharing the GPU (RTX A6000, 48 GB), taking each optimizer's median wall-clock over all its trajectories.</p>
     <div class="cp-card" id="budget-table">
-      <h3>每种优化器一条轨迹</h3>
+      <h3>One trajectory per optimizer</h3>
       <div class="cp-tablewrap">
         <table data-source="budget" data-row-key="key">
           <thead><tr>
-            <th data-field="setting">设置</th>
-            <th data-field="arm">优化器</th>
-            <th class="n" data-field="n_trajectories" data-fmt="int">轨迹数</th>
-            <th class="n" data-field="wall_min_median" data-fmt="num1">墙钟（分钟）</th>
-            <th data-field="jobs_per_gpu">同卡任务数</th>
-            <th class="n" data-field="gpu_min" data-fmt="num1">GPU 分钟（估）</th>
-            <th class="n" data-field="llm_calls" data-fmt="int">LLM 调用</th>
-            <th class="n" data-field="tok_in" data-fmt="tok">输入 token</th>
-            <th class="n" data-field="tok_out" data-fmt="tok">输出 token</th>
-            <th class="n" data-field="usd" data-fmt="usd">LLM 费用</th>
+            <th data-field="setting">Setting</th>
+            <th data-field="arm">Optimizer</th>
+            <th class="n" data-field="n_trajectories" data-fmt="int">Trajectories</th>
+            <th class="n" data-field="wall_min_median" data-fmt="num1">Wall-clock (min)</th>
+            <th data-field="jobs_per_gpu">Jobs per GPU</th>
+            <th class="n" data-field="gpu_min" data-fmt="num1">GPU-min (est.)</th>
+            <th class="n" data-field="llm_calls" data-fmt="int">LLM calls</th>
+            <th class="n" data-field="tok_in" data-fmt="tok">Input tokens</th>
+            <th class="n" data-field="tok_out" data-fmt="tok">Output tokens</th>
+            <th class="n" data-field="usd" data-fmt="usd">LLM cost</th>
           </tr></thead>
           <tbody data-draw="rows"></tbody>
         </table>
       </div>
-      <p class="cp-cap">token 数来自实测：从真实轨迹里抽 8 条 prompt，按优化器原来的方式重新调用 gpt-6-luna，读取 API 返回的用量（下表）。每条轨迹的输入 token 按第 1 次和第 10 次调用的平均乘 10 估算（prompt 随历史变长），输出按实测平均乘 10。CIFAR-10 11 维沿用 CIFAR-100 的实测值，两者 prompt 只差数据集名称；gpt-6.2-sol 的 token 没有实测，按 gpt-6-luna 3 维的用量和它自己的单价估算；3 维的 informed 没有实测，留空。单价来自 OpenRouter 公开价目：gpt-6-luna 每百万 token 输入 <span data-draw="val" data-fmt="usd2" data-source="prices" data-field="usd_per_m_input" data-where="model=gpt-6-luna">—</span>、输出 <span data-draw="val" data-fmt="usd2" data-source="prices" data-field="usd_per_m_output" data-where="model=gpt-6-luna">—</span>，gpt-6.2-sol 输入 <span data-draw="val" data-fmt="usd2" data-source="prices" data-field="usd_per_m_input" data-where="model=gpt-6.2-sol">—</span>、输出 <span data-draw="val" data-fmt="usd2" data-source="prices" data-field="usd_per_m_output" data-where="model=gpt-6.2-sol">—</span>。</p>
+      <p class="cp-cap">Token counts are measured: 8 prompts from real trajectories were sent to gpt-6-luna again, the way the optimizer sends them, and the usage the API returned is in the table below. Input tokens per trajectory are 10 times the mean of the first and the tenth call's input (the prompt grows with the history); output tokens are 10 times the measured mean. CIFAR-10 with 11 knobs uses the CIFAR-100 measurements, since the prompts differ only in the dataset's name; gpt-6.2-sol was not measured and uses gpt-6-luna's 3-knob token counts at its own price; the 3-knob informed arm was not measured and is left blank. Prices are OpenRouter list prices per million tokens: gpt-6-luna <span data-draw="val" data-fmt="usd2" data-source="prices" data-field="usd_per_m_input" data-where="model=gpt-6-luna">—</span> input and <span data-draw="val" data-fmt="usd2" data-source="prices" data-field="usd_per_m_output" data-where="model=gpt-6-luna">—</span> output, gpt-6.2-sol <span data-draw="val" data-fmt="usd2" data-source="prices" data-field="usd_per_m_input" data-where="model=gpt-6.2-sol">—</span> input and <span data-draw="val" data-fmt="usd2" data-source="prices" data-field="usd_per_m_output" data-where="model=gpt-6.2-sol">—</span> output.</p>
     </div>
     <div class="cp-grid2">
       <div class="cp-card" id="token-table">
-        <h3>实测：每次 LLM 调用的 token</h3>
+        <h3>Measured tokens per LLM call</h3>
         <div class="cp-tablewrap">
           <table data-source="tokens" data-row-key="key">
             <thead><tr>
-              <th data-field="sample">prompt 来源</th>
-              <th class="n" data-field="iteration" data-fmt="int">第几次</th>
-              <th class="n" data-field="prompt_tokens" data-fmt="tok">输入</th>
-              <th class="n" data-field="completion_tokens" data-fmt="tok">输出</th>
-              <th class="n" data-field="reasoning_tokens" data-fmt="tok">其中推理</th>
-              <th class="n" data-field="seconds" data-fmt="num1">秒</th>
+              <th data-field="sample">Prompt from</th>
+              <th class="n" data-field="iteration" data-fmt="int">Call</th>
+              <th class="n" data-field="prompt_tokens" data-fmt="tok">Input</th>
+              <th class="n" data-field="completion_tokens" data-fmt="tok">Output</th>
+              <th class="n" data-field="reasoning_tokens" data-fmt="tok">Reasoning</th>
+              <th class="n" data-field="seconds" data-fmt="num1">Sec.</th>
             </tr></thead>
             <tbody data-draw="rows"></tbody>
           </table>
         </div>
       </div>
       <div class="cp-card" id="pilot-card">
-        <h3>核对：单卡独占时的单次评估用时</h3>
-        <p class="cp-cap">预实验里一张卡只跑一个任务。训 10 epoch 时，宽度不超过 64 的网络单次评估 <span data-draw="val" data-fmt="num1" data-source="pilot_summary" data-field="min_minutes" data-where="key=10">—</span>–<span data-draw="val" data-fmt="num1" data-source="pilot_summary" data-field="max_minutes" data-where="key=10">—</span> 分钟；LLM 偏好的宽度 96、每段 3 个 block 的网络只训 8 epoch 就要 <span data-draw="val" data-fmt="num1" data-source="pilot" data-field="minutes" data-where="key=llm_w96|8">—</span> 分钟。10 次评估合计十几到三十多 GPU 分钟，和上表的估算一致。</p>
+        <h3>Cross-check: one evaluation alone on a GPU</h3>
+        <p class="cp-cap">In the pilots each GPU ran a single job. At 10 epochs, networks up to width 64 took <span data-draw="val" data-fmt="num1" data-source="pilot_summary" data-field="min_minutes" data-where="key=10">—</span>–<span data-draw="val" data-fmt="num1" data-source="pilot_summary" data-field="max_minutes" data-where="key=10">—</span> minutes per evaluation; the width-96, 3-block networks the LLM prefers take <span data-draw="val" data-fmt="num1" data-source="pilot" data-field="minutes" data-where="key=llm_w96|8">—</span> minutes for only 8 epochs. Ten evaluations therefore add up to somewhere between the low teens and the mid-thirties of GPU-minutes, in line with the table above.</p>
         <div class="cp-tablewrap">
           <table data-source="pilot" data-row-key="key">
             <thead><tr>
-              <th data-field="config">配置</th>
-              <th class="n" data-field="epochs" data-fmt="int">epoch</th>
-              <th class="n" data-field="width" data-fmt="int">宽度</th>
-              <th class="n" data-field="blocks" data-fmt="int">block</th>
-              <th class="n" data-field="kernel" data-fmt="int">核</th>
-              <th class="n" data-field="batch" data-fmt="int">batch</th>
-              <th class="n" data-field="minutes" data-fmt="num1">分钟</th>
+              <th data-field="config">Config</th>
+              <th class="n" data-field="epochs" data-fmt="int">Epochs</th>
+              <th class="n" data-field="width" data-fmt="int">Width</th>
+              <th class="n" data-field="blocks" data-fmt="int">Blocks</th>
+              <th class="n" data-field="kernel" data-fmt="int">Kernel</th>
+              <th class="n" data-field="batch" data-fmt="int">Batch</th>
+              <th class="n" data-field="minutes" data-fmt="num1">Minutes</th>
             </tr></thead>
             <tbody data-draw="rows" data-filter="epochs=10"></tbody>
           </table>
@@ -197,37 +197,37 @@
   </section>
 
   <section class="cp-section" id="caveats">
-    <h2>需要说明的地方</h2>
+    <h2>What to keep in mind</h2>
     <ul>
-      <li><b>赢的是 informed 版本。</b>LLM 被告知每个参数的含义（不给推荐值）；参数匿名的黑盒 LLM 在所有设置里都略输给 GP。论文里要把这两种情况分开讲。</li>
-      <li><b>设置是看过结果后选的。</b>从 3 维到 CIFAR-100 的每一步都是看了结果再换的，上表列出了所有设置。锁定后用新 seed 确认，只能排除"挑 seed"，不能排除"挑设置"。</li>
-      <li><b>测试集选优。</b>所有优化器都是在测试集上取 10 次里最好的一次，没有单独的验证集，绝对准确率偏乐观；但各方法一视同仁。</li>
-      <li><b>修过一个取整 bug。</b>11 维目标函数原来用 Python 的 round()，GP 网格里每段 block 数的三档（1.5、2.0、2.5）全被取成 2。已改为四舍五入并重跑受影响的组，领先幅度基本不变；页面上 11 维的数字都是修复后的。</li>
-      <li><b>GP-hedge 的原设置是纯网格。</b>n_initial 等于预算 10 时 GP 一步都不选，网格也不碰边界（宽度最大 80）。改成 n_initial 5 让 GP 真正搜索，结果几乎一样；从默认配方出发的 GP 好一些，但仍明显落后。</li>
-      <li><b>目标函数只看准确率。</b>不惩罚模型大小，选大网络本身就占便宜。带参数量上限的版本（8M）没有采用：那个上限是看着 GP 的网格选的，会让 GP 有一个 seed 一个合法点都没有。</li>
-      <li class="cp-note"><b>10 月的旧轨迹不能用。</b>用 gen_bo_traj.py 生成的 gpt-6-luna、gpt-6.1-sol、deepseek 等 CIFAR 轨迹方向反了（目标函数返回负准确率，脚本又按最大化跑，LLM 一直在把准确率往 10% 推），既不能当结果，也不能当蒸馏数据。</li>
+      <li><b>The win belongs to the informed LLM.</b> It is told what each knob means (with no recommended values); the black-box LLM, which sees anonymous parameters, falls slightly behind GP in every setting. A paper has to report the two apart.</li>
+      <li><b>The settings were chosen after seeing results.</b> Every step from 3 knobs to CIFAR-100 followed a result, and every setting is in the table above. The new seeds after locking rule out picking seeds, not picking the setting.</li>
+      <li><b>Selection on the test set.</b> Every optimizer keeps the best of its 10 evaluations by test accuracy, with no separate validation set, so absolute accuracies are optimistic; the bias is the same for every method.</li>
+      <li><b>A rounding bug was fixed.</b> The 11-knob objective used Python's round(), so GP's three grid levels of blocks per stage (1.5, 2.0, 2.5) all became 2. Rounding now goes half up and the affected arms were rerun: the leads barely changed, and every 11-knob number here is after the fix.</li>
+      <li><b>GP-hedge's original protocol is a pure grid.</b> With n_initial equal to the budget of 10 the GP never chooses a point, and the grid never reaches the bounds (width tops out at 80). Letting the GP search (n_initial 5) gives almost the same result; starting it from the default recipe helps a little, but it still trails clearly.</li>
+      <li><b>The objective counts accuracy only.</b> Model size is not penalised, so a bigger network is an advantage in itself. The parameter-capped version (8M) was not used: that cap was chosen by looking at GP's grid, and it would leave GP without a single legal point on one seed.</li>
+      <li class="cp-note"><b>The October trajectories cannot be used.</b> The gpt-6-luna, gpt-6.1-sol, deepseek and other CIFAR trajectories made with gen_bo_traj.py ran in the wrong direction (the objective returns negative accuracy and the script maximised it, so the LLM kept pushing accuracy towards 10%); they are neither results nor distillation data.</li>
     </ul>
   </section>
 
   <section class="cp-section" id="next">
-    <h2>下一步</h2>
+    <h2>Next steps</h2>
     <ol>
-      <li>论文主表：锁定的 CIFAR-100 结果，加上所有试过的设置（包括 3 维打平和黑盒 LLM 输给 GP）。</li>
-      <li>补一个带参数量约束的 NAS 版本：上限独立设定（例如不超过 ResNet-18 的大小），并且让所有优化器都在评估前检查约束。</li>
-      <li>换一个数据集或网络族复现，确认不是 CIFAR-100 特有的现象。</li>
-      <li>分析黑盒 LLM 为什么赢不了：轨迹里保存了每一步的推理，可以看它在哪里走错。</li>
-      <li>在锁定设置上补其他 LLM（例如 gpt-6.2-sol），看领先是否随模型变化。</li>
+      <li>Paper table: the locked CIFAR-100 result plus every setting tried, including the 3-knob tie and the black-box LLM losing to GP.</li>
+      <li>A parameter-constrained NAS version: a cap set independently (for example no larger than ResNet-18) that every optimizer checks before it evaluates.</li>
+      <li>Reproduce on another dataset or network family, to rule out an effect specific to CIFAR-100.</li>
+      <li>Find out why the black-box LLM cannot win: every step's reasoning is saved in the trajectories.</li>
+      <li>Add other LLMs (such as gpt-6.2-sol) in the locked setting, to see whether the lead depends on the model.</li>
     </ol>
   </section>
 
   <details id="definitions">
-    <summary>名词解释</summary>
+    <summary>Terms</summary>
     <dl>
-      <dt>轨迹</dt><dd>一个优化器在一个 seed 上的完整运行：10 次评估，每次训练一个网络并测出测试准确率。表里的"最好准确率"是 10 次里最高的一次。</dd>
-      <dt>LLM informed / 黑盒</dt><dd>两种都用 gpt-6-luna 当优化器。informed 的 prompt 说明每个参数是什么、目标是什么（不给推荐值）；黑盒的 prompt 只给匿名的 x0、x1……和数值。</dd>
-      <dt>GP-hedge</dt><dd>skopt 的高斯过程优化器，采集函数是 gp_hedge。n_initial 是 GP 开始选点前用网格设计的点数。</dd>
-      <dt>领先（百分点）</dt><dd>同一个 seed 上两个优化器最好准确率之差，再对 seed 取平均。</dd>
-      <dt>GPU 分钟（估）</dt><dd>墙钟时间除以同一张卡上同时运行的任务数。LLM 等待 API 回复的时间算在墙钟里，但不占 GPU，所以对 LLM 略有高估。</dd>
+      <dt>Trajectory</dt><dd>One optimizer's full run on one seed: 10 evaluations, each training one network and measuring its test accuracy. "Best accuracy" in the tables is the highest of the 10.</dd>
+      <dt>LLM informed / black-box</dt><dd>Both use gpt-6-luna as the optimizer. The informed prompt says what each knob and the objective are (with no recommended values); the black-box prompt shows only anonymous x0, x1, … and the values.</dd>
+      <dt>GP-hedge</dt><dd>skopt's Gaussian-process optimizer with the gp_hedge acquisition function. n_initial is the number of grid-design points before the GP starts choosing.</dd>
+      <dt>Lead (points)</dt><dd>The difference in best accuracy between two optimizers on the same seed, averaged over seeds.</dd>
+      <dt>GPU-minutes (est.)</dt><dd>Wall-clock time divided by the number of jobs sharing the GPU. Time an LLM spends waiting for the API counts in wall-clock but does not use the GPU, so the LLM rows are slightly overestimated.</dd>
     </dl>
   </details>
 </div>
