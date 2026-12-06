@@ -19,23 +19,23 @@ gp5|7,gp5,GP-hedge (n_initial 5),7,64.67,8
 gp5|8,gp5,GP-hedge (n_initial 5),8,64.82,8
 gp5|9,gp5,GP-hedge (n_initial 5),9,64.84,8
 gp5|10,gp5,GP-hedge (n_initial 5),10,65.07,8
-gp_warm|1,gp_warm,GP from the default recipe,1,63.48,8
-gp_warm|2,gp_warm,GP from the default recipe,2,64.01,8
-gp_warm|3,gp_warm,GP from the default recipe,3,64.27,8
-gp_warm|4,gp_warm,GP from the default recipe,4,64.94,8
-gp_warm|5,gp_warm,GP from the default recipe,5,64.94,8
-gp_warm|6,gp_warm,GP from the default recipe,6,65.58,8
-gp_warm|7,gp_warm,GP from the default recipe,7,65.87,8
-gp_warm|8,gp_warm,GP from the default recipe,8,65.93,8
-gp_warm|9,gp_warm,GP from the default recipe,9,65.93,8
-gp_warm|10,gp_warm,GP from the default recipe,10,66.17,8
-llm_informed|1,llm_informed,LLM informed,1,63.72,8
-llm_informed|2,llm_informed,LLM informed,2,67.14,8
-llm_informed|3,llm_informed,LLM informed,3,68.48,8
-llm_informed|4,llm_informed,LLM informed,4,69.28,8
-llm_informed|5,llm_informed,LLM informed,5,69.84,8
-llm_informed|6,llm_informed,LLM informed,6,70.17,8
-llm_informed|7,llm_informed,LLM informed,7,70.19,8
-llm_informed|8,llm_informed,LLM informed,8,70.37,8
-llm_informed|9,llm_informed,LLM informed,9,70.54,8
-llm_informed|10,llm_informed,LLM informed,10,70.54,8
+gp_warm|1,gp_warm,GP-hedge,1,63.48,8
+gp_warm|2,gp_warm,GP-hedge,2,64.01,8
+gp_warm|3,gp_warm,GP-hedge,3,64.27,8
+gp_warm|4,gp_warm,GP-hedge,4,64.94,8
+gp_warm|5,gp_warm,GP-hedge,5,64.94,8
+gp_warm|6,gp_warm,GP-hedge,6,65.58,8
+gp_warm|7,gp_warm,GP-hedge,7,65.87,8
+gp_warm|8,gp_warm,GP-hedge,8,65.93,8
+gp_warm|9,gp_warm,GP-hedge,9,65.93,8
+gp_warm|10,gp_warm,GP-hedge,10,66.17,8
+llm_informed|1,llm_informed,"gpt-6-luna, informed",1,63.72,8
+llm_informed|2,llm_informed,"gpt-6-luna, informed",2,67.14,8
+llm_informed|3,llm_informed,"gpt-6-luna, informed",3,68.48,8
+llm_informed|4,llm_informed,"gpt-6-luna, informed",4,69.28,8
+llm_informed|5,llm_informed,"gpt-6-luna, informed",5,69.84,8
+llm_informed|6,llm_informed,"gpt-6-luna, informed",6,70.17,8
+llm_informed|7,llm_informed,"gpt-6-luna, informed",7,70.19,8
+llm_informed|8,llm_informed,"gpt-6-luna, informed",8,70.37,8
+llm_informed|9,llm_informed,"gpt-6-luna, informed",9,70.54,8
+llm_informed|10,llm_informed,"gpt-6-luna, informed",10,70.54,8

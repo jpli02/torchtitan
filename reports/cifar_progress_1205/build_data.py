@@ -16,8 +16,11 @@ S = "/home/jli199/boptim_scratch"
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data")
 os.makedirs(OUT, exist_ok=True)
 
-ARM_LABEL = {"gp10": "GP-hedge (n_initial 10, grid)", "gp5": "GP-hedge (n_initial 5)", "gp_warm": "GP from the default recipe",
-             "llm_blackbox": "LLM black-box (shipped prompt)", "llm_informed": "LLM informed", "random": "Random search"}
+ARM_LABEL = {"gp10": "GP-hedge (n_initial 10, grid)", "gp5": "GP-hedge (n_initial 5)", "gp_warm": "GP-hedge",
+             "llm_blackbox": "gpt-6-luna, black-box", "llm_informed": "gpt-6-luna, informed", "random": "Random search",
+             "llm_deepseek": "DeepSeek V4.1 Flash, informed", "llm_qwen9b": "Qwen3.5-9B, informed"}
+# gp_warm (starts from the ResNet-18 recipe) is the report's one GP-hedge baseline (user, 2026-12-06: "Merge GP-hedge
+# baselines，一个就够"); gp10 and gp5 stay in the data for the one sentence that compares them
 # setting id, label, result folder, {folder arm name: arm id}. 11-knob folders are the *_fix reruns (rounding bug fixed).
 SETTINGS = [
     ("s3", "CIFAR-10 · 3 knobs · 10 epochs", "cifar_bo_1122",
@@ -31,7 +34,8 @@ SETTINGS = [
     ("c100", "CIFAR-100 · 11 knobs · seeds 42–45", "cifar100_arch_1126_fix",
      {"gp10": "gp10", "luna_default": "llm_blackbox", "luna_informed": "llm_informed"}),
     ("c100L", "CIFAR-100 · 11 knobs · locked, new seeds 46–53", "cifar100_arch_locked_1202",
-     {"gp10": "gp10", "gp5": "gp5", "gp_warm": "gp_warm", "luna_informed": "llm_informed"}),
+     {"gp10": "gp10", "gp5": "gp5", "gp_warm": "gp_warm", "luna_informed": "llm_informed",
+      "deepseek_informed": "llm_deepseek", "qwen9b_informed": "llm_qwen9b"}),  # the last two: OpenRouter, reasoning on
 ]
 
 
@@ -54,7 +58,7 @@ for sid, slabel, folder, arms in SETTINGS:
                          "best_k": 1 + vals.index(max(vals))})
             for k in range(10):
                 per_k[k].append(max(vals[: k + 1]))
-        if sid == "c100L":
+        if sid == "c100L" and per_k[0]:  # an arm with no finished trajectory yet gets no curve
             for k in range(10):
                 curve.append({"key": f"{aid}|{k + 1}", "arm_id": aid, "arm": ARM_LABEL[aid], "k": k + 1,
                               "mean_best_pct": round(100 * mean(per_k[k]), 2), "n": len(per_k[k])})
@@ -66,7 +70,7 @@ ARM_FROM_FOLDER = {"gp_hedge": "gp10", "gp10": "gp10", "gp5": "gp5", "gp_warm": 
 wall = []
 for setting, arm, jobs, n, med, lo, hi in json.load(open(f"{S}/cifar_budget_wallclock.json")):
     aid = ARM_FROM_FOLDER[arm]
-    label = "LLM black-box (gpt-6.2-sol)" if aid == "llm_sol62" else ARM_LABEL[aid]
+    label = "gpt-6.2-sol, black-box" if aid == "llm_sol62" else ARM_LABEL[aid]
     sid = "s3" if "3 knobs" in setting else ("c100" if "CIFAR-100" in setting else "s11")
     wall.append({"key": f"{sid}|{aid}", "setting_id": sid, "setting": {"s3": "CIFAR-10 · 3 knobs", "s11": "CIFAR-10 · 11 knobs",
                  "c100": "CIFAR-100 · 11 knobs"}[sid], "arm_id": aid, "arm": label, "jobs_per_gpu": jobs,

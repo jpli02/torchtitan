@@ -46,10 +46,16 @@ cp.legend = function (svg, items, x0, y0, xMax) {
 };
 
 // ---------- values worked out from the data ----------
+// The report's one GP-hedge baseline (user, 2026-12-06: "Merge GP-hedge baselines，一个就够"): the GP that starts from the
+// ResNet-18 recipe, the strongest of the three run on the locked seeds. The earlier settings ran only gp10 (n_initial 10).
+cp.GP_BASE = 'gp_warm';
+// LLM optimizers of the locked run in display order, and each series' fixed colour slot (colour follows the entity)
+cp.LLM_ARMS = ['llm_informed', 'llm_deepseek', 'llm_qwen9b'];
+cp.COLOR_SLOT = { llm_informed: 0, gp_warm: 1, llm_deepseek: 2, llm_qwen9b: 3 };
 dash.calc('settings_summary', {
   inputs: ['runs'],
   title: 'Mean best accuracy and paired lead per setting',
-  description: 'For each setting: the mean over seeds of the best accuracy of GP-hedge (n_initial 10), the black-box LLM and the informed LLM; the highest GP-hedge seed; and the mean difference LLM minus GP-hedge on the same seeds, with the number of seeds the LLM wins.',
+  description: 'For each setting: the mean over seeds of the best accuracy of GP-hedge, the black-box LLM and the informed LLM (gpt-6-luna); the highest GP-hedge seed; and the mean difference LLM minus GP-hedge on the same seeds, with the number of seeds the LLM wins. GP-hedge is the one that starts from the ResNet-18 recipe where it was run (the locked setting) and n_initial 10 elsewhere.',
   fn: (runs) => {
     const order = [], by = {};
     runs.forEach(function (r) {
@@ -62,10 +68,10 @@ dash.calc('settings_summary', {
       return d.length ? { n: d.length, mean: cp.mean(d), wins: d.filter((x) => x > 0).length } : null;
     };
     return order.map(function (id) {
-      const A = by[id].arms, gp = A.gp10 || {}, gpv = Object.values(gp);
+      const A = by[id].arms, gpId = A[cp.GP_BASE] ? cp.GP_BASE : 'gp10', gp = A[gpId] || {}, gpv = Object.values(gp);
       const inf = paired(A.llm_informed, gp), bb = paired(A.llm_blackbox, gp);
       return {
-        setting_id: id, setting: by[id].setting, n_seeds: gpv.length, gp_mean: cp.mean(gpv),
+        setting_id: id, setting: by[id].setting, gp_id: gpId, n_seeds: gpv.length, gp_mean: cp.mean(gpv),
         gp_max: gpv.length ? Math.max(...gpv) : null,
         blackbox_mean: A.llm_blackbox ? cp.mean(Object.values(A.llm_blackbox)) : null,
         informed_mean: A.llm_informed ? cp.mean(Object.values(A.llm_informed)) : null,
@@ -79,56 +85,64 @@ dash.calc('settings_summary', {
 dash.calc('locked_by_seed', {
   inputs: ['runs'],
   title: 'Locked CIFAR-100: best accuracy per seed',
-  description: 'Best accuracy of the four optimizers on each seed of the locked setting (new seeds 46–53), and the informed LLM minus the GP started from the default recipe.',
+  description: 'Best accuracy of GP-hedge and of each LLM optimizer on each seed of the locked setting (new seeds 46–53), and the informed gpt-6-luna minus GP-hedge.',
   fn: (runs) => {
     const rows = {};
     runs.filter((r) => r.setting_id === 'c100L').forEach(function (r) {
       (rows[r.seed] = rows[r.seed] || { seed: r.seed })[r.arm_id] = +r.best_pct;
     });
     return Object.values(rows).sort((a, b) => +a.seed - +b.seed).map(function (r) {
-      return Object.assign({}, r, { lead_warm: (r.llm_informed != null && r.gp_warm != null) ? r.llm_informed - r.gp_warm : null });
+      const gp = r[cp.GP_BASE] != null ? r[cp.GP_BASE] : null;
+      return Object.assign({}, r, { gp: gp, lead: (r.llm_informed != null && gp != null) ? r.llm_informed - gp : null });
     });
   }
 });
 
 dash.calc('locked_paired', {
   inputs: ['runs'],
-  title: 'Locked CIFAR-100: informed LLM minus each GP',
-  description: 'Best-accuracy difference, informed LLM minus each GP, on the same seeds: mean, smallest, seeds won, seeds with a lead of at least 3 percentage points, the two-sided exact sign-test p value and the paired t statistic.',
+  title: 'Locked CIFAR-100: each LLM optimizer minus GP-hedge',
+  description: 'For each LLM optimizer of the locked setting, its mean best accuracy and its best-accuracy difference to GP-hedge (which starts from the ResNet-18 recipe) on the same seeds: mean, smallest, seeds won, seeds with a lead of at least 3 percentage points, the two-sided exact sign-test p value and the paired t statistic.',
   fn: (runs) => {
     const TARGET = 3; // the 3-point lead the person asked for
     const L = runs.filter((r) => r.setting_id === 'c100L'), by = {}, label = {};
     L.forEach(function (r) { (by[r.arm_id] = by[r.arm_id] || {})[r.seed] = +r.best_pct; label[r.arm_id] = r.arm; });
-    if (!by.llm_informed) return [];
+    const base = by[cp.GP_BASE];
+    if (!base) return [];
     const choose = function (n, k) { let c = 1; for (let i = 1; i <= k; i++) c = c * (n - k + i) / i; return c; };
-    return ['gp10', 'gp5', 'gp_warm'].filter((b) => by[b]).map(function (b) {
-      const seeds = Object.keys(by.llm_informed).filter((s) => s in by[b]);
-      const d = seeds.map((s) => by.llm_informed[s] - by[b][s]), n = d.length, m = cp.mean(d);
-      const sd = Math.sqrt(d.reduce((s, x) => s + (x - m) * (x - m), 0) / (n - 1));
+    return cp.LLM_ARMS.filter((a) => by[a]).map(function (a) {
+      const seeds = Object.keys(by[a]).filter((s) => s in base);
+      const d = seeds.map((s) => by[a][s] - base[s]), n = d.length, m = cp.mean(d);
+      const sd = n > 1 ? Math.sqrt(d.reduce((s, x) => s + (x - m) * (x - m), 0) / (n - 1)) : null;
       const wins = d.filter((x) => x > 0).length, losses = d.filter((x) => x < 0).length, k = Math.min(wins, losses);
       let tail = 0; for (let i = 0; i <= k; i++) tail += choose(wins + losses, i);
       return {
-        baseline_id: b, baseline: label[b], n: n, baseline_mean: cp.mean(seeds.map((s) => by[b][s])), mean_diff: m,
-        min_diff: Math.min(...d), max_diff: Math.max(...d), wins: wins, ge3: d.filter((x) => x >= TARGET).length,
-        sign_p: Math.min(1, 2 * tail / Math.pow(2, wins + losses)), paired_t: m / (sd / Math.sqrt(n))
+        arm_id: a, arm: label[a], n: n, mean: cp.mean(seeds.map((s) => by[a][s])), baseline_mean: cp.mean(seeds.map((s) => base[s])),
+        mean_diff: m, min_diff: Math.min(...d), max_diff: Math.max(...d), wins: wins, ge3: d.filter((x) => x >= TARGET).length,
+        sign_p: Math.min(1, 2 * tail / Math.pow(2, wins + losses)), paired_t: sd ? m / (sd / Math.sqrt(n)) : null
       };
     });
   }
 });
 
-dash.calc('gp_best_source', {
+dash.calc('gp_variants', {
   inputs: ['runs'],
-  title: 'Locked CIFAR-100: where each GP baseline found its best point',
-  description: 'For each GP baseline of the locked run, the number of seeds whose best evaluation was the default recipe (evaluation 1 of the warm start), a grid point (evaluations 1-10 with n_initial 10, 1-5 with n_initial 5, 2-5 of the warm start) or a point the GP chose itself (evaluations 6-10 of the other two).',
+  title: 'Locked CIFAR-100: the three GP-hedge set-ups that were run',
+  description: 'For the GP-hedge baseline (starts from the ResNet-18 recipe) and the two plainer set-ups run on the same seeds (n_initial 10: all 10 points from the grid; n_initial 5: 5 grid points, then 5 GP picks): mean best accuracy, on how many seeds the informed gpt-6-luna beat it, and on how many seeds its best evaluation was the ResNet-18 recipe, a grid point or a point the GP chose itself.',
   fn: (runs) => {
-    const N_INIT = { gp10: 10, gp5: 5, gp_warm: 5 }; // design points before the GP picks; the warm start's include the default
+    const N_INIT = { gp_warm: 5, gp10: 10, gp5: 5 }; // design points before the GP picks; the warm start's include the recipe
     const L = runs.filter((r) => r.setting_id === 'c100L');
+    const llm = {}; L.filter((r) => r.arm_id === 'llm_informed').forEach((r) => { llm[r.seed] = +r.best_pct; });
     return Object.keys(N_INIT).map(function (id) {
-      const k = L.filter((r) => r.arm_id === id).map((r) => +r.best_k);
-      if (!k.length) return null;
+      const rows = L.filter((r) => r.arm_id === id);
+      if (!rows.length) return null;
+      const k = rows.map((r) => +r.best_k);
       const fromDefault = id === 'gp_warm' ? k.filter((x) => x === 1).length : 0;
       const fromGP = k.filter((x) => x > N_INIT[id]).length;
-      return { baseline_id: id, n: k.length, from_default: fromDefault, from_grid: k.length - fromDefault - fromGP, from_gp: fromGP };
+      return {
+        baseline_id: id, label: rows[0].arm, n: rows.length, mean_best: cp.mean(rows.map((r) => +r.best_pct)),
+        llm_wins: rows.filter((r) => r.seed in llm && llm[r.seed] > +r.best_pct).length,
+        from_default: fromDefault, from_grid: rows.length - fromDefault - fromGP, from_gp: fromGP
+      };
     }).filter(Boolean);
   }
 });
@@ -161,7 +175,8 @@ dash.calc('budget', {
       's3|llm_sol62': ['CIFAR-10 3 knobs, shipped prompt', 'gpt-6.2-sol']
     };
     const SETTING_ORDER = { c100: 0, s11: 1, s3: 2 };
-    return wallclock.map(function (w) {
+    // CIFAR-100 keeps only the report's GP-hedge baseline; the CIFAR-10 settings ran only n_initial 10
+    return wallclock.filter((w) => w.setting_id !== 'c100' || w.arm_id.indexOf('gp') !== 0 || w.arm_id === cp.GP_BASE).map(function (w) {
       const isLLM = w.arm_id.indexOf('llm') === 0, plan = PLAN[w.key];
       const tk = plan ? perTrajectory(plan[0]) : null, pr = plan ? price[plan[1]] : null;
       return {
@@ -225,15 +240,15 @@ dash.draw('curveChart', function (el) {
   const d = dash.data('curve');
   el.replaceChildren();
   if (d.status !== 'ok') { el.textContent = cp.failText(d); return; }
-  const ORDER = ['llm_informed', 'gp_warm', 'gp5', 'gp10'];
-  const series = ORDER.map(function (id, i) {
+  const ORDER = cp.LLM_ARMS.concat([cp.GP_BASE]);
+  const series = ORDER.map(function (id) {
     const rows = d.data.filter((r) => r.arm_id === id).sort((a, b) => +a.k - +b.k);
-    return { id: id, color: dash.colors[i], name: rows.length ? rows[0].arm : id, pts: rows.map((r) => ({ k: +r.k, y: +r.mean_best_pct, r: r })) };
+    return { id: id, color: dash.colors[cp.COLOR_SLOT[id]], name: rows.length ? rows[0].arm : id, pts: rows.map((r) => ({ k: +r.k, y: +r.mean_best_pct, r: r })) };
   }).filter((s) => s.pts.length);
   if (!series.length) { el.textContent = '—'; return; }
   const W = Math.max(280, el.clientWidth || 520), H = 320;
   const svg = d3.select(el).append('svg').attr('viewBox', '0 0 ' + W + ' ' + H).attr('width', '100%').attr('role', 'img')
-    .attr('aria-label', 'Best accuracy after k evaluations for the four optimizers of the locked CIFAR-100 run, mean of 8 seeds');
+    .attr('aria-label', 'Best accuracy after k evaluations for GP-hedge and the LLM optimizers of the locked CIFAR-100 run, mean of 8 seeds');
   const legBottom = cp.legend(svg, series.map((s) => ({ name: s.name, color: s.color, kind: 'line' })), 8, 12, W - 8);
   const m = { t: legBottom + 16, r: 16, b: 36, l: 48 };
   const ys = series.flatMap((s) => s.pts.map((p) => p.y));

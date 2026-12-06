@@ -1,15 +1,15 @@
 key,setting_id,setting,arm_id,arm,jobs_per_gpu,jobs_num,n_trajectories,wall_min_median,wall_min_low,wall_min_high
 s3|gp10,s3,CIFAR-10 · 3 knobs,gp10,"GP-hedge (n_initial 10, grid)",2-3,2.5,8,37.8,19.1,49.4
-s3|llm_blackbox,s3,CIFAR-10 · 3 knobs,llm_blackbox,LLM black-box (shipped prompt),2-3,2.5,8,35.2,23.9,49.7
-s3|llm_informed,s3,CIFAR-10 · 3 knobs,llm_informed,LLM informed,2-3,2.5,4,43.1,35.1,51.1
-s3|llm_sol62,s3,CIFAR-10 · 3 knobs,llm_sol62,LLM black-box (gpt-6.2-sol),2-3,2.5,4,46.0,33.9,49.8
+s3|llm_blackbox,s3,CIFAR-10 · 3 knobs,llm_blackbox,"gpt-6-luna, black-box",2-3,2.5,8,35.2,23.9,49.7
+s3|llm_informed,s3,CIFAR-10 · 3 knobs,llm_informed,"gpt-6-luna, informed",2-3,2.5,4,43.1,35.1,51.1
+s3|llm_sol62,s3,CIFAR-10 · 3 knobs,llm_sol62,"gpt-6.2-sol, black-box",2-3,2.5,4,46.0,33.9,49.8
 s11|gp10,s11,CIFAR-10 · 11 knobs,gp10,"GP-hedge (n_initial 10, grid)",3,3,4,69.9,48.4,72.8
-s11|llm_blackbox,s11,CIFAR-10 · 11 knobs,llm_blackbox,LLM black-box (shipped prompt),3,3,4,57.4,44.3,74.9
-s11|llm_informed,s11,CIFAR-10 · 11 knobs,llm_informed,LLM informed,2-3,2.5,4,47.9,40.2,73.1
+s11|llm_blackbox,s11,CIFAR-10 · 11 knobs,llm_blackbox,"gpt-6-luna, black-box",3,3,4,57.4,44.3,74.9
+s11|llm_informed,s11,CIFAR-10 · 11 knobs,llm_informed,"gpt-6-luna, informed",2-3,2.5,4,47.9,40.2,73.1
 s11|random,s11,CIFAR-10 · 11 knobs,random,Random search,2-3,2.5,4,34.0,27.2,41.0
 c100|gp10,c100,CIFAR-100 · 11 knobs,gp10,"GP-hedge (n_initial 10, grid)",2,2,8,37.4,31.4,56.7
 c100|gp5,c100,CIFAR-100 · 11 knobs,gp5,GP-hedge (n_initial 5),2,2,8,33.1,26.9,42.9
-c100|gp_warm,c100,CIFAR-100 · 11 knobs,gp_warm,GP from the default recipe,2,2,8,34.8,19.7,57.3
-c100|llm_informed,c100,CIFAR-100 · 11 knobs,llm_informed,LLM informed,2,2,8,46.0,35.0,73.2
+c100|gp_warm,c100,CIFAR-100 · 11 knobs,gp_warm,GP-hedge,2,2,8,34.8,19.7,57.3
+c100|llm_informed,c100,CIFAR-100 · 11 knobs,llm_informed,"gpt-6-luna, informed",2,2,8,46.0,35.0,73.2
 c100|random,c100,CIFAR-100 · 11 knobs,random,Random search,2,2,4,27.4,25.8,28.5
-c100|llm_blackbox,c100,CIFAR-100 · 11 knobs,llm_blackbox,LLM black-box (shipped prompt),3,3,4,61.5,46.3,62.0
+c100|llm_blackbox,c100,CIFAR-100 · 11 knobs,llm_blackbox,"gpt-6-luna, black-box",3,3,4,61.5,46.3,62.0

@@ -47,6 +47,10 @@ case "$ARM" in
   random) OPT=(--optim random) ;;
   luna_default) OPT=(--optim chatgpt --model gpt-6-luna) ;;
   luna_informed) OPT=(--optim chatgpt --model gpt-6-luna); export BOPTIM_PROMPT_TEMPLATE=$WT/cifar_bo/prompts/$INFORMED ;;
+  # other LLMs through OpenRouter (run_hd.py OpenRouterOptimizer): luna_informed's prompt and call, reasoning switched on;
+  # each call's reasoning text goes to $ROOT/reasoning/<arm>/seed<s>.jsonl (user, 2026-12-06)
+  qwen9b_informed) OPT=(--optim openrouter --model qwen/qwen3.5-9b); export BOPTIM_PROMPT_TEMPLATE=$WT/cifar_bo/prompts/$INFORMED ;;
+  deepseek_informed) OPT=(--optim openrouter --model deepseek/deepseek-v4.1-flash); export BOPTIM_PROMPT_TEMPLATE=$WT/cifar_bo/prompts/$INFORMED ;;
   *) echo "unknown arm $ARM"; exit 1 ;;
 esac
 
@@ -55,6 +59,7 @@ echo "start $ARM objective $OBJ epochs $EPOCHS seeds $SEEDS gpu $GPU $(date '+%m
 setsid nohup bash -c '
   for s in '"$SEEDS"'; do
     echo "=== seed $s $(date "+%m-%d %H:%M:%S")"
+    OPENROUTER_REASONING_LOG="$2/reasoning/'"$ARM"'/seed$s.jsonl" \
     "$0" -u "$1"/cifar_bo/hd/run_hd.py --objective '"$OBJ"' "${@:3}" --max_iter 10 --optimizer-seed $s --objective-seed $s \
       --n_epochs '"$EPOCHS"' --metrics validation_accuracy --trajectory-dir "$2/trajectories/'"$ARM"'" || echo "=== seed $s FAILED rc=$?"
   done
