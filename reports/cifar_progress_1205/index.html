@@ -87,7 +87,7 @@
           <tbody data-draw="rows"></tbody>
         </table>
       </div>
-      <p class="cp-cap">Leads are in percentage points of accuracy, on the same seeds. GP-hedge starts from the standard ResNet-18 recipe, evaluates 4 grid points and lets the GP choose the last 5; the next section explains it.</p>
+      <p class="cp-cap">Leads are in percentage points of accuracy, on the same seeds. GP-hedge starts from the standard ResNet-18 recipe, evaluates 4 grid points and lets the GP choose the last 5; the next section explains it. Qwen3.5-9B gets gpt-6-luna's prompt word for word, through OpenRouter with reasoning switched on.</p>
     </div>
     <div class="cp-card" id="seed-table">
       <h3>Best accuracy per seed</h3>
@@ -97,7 +97,9 @@
             <th data-field="seed">Seed</th>
             <th class="n" data-field="gp" data-fmt="pct2">GP-hedge</th>
             <th class="n" data-field="llm_informed" data-fmt="pct2">gpt-6-luna, informed</th>
-            <th class="n" data-field="lead" data-fmt="pts">Lead</th>
+            <th class="n" data-field="lead_llm_informed" data-fmt="pts">Lead</th>
+            <th class="n" data-field="llm_qwen9b" data-fmt="pct2">Qwen3.5-9B, informed</th>
+            <th class="n" data-field="lead_llm_qwen9b" data-fmt="pts">Lead</th>
           </tr></thead>
           <tbody data-draw="rows"></tbody>
         </table>
@@ -170,7 +172,7 @@
           <tbody data-draw="rows"></tbody>
         </table>
       </div>
-      <p class="cp-cap">Token counts are measured: 8 prompts from real trajectories were sent to gpt-6-luna again, the way the optimizer sends them, and the usage the API returned is in the table below. Input tokens per trajectory are 10 times the mean of the first and the tenth call's input (the prompt grows with the history); output tokens are 10 times the measured mean. CIFAR-10 with 11 knobs uses the CIFAR-100 measurements, since the prompts differ only in the dataset's name; gpt-6.2-sol was not measured and uses gpt-6-luna's 3-knob token counts at its own price; the 3-knob informed arm was not measured and is left blank. Prices are OpenRouter list prices per million tokens: gpt-6-luna <span data-draw="val" data-fmt="usd2" data-source="prices" data-field="usd_per_m_input" data-where="model=gpt-6-luna">—</span> input and <span data-draw="val" data-fmt="usd2" data-source="prices" data-field="usd_per_m_output" data-where="model=gpt-6-luna">—</span> output, gpt-6.2-sol <span data-draw="val" data-fmt="usd2" data-source="prices" data-field="usd_per_m_input" data-where="model=gpt-6.2-sol">—</span> input and <span data-draw="val" data-fmt="usd2" data-source="prices" data-field="usd_per_m_output" data-where="model=gpt-6.2-sol">—</span> output.</p>
+      <p class="cp-cap">Token counts are measured: 8 prompts from real trajectories were sent to gpt-6-luna again, the way the optimizer sends them, and the usage the API returned is in the table below. Input tokens per trajectory are 10 times the mean of the first and the tenth call's input (the prompt grows with the history); output tokens are 10 times the measured mean. CIFAR-10 with 11 knobs uses the CIFAR-100 measurements, since the prompts differ only in the dataset's name; gpt-6.2-sol was not measured and uses gpt-6-luna's 3-knob token counts at its own price; the 3-knob informed arm was not measured and is left blank. Prices are OpenRouter list prices per million tokens: gpt-6-luna <span data-draw="val" data-fmt="usd2" data-source="prices" data-field="usd_per_m_input" data-where="model=gpt-6-luna">—</span> input and <span data-draw="val" data-fmt="usd2" data-source="prices" data-field="usd_per_m_output" data-where="model=gpt-6-luna">—</span> output, gpt-6.2-sol <span data-draw="val" data-fmt="usd2" data-source="prices" data-field="usd_per_m_input" data-where="model=gpt-6.2-sol">—</span> input and <span data-draw="val" data-fmt="usd2" data-source="prices" data-field="usd_per_m_output" data-where="model=gpt-6.2-sol">—</span> output. Qwen3.5-9B's tokens are not replayed but measured on its own run, from the usage OpenRouter reported for every call: per trajectory on average <span data-draw="val" data-fmt="tok" data-source="usage_summary" data-field="tok_in" data-where="arm_id=llm_qwen9b">—</span> input and <span data-draw="val" data-fmt="tok" data-source="usage_summary" data-field="tok_out" data-where="arm_id=llm_qwen9b">—</span> output tokens, <span data-draw="val" data-fmt="tok" data-source="usage_summary" data-field="reasoning" data-where="arm_id=llm_qwen9b">—</span> of them reasoning, priced at <span data-draw="val" data-fmt="usd2" data-source="prices" data-field="usd_per_m_input" data-where="model=qwen3.5-9b">—</span> and <span data-draw="val" data-fmt="usd2" data-source="prices" data-field="usd_per_m_output" data-where="model=qwen3.5-9b">—</span> per million; its wall-clock includes <span data-draw="val" data-fmt="num1" data-source="usage_summary" data-field="llm_minutes" data-where="arm_id=llm_qwen9b">—</span> minutes per trajectory of waiting for the API, and it ran one job per GPU.</p>
     </div>
     <div class="cp-grid2">
       <div class="cp-card" id="token-table">
@@ -218,6 +220,7 @@
       <li><b>Selection on the test set.</b> Every optimizer keeps the best of its 10 evaluations by test accuracy, with no separate validation set, so absolute accuracies are optimistic; the bias is the same for every method.</li>
       <li><b>A rounding bug was fixed.</b> The 11-knob objective used Python's round(), so GP's three grid levels of blocks per stage (1.5, 2.0, 2.5) all became 2. Rounding now goes half up and the affected arms were rerun: the leads barely changed, and every 11-knob number here is after the fix.</li>
       <li><b>The earlier settings used boptim-agent's default GP-hedge, a pure grid.</b> With n_initial equal to the budget of 10 the GP never chooses a point, and the grid never reaches the bounds (width tops out at 80). In the locked run GP-hedge starts from the ResNet-18 recipe and chooses 5 points itself, the strongest of the three set-ups tried; it still trails clearly.</li>
+      <li><b>One Qwen3.5-9B seed was rerun.</b> Seed 51 first stopped at evaluation 8: the reply put LaTeX such as \(x_0\) inside its JSON, which the framework could not parse. Since then an unparsable reply has its invalid escape characters escaped and is parsed again, the model's own answer, or is asked again if it still cannot be parsed, at most twice; seed 51 was redone from its first evaluation with this rule. Over the <span data-draw="val" data-fmt="int" data-source="usage_summary" data-field="n" data-where="arm_id=llm_qwen9b">—</span> finished Qwen trajectories the rule escaped <span data-draw="val" data-fmt="int" data-source="usage_summary" data-field="repairs" data-where="arm_id=llm_qwen9b">—</span> replies and asked again <span data-draw="val" data-fmt="int" data-source="usage_summary" data-field="reasks" data-where="arm_id=llm_qwen9b">—</span> times.</li>
       <li><b>The objective counts accuracy only.</b> Model size is not penalised, so a bigger network is an advantage in itself. The parameter-capped version (8M) was not used: that cap was chosen by looking at GP's grid, and it would leave GP without a single legal point on one seed.</li>
       <li class="cp-note"><b>The October trajectories cannot be used.</b> The gpt-6-luna, gpt-6.1-sol, deepseek and other CIFAR trajectories made with gen_bo_traj.py ran in the wrong direction (the objective returns negative accuracy and the script maximised it, so the LLM kept pushing accuracy towards 10%); they are neither results nor distillation data.</li>
     </ul>
@@ -226,7 +229,7 @@
   <section class="cp-section" id="next">
     <h2>Next steps</h2>
     <ol>
-      <li>Qwen3.5-9B and DeepSeek V4.1 Flash as optimizers in the locked setting, with the same informed prompt and reasoning switched on, to see whether the lead depends on the model (set up, not yet run).</li>
+      <li>DeepSeek V4.1 Flash as a third optimizer model in the locked setting, with the same prompt and reasoning switched on (set up, not yet run).</li>
       <li>Paper table: the locked CIFAR-100 result plus every setting tried, including the 3-knob tie and the black-box LLM losing to GP.</li>
       <li>A parameter-constrained NAS version: a cap set independently (for example no larger than ResNet-18) that every optimizer checks before it evaluates.</li>
       <li>Reproduce on another dataset or network family, to rule out an effect specific to CIFAR-100.</li>

@@ -10,7 +10,8 @@ import csv
 import glob
 import json
 import os
-from statistics import mean
+from datetime import datetime
+from statistics import mean, median
 
 S = "/home/jli199/boptim_scratch"
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data")
@@ -77,6 +78,35 @@ for setting, arm, jobs, n, med, lo, hi in json.load(open(f"{S}/cifar_budget_wall
                  "jobs_num": {"2": 2, "3": 3, "2-3": 2.5}[jobs], "n_trajectories": n, "wall_min_median": med,
                  "wall_min_low": lo, "wall_min_high": hi})
 
+# The OpenRouter arms of the locked run (run_hd.py OpenRouterOptimizer) logged every call's usage, so their budget uses the
+# measured tokens of their own trajectories, and their wall-clock comes from those trajectories (start -> last write)
+LOCKED = f"{S}/cifar100_arch_locked_1202"
+OPENROUTER_ARMS = {"qwen9b_informed": "llm_qwen9b", "deepseek_informed": "llm_deepseek"}
+usage = []
+for folder_arm, aid in OPENROUTER_ARMS.items():
+    done = {}
+    for p in glob.glob(f"{LOCKED}/trajectories/{folder_arm}/*/*.json"):
+        d = json.load(open(p))
+        if len(d.get("observations", [])) >= 10:
+            done[d["objective_seed"]] = (p, d)
+    walls = []
+    for seed, (p, d) in sorted(done.items()):
+        walls.append((os.path.getmtime(p) - datetime.fromisoformat(d["timestamp"]).timestamp()) / 60)
+        recs = [json.loads(line) for line in open(f"{LOCKED}/reasoning/{folder_arm}/seed{seed}.jsonl")]
+        calls, events = [r for r in recs if "content" in r], [r["event"] for r in recs if "event" in r]
+        usage.append({"key": f"{aid}|{seed}", "arm_id": aid, "arm": ARM_LABEL[aid], "seed": seed, "calls": len(calls),
+                      "prompt_tokens": sum(r["prompt_tokens"] for r in calls),
+                      "completion_tokens": sum(r["completion_tokens"] for r in calls),
+                      "reasoning_tokens": sum(r["reasoning_tokens"] or 0 for r in calls),
+                      "llm_seconds": round(sum(r["seconds"] for r in calls), 1),
+                      "repairs": events.count("json_escape_repair"), "reasks": events.count("reask")})
+    if walls:
+        walls.sort()
+        wall.append({"key": f"c100|{aid}", "setting_id": "c100", "setting": "CIFAR-100 · 11 knobs", "arm_id": aid,
+                     "arm": ARM_LABEL[aid], "jobs_per_gpu": "1", "jobs_num": 1, "n_trajectories": len(walls),
+                     "wall_min_median": round(median(walls), 1), "wall_min_low": round(walls[0], 1),
+                     "wall_min_high": round(walls[-1], 1)})
+
 tokens = []
 for i, line in enumerate(open(f"{S}/cifar_budget_tokens.jsonl")):
     r = json.loads(line)
@@ -87,7 +117,7 @@ for i, line in enumerate(open(f"{S}/cifar_budget_tokens.jsonl")):
 models = {m["id"]: m for m in json.load(open(f"{S}/openrouter_models_1205.json"))["data"]}
 prices = [{"model": mid.split("/")[1], "usd_per_m_input": round(float(models[mid]["pricing"]["prompt"]) * 1e6, 4),
            "usd_per_m_output": round(float(models[mid]["pricing"]["completion"]) * 1e6, 4)}
-          for mid in ("openai/gpt-6-luna", "openai/gpt-6.2-sol")]
+          for mid in ("openai/gpt-6-luna", "openai/gpt-6.2-sol", "qwen/qwen3.5-9b", "deepseek/deepseek-v4.1-flash")]
 
 ARCH = {"llm_w96": (96, 3, 3, 64), "llm_w64": (64, 3, 3, 64), "gp_s44": (56, 2, 5, 108), "gp_s42": (56, 2, 3, 181)}
 pilot = []
@@ -121,3 +151,5 @@ write("wallclock.csv", wall)
 write("tokens.csv", tokens)
 write("prices.csv", prices)
 write("pilot.csv", pilot)
+if usage:
+    write("usage.csv", usage)

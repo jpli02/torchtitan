@@ -85,15 +85,16 @@ dash.calc('settings_summary', {
 dash.calc('locked_by_seed', {
   inputs: ['runs'],
   title: 'Locked CIFAR-100: best accuracy per seed',
-  description: 'Best accuracy of GP-hedge and of each LLM optimizer on each seed of the locked setting (new seeds 46–53), and the informed gpt-6-luna minus GP-hedge.',
+  description: 'Best accuracy of GP-hedge and of each LLM optimizer on each seed of the locked setting (new seeds 46–53), and each LLM optimizer minus GP-hedge on that seed.',
   fn: (runs) => {
     const rows = {};
     runs.filter((r) => r.setting_id === 'c100L').forEach(function (r) {
       (rows[r.seed] = rows[r.seed] || { seed: r.seed })[r.arm_id] = +r.best_pct;
     });
     return Object.values(rows).sort((a, b) => +a.seed - +b.seed).map(function (r) {
-      const gp = r[cp.GP_BASE] != null ? r[cp.GP_BASE] : null;
-      return Object.assign({}, r, { gp: gp, lead: (r.llm_informed != null && gp != null) ? r.llm_informed - gp : null });
+      const gp = r[cp.GP_BASE] != null ? r[cp.GP_BASE] : null, out = Object.assign({}, r, { gp: gp });
+      cp.LLM_ARMS.forEach(function (a) { out['lead_' + a] = (r[a] != null && gp != null) ? r[a] - gp : null; });
+      return out;
     });
   }
 });
@@ -147,11 +148,32 @@ dash.calc('gp_variants', {
   }
 });
 
+// the LLMs run through OpenRouter logged the usage of every call; their model names in the price list
+cp.MEASURED_MODEL = { llm_qwen9b: 'qwen3.5-9b', llm_deepseek: 'deepseek-v4.1-flash' };
+
+dash.calc('usage_summary', {
+  inputs: ['usage'],
+  title: 'Measured LLM usage per trajectory (OpenRouter arms)',
+  description: 'For each LLM run through OpenRouter on the locked setting: finished trajectories, mean calls, input, output and reasoning tokens and minutes spent waiting for the API per trajectory, and how often an unparsable reply was repaired (invalid JSON escapes escaped) or asked again, summed over its trajectories.',
+  fn: (usage) => {
+    const by = {};
+    usage.forEach((u) => { (by[u.arm_id] = by[u.arm_id] || []).push(u); });
+    return Object.keys(by).map(function (a) {
+      const rows = by[a], avg = (f) => cp.mean(rows.map((u) => +u[f]));
+      return {
+        arm_id: a, arm: rows[0].arm, n: rows.length, calls: avg('calls'), tok_in: avg('prompt_tokens'), tok_out: avg('completion_tokens'),
+        reasoning: avg('reasoning_tokens'), llm_minutes: avg('llm_seconds') / 60,
+        repairs: rows.reduce((s, u) => s + +u.repairs, 0), reasks: rows.reduce((s, u) => s + +u.reasks, 0)
+      };
+    });
+  }
+});
+
 dash.calc('budget', {
-  inputs: ['wallclock', 'tokens', 'prices'],
+  inputs: ['wallclock', 'tokens', 'prices', 'usage'],
   title: 'Budget of one trajectory per optimizer',
-  description: 'GPU-minutes = median wall-clock per trajectory / jobs sharing the GPU (2.5 where it was 2-3). An LLM makes 10 calls per trajectory: input tokens = 10 x the mean of the measured first and tenth call inputs, output tokens = 10 x the measured mean output; cost at OpenRouter list prices. CIFAR-10 with 11 knobs uses the CIFAR-100 token measurements; gpt-6.2-sol uses gpt-6-luna 3-knob token measurements.',
-  fn: (wallclock, tokens, prices) => {
+  description: 'GPU-minutes = median wall-clock per trajectory / jobs sharing the GPU (2.5 where it was 2-3). An LLM makes 10 calls per trajectory: for gpt-6-luna and gpt-6.2-sol, input tokens = 10 x the mean of the measured first and tenth call inputs and output tokens = 10 x the measured mean output, from replayed prompts; for the LLMs run through OpenRouter, the mean usage logged over their own trajectories. Cost at OpenRouter list prices. CIFAR-10 with 11 knobs uses the CIFAR-100 token measurements; gpt-6.2-sol uses gpt-6-luna 3-knob token measurements.',
+  fn: (wallclock, tokens, prices, usage) => {
     const EVALS = 10; // evaluations per trajectory in every run
     const price = {}; prices.forEach((p) => { price[p.model] = p; });
     const groups = {};
@@ -176,13 +198,20 @@ dash.calc('budget', {
     };
     const SETTING_ORDER = { c100: 0, s11: 1, s3: 2 };
     // CIFAR-100 keeps only the report's GP-hedge baseline; the CIFAR-10 settings ran only n_initial 10
+    const measured = function (armId) {
+      const rows = (usage || []).filter((u) => u.arm_id === armId);
+      return rows.length ? { tok_in: cp.mean(rows.map((u) => +u.prompt_tokens)), tok_out: cp.mean(rows.map((u) => +u.completion_tokens)),
+        calls: cp.mean(rows.map((u) => +u.calls)) } : null;
+    };
     return wallclock.filter((w) => w.setting_id !== 'c100' || w.arm_id.indexOf('gp') !== 0 || w.arm_id === cp.GP_BASE).map(function (w) {
       const isLLM = w.arm_id.indexOf('llm') === 0, plan = PLAN[w.key];
-      const tk = plan ? perTrajectory(plan[0]) : null, pr = plan ? price[plan[1]] : null;
+      const ms = cp.MEASURED_MODEL[w.arm_id] ? measured(w.arm_id) : null;
+      const tk = ms || (plan ? perTrajectory(plan[0]) : null);
+      const pr = ms ? price[cp.MEASURED_MODEL[w.arm_id]] : (plan ? price[plan[1]] : null);
       return {
         key: w.key, setting_id: w.setting_id, setting: w.setting, arm: w.arm, n_trajectories: +w.n_trajectories,
         wall_min_median: +w.wall_min_median, jobs_per_gpu: w.jobs_per_gpu, gpu_min: +w.wall_min_median / +w.jobs_num,
-        llm_calls: isLLM ? EVALS : 0, tok_in: tk ? tk.tok_in : (isLLM ? null : 0), tok_out: tk ? tk.tok_out : (isLLM ? null : 0),
+        llm_calls: isLLM ? (ms ? ms.calls : EVALS) : 0, tok_in: tk ? tk.tok_in : (isLLM ? null : 0), tok_out: tk ? tk.tok_out : (isLLM ? null : 0),
         usd: (tk && pr) ? tk.tok_in * pr.usd_per_m_input / 1e6 + tk.tok_out * pr.usd_per_m_output / 1e6 : (isLLM ? null : 0)
       };
     }).sort((a, b) => SETTING_ORDER[a.setting_id] - SETTING_ORDER[b.setting_id]);
