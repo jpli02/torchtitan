@@ -5,12 +5,15 @@
 # Both with luna_informed's prompt (prompts/cifar100_arch_informed.txt) and call; 11 knobs, 10 epochs, 10 evaluations,
 # the locked run's new seeds 46-53, results next to the other arms in cifar100_arch_locked_1202.
 # 2 seeds per process, one process of each arm per GPU on GPUs 0-3 (2 jobs per GPU, as in the locked run).
-#   bash cifar_bo/hd/run_c100_llms.sh
+# ARMS picks the arms to launch (default both); the Qwen arm alone was launched on 2026-12-06 (user: "run qwen experiment"):
+#   ARMS=qwen9b_informed bash cifar_bo/hd/run_c100_llms.sh
 set -eu
 cd /home/jli199/torchtitan/.claude/worktrees/ouro-terminal-sft
 export PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True OBJ=cifar100_arch EPOCHS=10
 export ROOT=/home/jli199/boptim_scratch/cifar100_arch_locked_1202
+ARMS=${ARMS:-"qwen9b_informed deepseek_informed"}
 while read -r arm seeds gpu; do
+  case " $ARMS " in *" $arm "*) ;; *) continue ;; esac
   ARM=$arm SEEDS="${seeds//_/ }" GPU=$gpu bash cifar_bo/hd/launch_hd.sh
   sleep 2
 done <<'EOF'
