@@ -39,3 +39,13 @@ llm_informed|7,llm_informed,"gpt-6-luna, informed",7,70.19,8
 llm_informed|8,llm_informed,"gpt-6-luna, informed",8,70.37,8
 llm_informed|9,llm_informed,"gpt-6-luna, informed",9,70.54,8
 llm_informed|10,llm_informed,"gpt-6-luna, informed",10,70.54,8
+llm_qwen9b|1,llm_qwen9b,"Qwen3.5-9B, informed",1,58.78,8
+llm_qwen9b|2,llm_qwen9b,"Qwen3.5-9B, informed",2,62.19,8
+llm_qwen9b|3,llm_qwen9b,"Qwen3.5-9B, informed",3,63.67,8
+llm_qwen9b|4,llm_qwen9b,"Qwen3.5-9B, informed",4,64.98,8
+llm_qwen9b|5,llm_qwen9b,"Qwen3.5-9B, informed",5,66.16,8
+llm_qwen9b|6,llm_qwen9b,"Qwen3.5-9B, informed",6,66.38,8
+llm_qwen9b|7,llm_qwen9b,"Qwen3.5-9B, informed",7,66.88,8
+llm_qwen9b|8,llm_qwen9b,"Qwen3.5-9B, informed",8,66.91,8
+llm_qwen9b|9,llm_qwen9b,"Qwen3.5-9B, informed",9,66.93,8
+llm_qwen9b|10,llm_qwen9b,"Qwen3.5-9B, informed",10,67.08,8

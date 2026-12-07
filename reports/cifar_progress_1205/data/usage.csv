@@ -1,0 +1,9 @@
+key,arm_id,arm,seed,calls,prompt_tokens,completion_tokens,reasoning_tokens,llm_seconds,repairs,reasks
+llm_qwen9b|46,llm_qwen9b,"Qwen3.5-9B, informed",46,10,16809,92561,64910,355.2,0,0
+llm_qwen9b|47,llm_qwen9b,"Qwen3.5-9B, informed",47,10,16812,92696,63585,409.4,0,0
+llm_qwen9b|48,llm_qwen9b,"Qwen3.5-9B, informed",48,10,16819,68999,44063,196.5,0,0
+llm_qwen9b|49,llm_qwen9b,"Qwen3.5-9B, informed",49,10,16826,73861,52212,418.0,0,0
+llm_qwen9b|50,llm_qwen9b,"Qwen3.5-9B, informed",50,10,16810,87459,55813,235.7,0,0
+llm_qwen9b|51,llm_qwen9b,"Qwen3.5-9B, informed",51,11,18647,94109,67308,402.3,0,0
+llm_qwen9b|52,llm_qwen9b,"Qwen3.5-9B, informed",52,10,16807,75776,48878,256.6,0,0
+llm_qwen9b|53,llm_qwen9b,"Qwen3.5-9B, informed",53,10,16809,94983,65748,374.6,0,0

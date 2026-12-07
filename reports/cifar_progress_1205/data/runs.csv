@@ -99,3 +99,11 @@ c100L|llm_informed|50,c100L,"CIFAR-100 · 11 knobs · locked, new seeds 46–53"
 c100L|llm_informed|51,c100L,"CIFAR-100 · 11 knobs · locked, new seeds 46–53",llm_informed,"gpt-6-luna, informed",51,70.49,6
 c100L|llm_informed|52,c100L,"CIFAR-100 · 11 knobs · locked, new seeds 46–53",llm_informed,"gpt-6-luna, informed",52,70.0,6
 c100L|llm_informed|53,c100L,"CIFAR-100 · 11 knobs · locked, new seeds 46–53",llm_informed,"gpt-6-luna, informed",53,71.05,8
+c100L|llm_qwen9b|46,c100L,"CIFAR-100 · 11 knobs · locked, new seeds 46–53",llm_qwen9b,"Qwen3.5-9B, informed",46,67.83,5
+c100L|llm_qwen9b|47,c100L,"CIFAR-100 · 11 knobs · locked, new seeds 46–53",llm_qwen9b,"Qwen3.5-9B, informed",47,67.0,10
+c100L|llm_qwen9b|48,c100L,"CIFAR-100 · 11 knobs · locked, new seeds 46–53",llm_qwen9b,"Qwen3.5-9B, informed",48,66.23,10
+c100L|llm_qwen9b|49,c100L,"CIFAR-100 · 11 knobs · locked, new seeds 46–53",llm_qwen9b,"Qwen3.5-9B, informed",49,71.52,8
+c100L|llm_qwen9b|50,c100L,"CIFAR-100 · 11 knobs · locked, new seeds 46–53",llm_qwen9b,"Qwen3.5-9B, informed",50,67.98,9
+c100L|llm_qwen9b|51,c100L,"CIFAR-100 · 11 knobs · locked, new seeds 46–53",llm_qwen9b,"Qwen3.5-9B, informed",51,63.19,5
+c100L|llm_qwen9b|52,c100L,"CIFAR-100 · 11 knobs · locked, new seeds 46–53",llm_qwen9b,"Qwen3.5-9B, informed",52,66.69,9
+c100L|llm_qwen9b|53,c100L,"CIFAR-100 · 11 knobs · locked, new seeds 46–53",llm_qwen9b,"Qwen3.5-9B, informed",53,66.17,6
