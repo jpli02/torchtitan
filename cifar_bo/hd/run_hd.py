@@ -8,6 +8,7 @@ then hand over to main.main() with the command line unchanged.
 """
 import json
 import os
+import re
 import sys
 import time
 
@@ -80,13 +81,56 @@ class OpenRouterOptimizer(ChatGPTOptimizer):
         client = openai.OpenAI(api_key=os.environ["OPENROUTER_API_KEY"], base_url=OPENROUTER_URL)
         self.client = SimpleNamespace(chat=SimpleNamespace(completions=_ReasoningCompletions(client, model)))
 
+    # Unparsable replies (2026-12-06: Qwen3.5-9B, seed 51, evaluation 8, wrote LaTeX "\(x_0 = 0.15\)" inside a JSON string, an
+    # invalid JSON escape, and the run crashed). 1) a reply that fails only on invalid escapes gets them escaped and is parsed
+    # again: the model's own answer, no new sample; 2) a reply that still cannot be parsed is asked again with the same
+    # prompt, up to REASKS more times. Both are written to the reasoning log as events, so they can be counted.
+    REASKS = 2
+
+    @staticmethod
+    def _escape_invalid_escapes(text):
+        return re.sub(r"\\(.)", lambda m: m.group(0) if m.group(1) in '"\\/bfnrtu' else "\\\\" + m.group(1), text, flags=re.S)
+
+    def _event(self, name, detail):
+        print(f"[openrouter] {name}: {detail}")
+        path = os.environ.get("OPENROUTER_REASONING_LOG")
+        if path:
+            try:
+                os.makedirs(os.path.dirname(path), exist_ok=True)
+                with open(path, "a") as f:
+                    f.write(json.dumps({"event": name, "detail": detail, "n_evaluations": len(self.history)}) + "\n")
+            except Exception:  # noqa: BLE001
+                pass
+
+    def _parse_response(self, response, n_points=1):
+        try:
+            return super()._parse_response(response, n_points)
+        except ValueError:
+            fixed = self._escape_invalid_escapes(response)
+            if fixed == response:
+                raise
+            out = super()._parse_response(fixed, n_points)  # raises again if escaping was not the problem
+            self._event("json_escape_repair", "invalid JSON escapes in the reply were escaped; the reply then parsed")
+            return out
+
+    def ask(self, n_points: int = 1) -> tuple:
+        for attempt in range(self.REASKS + 1):
+            try:
+                return super().ask(n_points)
+            except RuntimeError as e:
+                unparsable = "No valid JSON" in str(e) or "empty response" in str(e)
+                if not unparsable or attempt == self.REASKS:
+                    raise
+                self._event("reask", f"unparsable reply, asking again ({attempt + 1}/{self.REASKS}): {str(e)[:160]}")
+
     @property
     def description(self) -> str:
         return f"OpenRouter ({self.model}, reasoning on)"
 
     @property
     def setup_info(self) -> dict:
-        return {**super().setup_info, "endpoint": OPENROUTER_URL, "reasoning": "enabled"}
+        return {**super().setup_info, "endpoint": OPENROUTER_URL, "reasoning": "enabled",
+                "unparsable_reply": f"escape invalid JSON escapes, else ask again up to {self.REASKS} times"}
 
 
 optim.OPTIMIZER_REGISTRY["openrouter"] = OpenRouterOptimizer
