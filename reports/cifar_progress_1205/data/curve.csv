@@ -39,6 +39,16 @@ llm_informed|7,llm_informed,"gpt-6-luna, informed",7,70.19,8
 llm_informed|8,llm_informed,"gpt-6-luna, informed",8,70.37,8
 llm_informed|9,llm_informed,"gpt-6-luna, informed",9,70.54,8
 llm_informed|10,llm_informed,"gpt-6-luna, informed",10,70.54,8
+llm_deepseek|1,llm_deepseek,"DeepSeek V4.1 Flash, informed",1,67.54,8
+llm_deepseek|2,llm_deepseek,"DeepSeek V4.1 Flash, informed",2,69.22,8
+llm_deepseek|3,llm_deepseek,"DeepSeek V4.1 Flash, informed",3,69.53,8
+llm_deepseek|4,llm_deepseek,"DeepSeek V4.1 Flash, informed",4,69.95,8
+llm_deepseek|5,llm_deepseek,"DeepSeek V4.1 Flash, informed",5,70.39,8
+llm_deepseek|6,llm_deepseek,"DeepSeek V4.1 Flash, informed",6,70.39,8
+llm_deepseek|7,llm_deepseek,"DeepSeek V4.1 Flash, informed",7,70.55,8
+llm_deepseek|8,llm_deepseek,"DeepSeek V4.1 Flash, informed",8,70.83,8
+llm_deepseek|9,llm_deepseek,"DeepSeek V4.1 Flash, informed",9,70.87,8
+llm_deepseek|10,llm_deepseek,"DeepSeek V4.1 Flash, informed",10,70.87,8
 llm_qwen9b|1,llm_qwen9b,"Qwen3.5-9B, informed",1,58.78,8
 llm_qwen9b|2,llm_qwen9b,"Qwen3.5-9B, informed",2,62.19,8
 llm_qwen9b|3,llm_qwen9b,"Qwen3.5-9B, informed",3,63.67,8

@@ -99,6 +99,14 @@ c100L|llm_informed|50,c100L,"CIFAR-100 · 11 knobs · locked, new seeds 46–53"
 c100L|llm_informed|51,c100L,"CIFAR-100 · 11 knobs · locked, new seeds 46–53",llm_informed,"gpt-6-luna, informed",51,70.49,6
 c100L|llm_informed|52,c100L,"CIFAR-100 · 11 knobs · locked, new seeds 46–53",llm_informed,"gpt-6-luna, informed",52,70.0,6
 c100L|llm_informed|53,c100L,"CIFAR-100 · 11 knobs · locked, new seeds 46–53",llm_informed,"gpt-6-luna, informed",53,71.05,8
+c100L|llm_deepseek|46,c100L,"CIFAR-100 · 11 knobs · locked, new seeds 46–53",llm_deepseek,"DeepSeek V4.1 Flash, informed",46,72.09,2
+c100L|llm_deepseek|47,c100L,"CIFAR-100 · 11 knobs · locked, new seeds 46–53",llm_deepseek,"DeepSeek V4.1 Flash, informed",47,70.39,8
+c100L|llm_deepseek|48,c100L,"CIFAR-100 · 11 knobs · locked, new seeds 46–53",llm_deepseek,"DeepSeek V4.1 Flash, informed",48,71.04,9
+c100L|llm_deepseek|49,c100L,"CIFAR-100 · 11 knobs · locked, new seeds 46–53",llm_deepseek,"DeepSeek V4.1 Flash, informed",49,68.74,7
+c100L|llm_deepseek|50,c100L,"CIFAR-100 · 11 knobs · locked, new seeds 46–53",llm_deepseek,"DeepSeek V4.1 Flash, informed",50,71.28,3
+c100L|llm_deepseek|51,c100L,"CIFAR-100 · 11 knobs · locked, new seeds 46–53",llm_deepseek,"DeepSeek V4.1 Flash, informed",51,71.6,3
+c100L|llm_deepseek|52,c100L,"CIFAR-100 · 11 knobs · locked, new seeds 46–53",llm_deepseek,"DeepSeek V4.1 Flash, informed",52,71.31,8
+c100L|llm_deepseek|53,c100L,"CIFAR-100 · 11 knobs · locked, new seeds 46–53",llm_deepseek,"DeepSeek V4.1 Flash, informed",53,70.54,5
 c100L|llm_qwen9b|46,c100L,"CIFAR-100 · 11 knobs · locked, new seeds 46–53",llm_qwen9b,"Qwen3.5-9B, informed",46,67.83,5
 c100L|llm_qwen9b|47,c100L,"CIFAR-100 · 11 knobs · locked, new seeds 46–53",llm_qwen9b,"Qwen3.5-9B, informed",47,67.0,10
 c100L|llm_qwen9b|48,c100L,"CIFAR-100 · 11 knobs · locked, new seeds 46–53",llm_qwen9b,"Qwen3.5-9B, informed",48,66.23,10

@@ -82,6 +82,9 @@ for setting, arm, jobs, n, med, lo, hi in json.load(open(f"{S}/cifar_budget_wall
 # measured tokens of their own trajectories, and their wall-clock comes from those trajectories (start -> last write)
 LOCKED = f"{S}/cifar100_arch_locked_1202"
 OPENROUTER_ARMS = {"qwen9b_informed": "llm_qwen9b", "deepseek_informed": "llm_deepseek"}
+# our jobs per GPU while the arm ran: Qwen one process per card (run_c100_llms.sh); DeepSeek through the wait-for-a-free-card
+# queue, 1.9 on average (time-weighted from cifar_queue/dispatcher.log, 2026-12-08: 2 per card most of the time)
+JOBS_PER_GPU = {"llm_qwen9b": ("1", 1), "llm_deepseek": ("1-2", 1.9)}
 usage = []
 for folder_arm, aid in OPENROUTER_ARMS.items():
     done = {}
@@ -103,7 +106,8 @@ for folder_arm, aid in OPENROUTER_ARMS.items():
     if walls:
         walls.sort()
         wall.append({"key": f"c100|{aid}", "setting_id": "c100", "setting": "CIFAR-100 · 11 knobs", "arm_id": aid,
-                     "arm": ARM_LABEL[aid], "jobs_per_gpu": "1", "jobs_num": 1, "n_trajectories": len(walls),
+                     "arm": ARM_LABEL[aid], "jobs_per_gpu": JOBS_PER_GPU[aid][0], "jobs_num": JOBS_PER_GPU[aid][1],
+                     "n_trajectories": len(walls),
                      "wall_min_median": round(median(walls), 1), "wall_min_low": round(walls[0], 1),
                      "wall_min_high": round(walls[-1], 1)})
 

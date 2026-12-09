@@ -7,3 +7,11 @@ llm_qwen9b|50,llm_qwen9b,"Qwen3.5-9B, informed",50,10,16810,87459,55813,235.7,0,
 llm_qwen9b|51,llm_qwen9b,"Qwen3.5-9B, informed",51,11,18647,94109,67308,402.3,0,0
 llm_qwen9b|52,llm_qwen9b,"Qwen3.5-9B, informed",52,10,16807,75776,48878,256.6,0,0
 llm_qwen9b|53,llm_qwen9b,"Qwen3.5-9B, informed",53,10,16809,94983,65748,374.6,0,0
+llm_deepseek|46,llm_deepseek,"DeepSeek V4.1 Flash, informed",46,11,16241,118482,114617,481.4,0,0
+llm_deepseek|47,llm_deepseek,"DeepSeek V4.1 Flash, informed",47,10,14766,81672,76155,372.4,0,0
+llm_deepseek|48,llm_deepseek,"DeepSeek V4.1 Flash, informed",48,11,16290,96356,92711,421.2,0,0
+llm_deepseek|49,llm_deepseek,"DeepSeek V4.1 Flash, informed",49,11,16312,115960,112674,477.1,0,0
+llm_deepseek|50,llm_deepseek,"DeepSeek V4.1 Flash, informed",50,12,18207,139463,133819,675.9,0,0
+llm_deepseek|51,llm_deepseek,"DeepSeek V4.1 Flash, informed",51,10,14744,102942,98124,443.0,0,0
+llm_deepseek|52,llm_deepseek,"DeepSeek V4.1 Flash, informed",52,10,14768,92891,89542,452.1,0,0
+llm_deepseek|53,llm_deepseek,"DeepSeek V4.1 Flash, informed",53,11,16481,109234,105982,506.2,0,0

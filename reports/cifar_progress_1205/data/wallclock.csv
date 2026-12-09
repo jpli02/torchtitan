@@ -14,3 +14,4 @@ c100|llm_informed,c100,CIFAR-100 · 11 knobs,llm_informed,"gpt-6-luna, informed"
 c100|random,c100,CIFAR-100 · 11 knobs,random,Random search,2,2,4,27.4,25.8,28.5
 c100|llm_blackbox,c100,CIFAR-100 · 11 knobs,llm_blackbox,"gpt-6-luna, black-box",3,3,4,61.5,46.3,62.0
 c100|llm_qwen9b,c100,CIFAR-100 · 11 knobs,llm_qwen9b,"Qwen3.5-9B, informed",1,1,8,27.9,26.1,93.6
+c100|llm_deepseek,c100,CIFAR-100 · 11 knobs,llm_deepseek,"DeepSeek V4.1 Flash, informed",1-2,1.9,8,53.0,30.2,89.1
