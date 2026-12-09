@@ -56,13 +56,23 @@ esac
 
 cd "$BOPTIM"
 echo "start $ARM objective $OBJ epochs $EPOCHS seeds $SEEDS gpu $GPU $(date '+%m-%d %H:%M:%S') prompt=${BOPTIM_PROMPT_TEMPLATE:-shipped}" > "$LOG"
-setsid nohup bash -c '
+# the seeds one after another; the status is non-zero if any seed failed
+RUNNER='
+  fail=0
   for s in '"$SEEDS"'; do
     echo "=== seed $s $(date "+%m-%d %H:%M:%S")"
     OPENROUTER_REASONING_LOG="$2/reasoning/'"$ARM"'/seed$s.jsonl" \
     "$0" -u "$1"/cifar_bo/hd/run_hd.py --objective '"$OBJ"' "${@:3}" --max_iter 10 --optimizer-seed $s --objective-seed $s \
-      --n_epochs '"$EPOCHS"' --metrics validation_accuracy --trajectory-dir "$2/trajectories/'"$ARM"'" || echo "=== seed $s FAILED rc=$?"
+      --n_epochs '"$EPOCHS"' --metrics validation_accuracy --trajectory-dir "$2/trajectories/'"$ARM"'" || { echo "=== seed $s FAILED rc=$?"; fail=1; }
   done
   echo "=== done $(date "+%m-%d %H:%M:%S")"
-' "$PY" "$WT" "$ROOT" "${OPT[@]}" >> "$LOG" 2>&1 < /dev/null &
+  exit $fail
+'
+# FOREGROUND=1: run here and return that status, for the wait-for-a-free-card queue (duo-loop loopqwen/gpuq.py), which
+# sets GPU and tracks the process (user rule 2026-12-07: never start next to another user's job; wait for a free card)
+if [ "${FOREGROUND:-0}" = 1 ]; then
+  bash -c "$RUNNER" "$PY" "$WT" "$ROOT" "${OPT[@]}" >> "$LOG" 2>&1 < /dev/null
+  exit $?
+fi
+setsid nohup bash -c "$RUNNER" "$PY" "$WT" "$ROOT" "${OPT[@]}" >> "$LOG" 2>&1 < /dev/null &
 echo "launched $ARM seeds $SEEDS gpu $GPU pid $!"
