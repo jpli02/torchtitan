@@ -1,0 +1,121 @@
+key,setting_id,setting,arm_id,arm,k,mean_best_pct,n
+s3|gp10|1,s3,CIFAR-10 · 3 knobs · 10 epochs,gp10,"GP-hedge (n_initial 10, grid)",1,88.18,8
+s3|gp10|2,s3,CIFAR-10 · 3 knobs · 10 epochs,gp10,"GP-hedge (n_initial 10, grid)",2,89.39,8
+s3|gp10|3,s3,CIFAR-10 · 3 knobs · 10 epochs,gp10,"GP-hedge (n_initial 10, grid)",3,89.89,8
+s3|gp10|4,s3,CIFAR-10 · 3 knobs · 10 epochs,gp10,"GP-hedge (n_initial 10, grid)",4,90.18,8
+s3|gp10|5,s3,CIFAR-10 · 3 knobs · 10 epochs,gp10,"GP-hedge (n_initial 10, grid)",5,90.25,8
+s3|gp10|6,s3,CIFAR-10 · 3 knobs · 10 epochs,gp10,"GP-hedge (n_initial 10, grid)",6,90.49,8
+s3|gp10|7,s3,CIFAR-10 · 3 knobs · 10 epochs,gp10,"GP-hedge (n_initial 10, grid)",7,90.55,8
+s3|gp10|8,s3,CIFAR-10 · 3 knobs · 10 epochs,gp10,"GP-hedge (n_initial 10, grid)",8,90.61,8
+s3|gp10|9,s3,CIFAR-10 · 3 knobs · 10 epochs,gp10,"GP-hedge (n_initial 10, grid)",9,90.62,8
+s3|gp10|10,s3,CIFAR-10 · 3 knobs · 10 epochs,gp10,"GP-hedge (n_initial 10, grid)",10,90.62,8
+s3|llm_blackbox|1,s3,CIFAR-10 · 3 knobs · 10 epochs,llm_blackbox,"gpt-6-luna, black-box",1,89.31,8
+s3|llm_blackbox|2,s3,CIFAR-10 · 3 knobs · 10 epochs,llm_blackbox,"gpt-6-luna, black-box",2,89.31,8
+s3|llm_blackbox|3,s3,CIFAR-10 · 3 knobs · 10 epochs,llm_blackbox,"gpt-6-luna, black-box",3,89.31,8
+s3|llm_blackbox|4,s3,CIFAR-10 · 3 knobs · 10 epochs,llm_blackbox,"gpt-6-luna, black-box",4,89.31,8
+s3|llm_blackbox|5,s3,CIFAR-10 · 3 knobs · 10 epochs,llm_blackbox,"gpt-6-luna, black-box",5,89.75,8
+s3|llm_blackbox|6,s3,CIFAR-10 · 3 knobs · 10 epochs,llm_blackbox,"gpt-6-luna, black-box",6,90.39,8
+s3|llm_blackbox|7,s3,CIFAR-10 · 3 knobs · 10 epochs,llm_blackbox,"gpt-6-luna, black-box",7,90.51,8
+s3|llm_blackbox|8,s3,CIFAR-10 · 3 knobs · 10 epochs,llm_blackbox,"gpt-6-luna, black-box",8,90.53,8
+s3|llm_blackbox|9,s3,CIFAR-10 · 3 knobs · 10 epochs,llm_blackbox,"gpt-6-luna, black-box",9,90.53,8
+s3|llm_blackbox|10,s3,CIFAR-10 · 3 knobs · 10 epochs,llm_blackbox,"gpt-6-luna, black-box",10,90.53,8
+s3|llm_informed|1,s3,CIFAR-10 · 3 knobs · 10 epochs,llm_informed,"gpt-6-luna, informed",1,87.35,4
+s3|llm_informed|2,s3,CIFAR-10 · 3 knobs · 10 epochs,llm_informed,"gpt-6-luna, informed",2,87.52,4
+s3|llm_informed|3,s3,CIFAR-10 · 3 knobs · 10 epochs,llm_informed,"gpt-6-luna, informed",3,87.52,4
+s3|llm_informed|4,s3,CIFAR-10 · 3 knobs · 10 epochs,llm_informed,"gpt-6-luna, informed",4,88.21,4
+s3|llm_informed|5,s3,CIFAR-10 · 3 knobs · 10 epochs,llm_informed,"gpt-6-luna, informed",5,88.65,4
+s3|llm_informed|6,s3,CIFAR-10 · 3 knobs · 10 epochs,llm_informed,"gpt-6-luna, informed",6,88.66,4
+s3|llm_informed|7,s3,CIFAR-10 · 3 knobs · 10 epochs,llm_informed,"gpt-6-luna, informed",7,88.83,4
+s3|llm_informed|8,s3,CIFAR-10 · 3 knobs · 10 epochs,llm_informed,"gpt-6-luna, informed",8,88.83,4
+s3|llm_informed|9,s3,CIFAR-10 · 3 knobs · 10 epochs,llm_informed,"gpt-6-luna, informed",9,88.91,4
+s3|llm_informed|10,s3,CIFAR-10 · 3 knobs · 10 epochs,llm_informed,"gpt-6-luna, informed",10,89.03,4
+s8|gp10|1,s8,CIFAR-10 · 8 knobs · 10 epochs,gp10,"GP-hedge (n_initial 10, grid)",1,86.19,4
+s8|gp10|2,s8,CIFAR-10 · 8 knobs · 10 epochs,gp10,"GP-hedge (n_initial 10, grid)",2,89.33,4
+s8|gp10|3,s8,CIFAR-10 · 8 knobs · 10 epochs,gp10,"GP-hedge (n_initial 10, grid)",3,89.33,4
+s8|gp10|4,s8,CIFAR-10 · 8 knobs · 10 epochs,gp10,"GP-hedge (n_initial 10, grid)",4,89.76,4
+s8|gp10|5,s8,CIFAR-10 · 8 knobs · 10 epochs,gp10,"GP-hedge (n_initial 10, grid)",5,89.76,4
+s8|gp10|6,s8,CIFAR-10 · 8 knobs · 10 epochs,gp10,"GP-hedge (n_initial 10, grid)",6,89.76,4
+s8|gp10|7,s8,CIFAR-10 · 8 knobs · 10 epochs,gp10,"GP-hedge (n_initial 10, grid)",7,89.94,4
+s8|gp10|8,s8,CIFAR-10 · 8 knobs · 10 epochs,gp10,"GP-hedge (n_initial 10, grid)",8,90.03,4
+s8|gp10|9,s8,CIFAR-10 · 8 knobs · 10 epochs,gp10,"GP-hedge (n_initial 10, grid)",9,90.08,4
+s8|gp10|10,s8,CIFAR-10 · 8 knobs · 10 epochs,gp10,"GP-hedge (n_initial 10, grid)",10,90.08,4
+s8|llm_blackbox|1,s8,CIFAR-10 · 8 knobs · 10 epochs,llm_blackbox,"gpt-6-luna, black-box",1,88.22,4
+s8|llm_blackbox|2,s8,CIFAR-10 · 8 knobs · 10 epochs,llm_blackbox,"gpt-6-luna, black-box",2,88.56,4
+s8|llm_blackbox|3,s8,CIFAR-10 · 8 knobs · 10 epochs,llm_blackbox,"gpt-6-luna, black-box",3,88.91,4
+s8|llm_blackbox|4,s8,CIFAR-10 · 8 knobs · 10 epochs,llm_blackbox,"gpt-6-luna, black-box",4,88.95,4
+s8|llm_blackbox|5,s8,CIFAR-10 · 8 knobs · 10 epochs,llm_blackbox,"gpt-6-luna, black-box",5,89.1,4
+s8|llm_blackbox|6,s8,CIFAR-10 · 8 knobs · 10 epochs,llm_blackbox,"gpt-6-luna, black-box",6,89.27,4
+s8|llm_blackbox|7,s8,CIFAR-10 · 8 knobs · 10 epochs,llm_blackbox,"gpt-6-luna, black-box",7,89.62,4
+s8|llm_blackbox|8,s8,CIFAR-10 · 8 knobs · 10 epochs,llm_blackbox,"gpt-6-luna, black-box",8,89.7,4
+s8|llm_blackbox|9,s8,CIFAR-10 · 8 knobs · 10 epochs,llm_blackbox,"gpt-6-luna, black-box",9,89.81,4
+s8|llm_blackbox|10,s8,CIFAR-10 · 8 knobs · 10 epochs,llm_blackbox,"gpt-6-luna, black-box",10,89.87,4
+s8|llm_informed|1,s8,CIFAR-10 · 8 knobs · 10 epochs,llm_informed,"gpt-6-luna, informed",1,90.59,4
+s8|llm_informed|2,s8,CIFAR-10 · 8 knobs · 10 epochs,llm_informed,"gpt-6-luna, informed",2,90.65,4
+s8|llm_informed|3,s8,CIFAR-10 · 8 knobs · 10 epochs,llm_informed,"gpt-6-luna, informed",3,90.73,4
+s8|llm_informed|4,s8,CIFAR-10 · 8 knobs · 10 epochs,llm_informed,"gpt-6-luna, informed",4,90.81,4
+s8|llm_informed|5,s8,CIFAR-10 · 8 knobs · 10 epochs,llm_informed,"gpt-6-luna, informed",5,90.85,4
+s8|llm_informed|6,s8,CIFAR-10 · 8 knobs · 10 epochs,llm_informed,"gpt-6-luna, informed",6,90.87,4
+s8|llm_informed|7,s8,CIFAR-10 · 8 knobs · 10 epochs,llm_informed,"gpt-6-luna, informed",7,90.91,4
+s8|llm_informed|8,s8,CIFAR-10 · 8 knobs · 10 epochs,llm_informed,"gpt-6-luna, informed",8,90.92,4
+s8|llm_informed|9,s8,CIFAR-10 · 8 knobs · 10 epochs,llm_informed,"gpt-6-luna, informed",9,90.93,4
+s8|llm_informed|10,s8,CIFAR-10 · 8 knobs · 10 epochs,llm_informed,"gpt-6-luna, informed",10,90.93,4
+s11|gp10|1,s11,CIFAR-10 · 11 knobs · 10 epochs,gp10,"GP-hedge (n_initial 10, grid)",1,88.31,4
+s11|gp10|2,s11,CIFAR-10 · 11 knobs · 10 epochs,gp10,"GP-hedge (n_initial 10, grid)",2,89.09,4
+s11|gp10|3,s11,CIFAR-10 · 11 knobs · 10 epochs,gp10,"GP-hedge (n_initial 10, grid)",3,89.44,4
+s11|gp10|4,s11,CIFAR-10 · 11 knobs · 10 epochs,gp10,"GP-hedge (n_initial 10, grid)",4,89.7,4
+s11|gp10|5,s11,CIFAR-10 · 11 knobs · 10 epochs,gp10,"GP-hedge (n_initial 10, grid)",5,90.01,4
+s11|gp10|6,s11,CIFAR-10 · 11 knobs · 10 epochs,gp10,"GP-hedge (n_initial 10, grid)",6,90.41,4
+s11|gp10|7,s11,CIFAR-10 · 11 knobs · 10 epochs,gp10,"GP-hedge (n_initial 10, grid)",7,90.41,4
+s11|gp10|8,s11,CIFAR-10 · 11 knobs · 10 epochs,gp10,"GP-hedge (n_initial 10, grid)",8,90.41,4
+s11|gp10|9,s11,CIFAR-10 · 11 knobs · 10 epochs,gp10,"GP-hedge (n_initial 10, grid)",9,90.41,4
+s11|gp10|10,s11,CIFAR-10 · 11 knobs · 10 epochs,gp10,"GP-hedge (n_initial 10, grid)",10,90.41,4
+s11|llm_blackbox|1,s11,CIFAR-10 · 11 knobs · 10 epochs,llm_blackbox,"gpt-6-luna, black-box",1,89.92,4
+s11|llm_blackbox|2,s11,CIFAR-10 · 11 knobs · 10 epochs,llm_blackbox,"gpt-6-luna, black-box",2,90.0,4
+s11|llm_blackbox|3,s11,CIFAR-10 · 11 knobs · 10 epochs,llm_blackbox,"gpt-6-luna, black-box",3,90.0,4
+s11|llm_blackbox|4,s11,CIFAR-10 · 11 knobs · 10 epochs,llm_blackbox,"gpt-6-luna, black-box",4,90.06,4
+s11|llm_blackbox|5,s11,CIFAR-10 · 11 knobs · 10 epochs,llm_blackbox,"gpt-6-luna, black-box",5,90.17,4
+s11|llm_blackbox|6,s11,CIFAR-10 · 11 knobs · 10 epochs,llm_blackbox,"gpt-6-luna, black-box",6,90.17,4
+s11|llm_blackbox|7,s11,CIFAR-10 · 11 knobs · 10 epochs,llm_blackbox,"gpt-6-luna, black-box",7,90.17,4
+s11|llm_blackbox|8,s11,CIFAR-10 · 11 knobs · 10 epochs,llm_blackbox,"gpt-6-luna, black-box",8,90.25,4
+s11|llm_blackbox|9,s11,CIFAR-10 · 11 knobs · 10 epochs,llm_blackbox,"gpt-6-luna, black-box",9,90.25,4
+s11|llm_blackbox|10,s11,CIFAR-10 · 11 knobs · 10 epochs,llm_blackbox,"gpt-6-luna, black-box",10,90.25,4
+s11|llm_informed|1,s11,CIFAR-10 · 11 knobs · 10 epochs,llm_informed,"gpt-6-luna, informed",1,89.49,4
+s11|llm_informed|2,s11,CIFAR-10 · 11 knobs · 10 epochs,llm_informed,"gpt-6-luna, informed",2,90.56,4
+s11|llm_informed|3,s11,CIFAR-10 · 11 knobs · 10 epochs,llm_informed,"gpt-6-luna, informed",3,90.86,4
+s11|llm_informed|4,s11,CIFAR-10 · 11 knobs · 10 epochs,llm_informed,"gpt-6-luna, informed",4,91.09,4
+s11|llm_informed|5,s11,CIFAR-10 · 11 knobs · 10 epochs,llm_informed,"gpt-6-luna, informed",5,91.16,4
+s11|llm_informed|6,s11,CIFAR-10 · 11 knobs · 10 epochs,llm_informed,"gpt-6-luna, informed",6,91.25,4
+s11|llm_informed|7,s11,CIFAR-10 · 11 knobs · 10 epochs,llm_informed,"gpt-6-luna, informed",7,91.28,4
+s11|llm_informed|8,s11,CIFAR-10 · 11 knobs · 10 epochs,llm_informed,"gpt-6-luna, informed",8,91.32,4
+s11|llm_informed|9,s11,CIFAR-10 · 11 knobs · 10 epochs,llm_informed,"gpt-6-luna, informed",9,91.34,4
+s11|llm_informed|10,s11,CIFAR-10 · 11 knobs · 10 epochs,llm_informed,"gpt-6-luna, informed",10,91.34,4
+s11e8|gp10|1,s11e8,CIFAR-10 · 11 knobs · 8 epochs,gp10,"GP-hedge (n_initial 10, grid)",1,86.87,4
+s11e8|gp10|2,s11e8,CIFAR-10 · 11 knobs · 8 epochs,gp10,"GP-hedge (n_initial 10, grid)",2,87.46,4
+s11e8|gp10|3,s11e8,CIFAR-10 · 11 knobs · 8 epochs,gp10,"GP-hedge (n_initial 10, grid)",3,87.84,4
+s11e8|gp10|4,s11e8,CIFAR-10 · 11 knobs · 8 epochs,gp10,"GP-hedge (n_initial 10, grid)",4,88.19,4
+s11e8|gp10|5,s11e8,CIFAR-10 · 11 knobs · 8 epochs,gp10,"GP-hedge (n_initial 10, grid)",5,88.61,4
+s11e8|gp10|6,s11e8,CIFAR-10 · 11 knobs · 8 epochs,gp10,"GP-hedge (n_initial 10, grid)",6,89.11,4
+s11e8|gp10|7,s11e8,CIFAR-10 · 11 knobs · 8 epochs,gp10,"GP-hedge (n_initial 10, grid)",7,89.18,4
+s11e8|gp10|8,s11e8,CIFAR-10 · 11 knobs · 8 epochs,gp10,"GP-hedge (n_initial 10, grid)",8,89.18,4
+s11e8|gp10|9,s11e8,CIFAR-10 · 11 knobs · 8 epochs,gp10,"GP-hedge (n_initial 10, grid)",9,89.18,4
+s11e8|gp10|10,s11e8,CIFAR-10 · 11 knobs · 8 epochs,gp10,"GP-hedge (n_initial 10, grid)",10,89.18,4
+s11e8|llm_blackbox|1,s11e8,CIFAR-10 · 11 knobs · 8 epochs,llm_blackbox,"gpt-6-luna, black-box",1,88.62,4
+s11e8|llm_blackbox|2,s11e8,CIFAR-10 · 11 knobs · 8 epochs,llm_blackbox,"gpt-6-luna, black-box",2,88.62,4
+s11e8|llm_blackbox|3,s11e8,CIFAR-10 · 11 knobs · 8 epochs,llm_blackbox,"gpt-6-luna, black-box",3,88.67,4
+s11e8|llm_blackbox|4,s11e8,CIFAR-10 · 11 knobs · 8 epochs,llm_blackbox,"gpt-6-luna, black-box",4,88.67,4
+s11e8|llm_blackbox|5,s11e8,CIFAR-10 · 11 knobs · 8 epochs,llm_blackbox,"gpt-6-luna, black-box",5,88.9,4
+s11e8|llm_blackbox|6,s11e8,CIFAR-10 · 11 knobs · 8 epochs,llm_blackbox,"gpt-6-luna, black-box",6,88.94,4
+s11e8|llm_blackbox|7,s11e8,CIFAR-10 · 11 knobs · 8 epochs,llm_blackbox,"gpt-6-luna, black-box",7,88.99,4
+s11e8|llm_blackbox|8,s11e8,CIFAR-10 · 11 knobs · 8 epochs,llm_blackbox,"gpt-6-luna, black-box",8,88.99,4
+s11e8|llm_blackbox|9,s11e8,CIFAR-10 · 11 knobs · 8 epochs,llm_blackbox,"gpt-6-luna, black-box",9,88.99,4
+s11e8|llm_blackbox|10,s11e8,CIFAR-10 · 11 knobs · 8 epochs,llm_blackbox,"gpt-6-luna, black-box",10,89.09,4
+s11e8|llm_informed|1,s11e8,CIFAR-10 · 11 knobs · 8 epochs,llm_informed,"gpt-6-luna, informed",1,87.91,4
+s11e8|llm_informed|2,s11e8,CIFAR-10 · 11 knobs · 8 epochs,llm_informed,"gpt-6-luna, informed",2,88.95,4
+s11e8|llm_informed|3,s11e8,CIFAR-10 · 11 knobs · 8 epochs,llm_informed,"gpt-6-luna, informed",3,89.46,4
+s11e8|llm_informed|4,s11e8,CIFAR-10 · 11 knobs · 8 epochs,llm_informed,"gpt-6-luna, informed",4,89.7,4
+s11e8|llm_informed|5,s11e8,CIFAR-10 · 11 knobs · 8 epochs,llm_informed,"gpt-6-luna, informed",5,89.77,4
+s11e8|llm_informed|6,s11e8,CIFAR-10 · 11 knobs · 8 epochs,llm_informed,"gpt-6-luna, informed",6,89.87,4
+s11e8|llm_informed|7,s11e8,CIFAR-10 · 11 knobs · 8 epochs,llm_informed,"gpt-6-luna, informed",7,89.93,4
+s11e8|llm_informed|8,s11e8,CIFAR-10 · 11 knobs · 8 epochs,llm_informed,"gpt-6-luna, informed",8,90.03,4
+s11e8|llm_informed|9,s11e8,CIFAR-10 · 11 knobs · 8 epochs,llm_informed,"gpt-6-luna, informed",9,90.08,4
+s11e8|llm_informed|10,s11e8,CIFAR-10 · 11 knobs · 8 epochs,llm_informed,"gpt-6-luna, informed",10,90.08,4

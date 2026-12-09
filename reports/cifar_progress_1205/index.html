@@ -36,6 +36,17 @@
   .cp dt { font-weight: var(--cds-font-weight-medium); }
   .cp dd { margin: 0 0 var(--cds-gap-xs); color: var(--color-fg-muted); max-width: 72ch; line-height: 1.55; }
   .cp-note { border-left: 3px solid var(--color-warn); padding-left: var(--cds-pad-md); }
+  .cp-why ul { gap: var(--cds-gap-sm); }
+  .cp-why > div { min-width: 0; display: grid; gap: var(--cds-gap-sm); align-content: start; }
+  .cp-trajbar { display: flex; flex-wrap: wrap; gap: var(--cds-gap-sm) var(--cds-gap-md); align-items: baseline; }
+  .cp-trajbar select { font: inherit; padding: 2px 6px; border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); background: var(--color-panel); color: var(--color-fg); }
+  .cp-trajcards { display: grid; gap: var(--cds-gap-lg); margin-top: var(--cds-gap-md); }
+  .cp td.wrap { white-space: normal; min-width: 220px; }
+  .cp td.reason { white-space: normal; min-width: 280px; max-width: 460px; line-height: 1.45; }
+  .cp td.reason details { margin-top: 4px; }
+  .cp td.reason summary { font-weight: 400; color: var(--color-fg-muted); }
+  .cp td.reason details p { color: var(--color-fg-muted); margin-top: 4px; }
+  .cp tr.cp-newbest td.n { font-weight: var(--cds-font-weight-medium); }
 </style>
 
 <div class="cp" data-read lang="en">
@@ -109,6 +120,71 @@
     </div>
   </section>
 
+  <section class="cp-section" id="why">
+    <h2>Why the LLMs win, and how many evaluations they need</h2>
+    <div class="cp-grid2 cp-why">
+      <div>
+        <h3>Why they win</h3>
+        <ul>
+          <li><b>They know what the knobs do.</b> With anonymous knobs (the black-box prompt) gpt-6-luna never beat GP-hedge in any setting; told what each knob means, it leads on the locked CIFAR-100 run by <b data-draw="val" data-fmt="pts" data-source="by_k" data-field="l10" data-where="arm_id=llm_informed">—</b> points. The gain comes from domain knowledge, not from a better search in the abstract.</li>
+          <li><b>They change one or two things at a time.</b> Each new point of gpt-6-luna differs from the best point so far in <b data-draw="val" data-fmt="num1" data-source="search_stats" data-field="knobs_changed_mean" data-where="arm_id=llm_informed">—</b> of the 11 knobs on average (DeepSeek <b data-draw="val" data-fmt="num1" data-source="search_stats" data-field="knobs_changed_mean" data-where="arm_id=llm_deepseek">—</b>), against <b data-draw="val" data-fmt="num1" data-source="search_stats" data-field="knobs_changed_mean" data-where="arm_id=gp_warm">—</b> for GP-hedge, and <b data-draw="val" data-fmt="pct0" data-source="search_stats" data-field="share_le3_pct" data-where="arm_id=llm_informed">—</b> of gpt-6-luna's steps change at most three. Each evaluation tests one idea, such as a wider network, one more block or a lower learning rate, and the example trajectories below say which.</li>
+          <li><b>They move to bigger networks.</b> The best networks they find have width <b data-draw="val" data-fmt="int" data-source="search_stats" data-field="best_width_mean" data-where="arm_id=llm_informed">—</b> (gpt-6-luna) and <b data-draw="val" data-fmt="int" data-source="search_stats" data-field="best_width_mean" data-where="arm_id=llm_deepseek">—</b> (DeepSeek) on average, against <b data-draw="val" data-fmt="int" data-source="search_stats" data-field="best_width_mean" data-where="arm_id=gp_warm">—</b> for GP-hedge, whose grid points stop at width 72.</li>
+          <li><b>It takes a strong model.</b> Qwen3.5-9B makes the same kind of small moves (<b data-draw="val" data-fmt="num1" data-source="search_stats" data-field="knobs_changed_mean" data-where="arm_id=llm_qwen9b">—</b> knobs per step) but opens far lower, at <b data-draw="val" data-fmt="pct2" data-source="by_k" data-field="b1" data-where="arm_id=llm_qwen9b">—</b> after one evaluation, and ends only <b data-draw="val" data-fmt="pts" data-source="by_k" data-field="l10" data-where="arm_id=llm_qwen9b">—</b> points above GP-hedge. DeepSeek V4.1 Flash opens with a better recipe, <b data-draw="val" data-fmt="pct2" data-source="by_k" data-field="b1" data-where="arm_id=llm_deepseek">—</b> after one evaluation, so most of its lead is in place before the search starts.</li>
+        </ul>
+      </div>
+      <div>
+        <h3>How many evaluations</h3>
+        <ul>
+          <li><b>The lead is in place after 3 to 5 evaluations.</b> gpt-6-luna leads GP-hedge by <b data-draw="val" data-fmt="pts" data-source="by_k" data-field="l3" data-where="arm_id=llm_informed">—</b> points after 3 evaluations, <b data-draw="val" data-fmt="pts" data-source="by_k" data-field="l5" data-where="arm_id=llm_informed">—</b> after 5 and <b data-draw="val" data-fmt="pts" data-source="by_k" data-field="l10" data-where="arm_id=llm_informed">—</b> after 10; DeepSeek by <b data-draw="val" data-fmt="pts" data-source="by_k" data-field="l3" data-where="arm_id=llm_deepseek">—</b>, <b data-draw="val" data-fmt="pts" data-source="by_k" data-field="l5" data-where="arm_id=llm_deepseek">—</b> and <b data-draw="val" data-fmt="pts" data-source="by_k" data-field="l10" data-where="arm_id=llm_deepseek">—</b>.</li>
+          <li><b>GP-hedge's final result is reached early.</b> gpt-6-luna passes GP-hedge's 10-evaluation result after <b data-draw="val" data-fmt="int" data-source="by_k" data-field="pass_gp10" data-where="arm_id=llm_informed">—</b> evaluations, DeepSeek after <b data-draw="val" data-fmt="int" data-source="by_k" data-field="pass_gp10" data-where="arm_id=llm_deepseek">—</b> and Qwen3.5-9B after <b data-draw="val" data-fmt="int" data-source="by_k" data-field="pass_gp10" data-where="arm_id=llm_qwen9b">—</b>.</li>
+          <li><b>Evaluations 6 to 10 add little for the LLMs.</b> They add <b data-draw="val" data-fmt="pts" data-source="by_k" data-field="gain_6_10" data-where="arm_id=llm_informed">—</b> points for gpt-6-luna and <b data-draw="val" data-fmt="pts" data-source="by_k" data-field="gain_6_10" data-where="arm_id=llm_deepseek">—</b> for DeepSeek, against <b data-draw="val" data-fmt="pts" data-source="by_k" data-field="gain_6_10" data-where="arm_id=gp_warm">—</b> for GP-hedge: after 5 evaluations the LLMs have <b data-draw="val" data-fmt="pct0" data-source="by_k" data-field="share5_pct" data-where="arm_id=llm_informed">—</b> and <b data-draw="val" data-fmt="pct0" data-source="by_k" data-field="share5_pct" data-where="arm_id=llm_deepseek">—</b> of their gain from the first to the tenth evaluation, GP-hedge <b data-draw="val" data-fmt="pct0" data-source="by_k" data-field="share5_pct" data-where="arm_id=gp_warm">—</b>. Single seeds still find small improvements late: the median seed finds its best point at evaluation <b data-draw="val" data-fmt="g1" data-source="by_k" data-field="best_k_median" data-where="arm_id=llm_informed">—</b> for gpt-6-luna and <b data-draw="val" data-fmt="g1" data-source="by_k" data-field="best_k_median" data-where="arm_id=llm_deepseek">—</b> for DeepSeek.</li>
+          <li><b>Suggestion:</b> 5 evaluations would keep the whole lead at about half the GPU time; 10 show that the lead holds while GP-hedge keeps improving.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="cp-card" id="by-k-tables">
+      <h3>Mean best accuracy after k evaluations, locked CIFAR-100</h3>
+      <div class="cp-tablewrap">
+        <table data-source="by_k" data-row-key="arm_id">
+          <thead><tr>
+            <th data-field="arm">Optimizer \ k</th>
+            <th class="n" data-field="b1" data-fmt="pct2">1</th>
+            <th class="n" data-field="b2" data-fmt="pct2">2</th>
+            <th class="n" data-field="b3" data-fmt="pct2">3</th>
+            <th class="n" data-field="b4" data-fmt="pct2">4</th>
+            <th class="n" data-field="b5" data-fmt="pct2">5</th>
+            <th class="n" data-field="b6" data-fmt="pct2">6</th>
+            <th class="n" data-field="b7" data-fmt="pct2">7</th>
+            <th class="n" data-field="b8" data-fmt="pct2">8</th>
+            <th class="n" data-field="b9" data-fmt="pct2">9</th>
+            <th class="n" data-field="b10" data-fmt="pct2">10</th>
+          </tr></thead>
+          <tbody data-draw="rows"></tbody>
+        </table>
+      </div>
+      <h3>Lead over GP-hedge after k evaluations (percentage points)</h3>
+      <div class="cp-tablewrap">
+        <table data-source="by_k" data-row-key="arm_id">
+          <thead><tr>
+            <th data-field="arm">Optimizer \ k</th>
+            <th class="n" data-field="l1" data-fmt="pts">1</th>
+            <th class="n" data-field="l2" data-fmt="pts">2</th>
+            <th class="n" data-field="l3" data-fmt="pts">3</th>
+            <th class="n" data-field="l4" data-fmt="pts">4</th>
+            <th class="n" data-field="l5" data-fmt="pts">5</th>
+            <th class="n" data-field="l6" data-fmt="pts">6</th>
+            <th class="n" data-field="l7" data-fmt="pts">7</th>
+            <th class="n" data-field="l8" data-fmt="pts">8</th>
+            <th class="n" data-field="l9" data-fmt="pts">9</th>
+            <th class="n" data-field="l10" data-fmt="pts">10</th>
+          </tr></thead>
+          <tbody data-draw="rows" data-filter="is_llm=yes"></tbody>
+        </table>
+      </div>
+      <p class="cp-cap">Means over the 8 seeds, the same numbers as the curve chart above. Knob changes count the 11 knobs as run (after rounding), compared with the best point found before each evaluation.</p>
+    </div>
+  </section>
+
   <section class="cp-section" id="gp-baseline">
     <h2>The GP-hedge baseline</h2>
     <p>GP-hedge is skopt's Optimizer (version 0.10.2) as boptim-agent wraps it, on the same 11 knobs, bounds and seeds as the LLM, with the same 10 evaluations. It gets the same head start the informed LLM has: its first evaluation is the standard ResNet-18 recipe. Then come 4 points of skopt's grid design, and the GP chooses the last 5.</p>
@@ -124,12 +200,23 @@
     <p class="cp-cap">Two plainer GP-hedge set-ups were run on the same seeds and scored lower: boptim-agent's default, n_initial 10, which with 10 evaluations takes every point from the grid so the GP never chooses one (the GP-hedge of every earlier setting), at <span data-draw="val" data-fmt="pct2" data-source="gp_variants" data-field="mean_best" data-where="baseline_id=gp10">—</span>; and 5 grid points followed by 5 GP picks at <span data-draw="val" data-fmt="pct2" data-source="gp_variants" data-field="mean_best" data-where="baseline_id=gp5">—</span>. The informed LLM beat them on <span data-draw="val" data-fmt="int" data-source="gp_variants" data-field="llm_wins" data-where="baseline_id=gp10">—</span> of <span data-draw="val" data-fmt="int" data-source="gp_variants" data-field="n" data-where="baseline_id=gp10">—</span> and <span data-draw="val" data-fmt="int" data-source="gp_variants" data-field="llm_wins" data-where="baseline_id=gp5">—</span> of <span data-draw="val" data-fmt="int" data-source="gp_variants" data-field="n" data-where="baseline_id=gp5">—</span> seeds as well; this report keeps the strongest.</p>
   </section>
 
+  <section class="cp-section" id="trajectories">
+    <h2>Example trajectories</h2>
+    <p>One run of each LLM on the same seed of the locked CIFAR-100 setting: the network and the training settings it chose at every evaluation, the accuracy, and what it wrote when it chose the point (its plan; open the line below it for its reading of the results so far). Pick another seed to compare; all 8 are there.</p>
+    <div data-draw="trajExamples" data-source="examples"></div>
+  </section>
+
   <section class="cp-section" id="settings">
     <h2>Every setting tried, including those the LLM did not win</h2>
     <p>The first five rows are settings changed one after another during development, each after seeing results, so their gaps are not evidence on their own; the last row is the confirmation on new seeds once the setting was locked. With 3 knobs the black-box LLM ties GP and the informed LLM falls behind (it copied defaults meant for long training runs). With more knobs, and on CIFAR-100, the LLM that is told what each knob means pulls ahead, while the black-box LLM never beats GP.</p>
     <div class="cp-card" id="lead-chart">
       <h3>Mean lead over GP-hedge (percentage points, paired by seed)</h3>
       <div class="cp-plot" data-draw="leadChart" data-source="settings_summary"></div>
+    </div>
+    <div class="cp-card" id="c10-curves">
+      <h3>CIFAR-10: best accuracy after k evaluations, per setting</h3>
+      <div class="cp-plot" data-draw="c10Curves" data-source="curves_c10"></div>
+      <p class="cp-cap">Mean over seeds of the best accuracy among the first k evaluations in the four CIFAR-10 settings (the 11-knob ones after the rounding fix). The colour is the optimizer; the dashed line is gpt-6-luna with the black-box prompt. GP-hedge is boptim-agent's default here (n_initial 10, every point from the grid). Each panel has its own scale. The 3-knob informed arm ran 4 seeds and the other 3-knob arms 8; every 8- and 11-knob arm ran 4.</p>
     </div>
     <div class="cp-card" id="settings-table">
       <h3>Mean best accuracy per setting</h3>

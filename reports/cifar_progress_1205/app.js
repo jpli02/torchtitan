@@ -7,6 +7,8 @@ cp.fmt = function (v, f) {
   if (f && isNaN(x)) return String(v);
   switch (f) {
     case 'pct2': return x.toFixed(2) + '%';
+    case 'pct0': return x.toFixed(0) + '%';
+    case 'g1': return String(+x.toFixed(1));
     case 'pts': return (x > 0 ? '+' : x < 0 ? '-' : '') + Math.abs(x).toFixed(2);
     case 'num1': return x.toFixed(1);
     case 'int': return String(Math.round(x));
@@ -35,7 +37,8 @@ cp.legend = function (svg, items, x0, y0, xMax) {
     const w = t.node().getComputedTextLength() || 12 * it.name.length;
     if (x > x0 && x + 18 + w > xMax) { x = x0; y += 20; }
     if (it.kind === 'line') {
-      svg.append('line').attr('x1', x).attr('x2', x + 14).attr('y1', y).attr('y2', y).style('stroke', it.color).attr('stroke-width', 2);
+      svg.append('line').attr('x1', x).attr('x2', x + 14).attr('y1', y).attr('y2', y).style('stroke', it.color).attr('stroke-width', 2)
+        .attr('stroke-dasharray', it.dash || null);
     } else {
       svg.append('rect').attr('x', x).attr('y', y - 5).attr('width', 12).attr('height', 10).attr('rx', 2).style('fill', it.color);
     }
@@ -218,6 +221,37 @@ dash.calc('budget', {
   }
 });
 
+// How fast each optimizer gets there (user, 2026-12-09: "this can help us decide how many iters we want")
+dash.calc('by_k', {
+  inputs: ['curve', 'runs'],
+  title: 'Locked CIFAR-100: best accuracy and lead over GP-hedge after k evaluations',
+  description: 'For GP-hedge and each LLM optimizer of the locked run: the mean over the 8 seeds of the best accuracy after the first k evaluations (b1-b10), the LLM minus GP-hedge after k (l1-l10), the first k at which the LLM reaches GP-hedge\'s 10-evaluation result, what evaluations 6-10 add, the share of the gain from evaluation 1 to 10 reached after 5 (in %), and the median evaluation at which a seed found its best point.',
+  fn: (curve, runs) => {
+    const val = {}, name = {};
+    curve.forEach((r) => { (val[r.arm_id] = val[r.arm_id] || {})[+r.k] = +r.mean_best_pct; name[r.arm_id] = r.arm; });
+    const gp = val[cp.GP_BASE];
+    if (!gp) return [];
+    const bestK = {};
+    runs.filter((r) => r.setting_id === 'c100L').forEach((r) => { (bestK[r.arm_id] = bestK[r.arm_id] || []).push(+r.best_k); });
+    const median = function (a) {
+      const s = a.slice().sort((x, y) => x - y), n = s.length;
+      return n ? (n % 2 ? s[(n - 1) / 2] : (s[n / 2 - 1] + s[n / 2]) / 2) : null;
+    };
+    return [cp.GP_BASE].concat(cp.LLM_ARMS).filter((a) => val[a]).map(function (a) {
+      const v = val[a], llm = a !== cp.GP_BASE;
+      const row = { arm_id: a, arm: name[a], is_llm: llm ? 'yes' : 'no' };
+      for (let k = 1; k <= 10; k++) { row['b' + k] = v[k]; row['l' + k] = llm ? v[k] - gp[k] : null; }
+      let pass = null;
+      if (llm) for (let k = 10; k >= 1; k--) if (v[k] >= gp[10]) pass = k;
+      row.pass_gp10 = pass;
+      row.gain_6_10 = v[10] - v[5];
+      row.share5_pct = v[10] > v[1] ? 100 * (v[5] - v[1]) / (v[10] - v[1]) : null;
+      row.best_k_median = median(bestK[a] || []);
+      return row;
+    });
+  }
+});
+
 dash.calc('pilot_summary', {
   inputs: ['pilot'],
   title: 'Minutes per 10-epoch evaluation alone on a GPU',
@@ -349,4 +383,132 @@ dash.draw('leadChart', function (el) {
         .attr('data-source', 'settings_summary').attr('data-field', field).attr('data-where', 'setting_id=' + r.setting_id);
     });
   });
+});
+
+// ---------- CIFAR-10: best accuracy after k evaluations, one panel per setting ----------
+dash.draw('c10Curves', function (el) {
+  const d = dash.data('curves_c10');
+  el.replaceChildren();
+  if (d.status !== 'ok') { el.textContent = cp.failText(d); return; }
+  const rows = d.data || [];
+  // colour = model, dash = prompt: gpt-6-luna informed solid, black-box dashed; GP-hedge in its own colour
+  const ARMS = [{ id: 'llm_informed', color: dash.colors[0], dash: null }, { id: 'llm_blackbox', color: dash.colors[0], dash: '5 4' },
+    { id: 'gp10', color: dash.colors[1], dash: null }];
+  const panels = ['s3', 's8', 's11', 's11e8'].map((sid) => rows.filter((r) => r.setting_id === sid)).filter((p) => p.length);
+  if (!panels.length) { el.textContent = '—'; return; }
+  const W = Math.max(280, el.clientWidth || 600), cols = W >= 640 ? 2 : 1, gap = 28;
+  const pw = (W - gap * (cols - 1)) / cols, ph = 230;
+  const name = {}; rows.forEach((r) => { name[r.arm_id] = r.arm; });
+  const svg = d3.select(el).append('svg').attr('width', '100%').attr('role', 'img')
+    .attr('aria-label', 'Best accuracy after k evaluations in the four CIFAR-10 settings, for GP-hedge and gpt-6-luna with the informed and the black-box prompt');
+  const legBottom = cp.legend(svg, ARMS.filter((a) => name[a.id]).map((a) => ({ name: name[a.id], color: a.color, kind: 'line', dash: a.dash })), 8, 12, W - 8);
+  const top = legBottom + 14, H = top + Math.ceil(panels.length / cols) * (ph + gap);
+  svg.attr('viewBox', '0 0 ' + W + ' ' + H);
+  const tip = d3.select(el).append('div').attr('class', 'cp-tip').attr('hidden', '');
+  panels.forEach(function (p, i) {
+    const g = svg.append('g').attr('transform', 'translate(' + (i % cols) * (pw + gap) + ',' + (top + Math.floor(i / cols) * (ph + gap)) + ')');
+    const m = { t: 28, r: 10, b: 32, l: 46 };
+    g.append('text').attr('class', 'cp-svgtext').attr('x', 0).attr('y', 14).text(p[0].setting)
+      .attr('data-source', 'curves_c10').attr('data-field', 'setting').attr('data-where', 'key=' + p[0].key);
+    const ys = p.map((r) => +r.mean_best_pct);
+    const x = d3.scaleLinear().domain([1, 10]).range([m.l, pw - m.r]);
+    const y = d3.scaleLinear().domain([d3.min(ys) - 0.2, d3.max(ys) + 0.2]).nice().range([ph - m.b, m.t]);
+    g.append('g').selectAll('line').data(y.ticks(4)).join('line').attr('class', 'cp-gridline')
+      .attr('x1', m.l).attr('x2', pw - m.r).attr('y1', (t) => y(t)).attr('y2', (t) => y(t));
+    g.append('g').attr('class', 'cp-axis').attr('transform', 'translate(0,' + (ph - m.b) + ')')
+      .call(d3.axisBottom(x).tickValues(pw < 360 ? [1, 4, 7, 10] : d3.range(1, 11)).tickFormat(d3.format('d')).tickSizeOuter(0));
+    g.append('g').attr('class', 'cp-axis').attr('transform', 'translate(' + m.l + ',0)')
+      .call(d3.axisLeft(y).ticks(4).tickFormat((t) => t + '%').tickSizeOuter(0));
+    g.append('text').attr('class', 'cp-svgmuted').attr('x', (m.l + pw - m.r) / 2).attr('y', ph - 2).attr('text-anchor', 'middle').text('evaluations k');
+    ARMS.forEach(function (a) {
+      const pts = p.filter((r) => r.arm_id === a.id).sort((u, v) => +u.k - +v.k).map((r) => ({ k: +r.k, y: +r.mean_best_pct, r: r }));
+      if (!pts.length) return;
+      g.append('path').datum(pts).attr('fill', 'none').style('stroke', a.color).attr('stroke-width', 2).attr('stroke-dasharray', a.dash)
+        .attr('d', d3.line().x((q) => x(q.k)).y((q) => y(q.y)));
+      g.append('g').selectAll('circle').data(pts).join('circle')
+        .attr('cx', (q) => x(q.k)).attr('cy', (q) => y(q.y)).attr('r', 3.5).style('fill', a.color).style('stroke', 'var(--color-panel)').attr('stroke-width', 1.5)
+        .attr('data-source', 'curves_c10').attr('data-field', 'mean_best_pct').attr('data-where', (q) => 'key=' + q.r.key)
+        .on('pointerenter', function (ev, q) {
+          tip.attr('hidden', null).text(q.r.setting + ' · ' + q.r.arm + ': best of the first ' + q.k + ', ' + cp.fmt(q.y, 'pct2') + ' (mean of ' + q.r.n + ' seeds)');
+          const bx = el.getBoundingClientRect();
+          tip.style('left', Math.min(ev.clientX - bx.left + 12, bx.width - 220) + 'px').style('top', Math.max(0, ev.clientY - bx.top - 46) + 'px');
+        })
+        .on('pointerleave', function () { tip.attr('hidden', ''); });
+    });
+  });
+});
+
+// ---------- example trajectories of the three LLMs, one seed at a time ----------
+dash.draw('trajExamples', function (el) {
+  const d = dash.data('examples');
+  el.replaceChildren();
+  if (d.status !== 'ok') { el.textContent = cp.failText(d); return; }
+  const rows = d.data || [];
+  const seeds = Array.from(new Set(rows.map((r) => String(r.seed)))).sort();
+  if (!seeds.length) { el.textContent = '—'; return; }
+  if (!cp.trajSeed || seeds.indexOf(cp.trajSeed) < 0) cp.trajSeed = seeds[0];
+  const bar = document.createElement('div'), lab = document.createElement('label'), sel = document.createElement('select');
+  bar.className = 'cp-trajbar';
+  lab.textContent = 'Seed ';
+  seeds.forEach(function (s) { const o = document.createElement('option'); o.value = s; o.textContent = s; o.selected = s === cp.trajSeed; sel.appendChild(o); });
+  lab.appendChild(sel);
+  bar.appendChild(lab);
+  const hint = document.createElement('span');
+  hint.className = 'cp-cap';
+  hint.textContent = 'The same seed means the same data order and initialisation for every optimizer. Bold rows found a new best.';
+  bar.appendChild(hint);
+  const holder = document.createElement('div');
+  holder.className = 'cp-trajcards';
+  el.append(bar, holder);
+  const COLS = [['k', 'Eval', 'int', 'n'], ['network', 'Network', null, ''], ['training', 'Training', null, 'wrap'],
+    ['acc_pct', 'Accuracy', 'pct2', 'n'], ['best_pct', 'Best so far', 'pct2', 'n'], ['plan', 'What the model said it would test', null, 'reason']];
+  const render = function () {
+    holder.replaceChildren();
+    cp.LLM_ARMS.forEach(function (a) {
+      const rs = rows.filter((r) => r.traj === a + '|' + cp.trajSeed).sort((u, v) => +u.k - +v.k);
+      if (!rs.length) return;
+      const last = rs[rs.length - 1];
+      const card = document.createElement('div'), h = document.createElement('h3'), b = document.createElement('span');
+      card.className = 'cp-card';
+      h.textContent = rs[0].arm + ', seed ' + cp.trajSeed + ': best ';
+      b.setAttribute('data-source', 'examples'); b.setAttribute('data-field', 'best_pct'); b.setAttribute('data-where', 'key=' + last.key);
+      b.textContent = cp.fmt(last.best_pct, 'pct2');
+      h.appendChild(b);
+      const wrap = document.createElement('div'), t = document.createElement('table'), thead = document.createElement('thead'), tb = document.createElement('tbody');
+      wrap.className = 'cp-tablewrap';
+      t.setAttribute('data-source', 'examples'); t.setAttribute('data-row-key', 'key');
+      const htr = document.createElement('tr');
+      COLS.forEach(function ([f, label, , cls]) {
+        const th = document.createElement('th'); th.textContent = label; th.setAttribute('data-field', f);
+        if (cls === 'n') th.className = 'n';
+        htr.appendChild(th);
+      });
+      thead.appendChild(htr);
+      rs.forEach(function (r) {
+        const tr = document.createElement('tr');
+        tr.setAttribute('data-key', encodeURIComponent(String(r.key)));
+        if (+r.acc_pct >= +r.best_pct) tr.className = 'cp-newbest';
+        COLS.forEach(function ([f, , fmt, cls]) {
+          const td = document.createElement('td');
+          if (cls) td.className = cls;
+          td.textContent = cp.fmt(r[f], fmt);
+          if (f === 'plan' && r.analysis) {
+            const det = document.createElement('details'), sum = document.createElement('summary'), p = document.createElement('p');
+            sum.textContent = 'its reading of the results so far';
+            p.textContent = r.analysis;
+            det.append(sum, p);
+            td.appendChild(det);
+          }
+          tr.appendChild(td);
+        });
+        tb.appendChild(tr);
+      });
+      t.append(thead, tb);
+      wrap.appendChild(t);
+      card.append(h, wrap);
+      holder.appendChild(card);
+    });
+  };
+  sel.addEventListener('change', function () { cp.trajSeed = sel.value; render(); });
+  render();
 });

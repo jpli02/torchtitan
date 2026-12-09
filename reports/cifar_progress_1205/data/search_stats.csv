@@ -1,0 +1,5 @@
+arm_id,arm,n,steps,knobs_changed_mean,share_le3_pct,best_width_mean,best_blocks_mean
+gp_warm,GP-hedge,8,72,8.14,2.8,74,2.12
+llm_informed,"gpt-6-luna, informed",8,72,1.46,95.8,94,2.5
+llm_deepseek,"DeepSeek V4.1 Flash, informed",8,72,1.71,94.4,90,2.25
+llm_qwen9b,"Qwen3.5-9B, informed",8,72,1.61,93.1,81,2.75

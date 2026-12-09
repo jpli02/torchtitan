@@ -10,6 +10,7 @@ import csv
 import glob
 import json
 import os
+import sys
 from datetime import datetime
 from statistics import mean, median
 
@@ -48,7 +49,8 @@ def trajectories(folder, arm):
             yield d.get("objective_seed", d.get("seed")), vals
 
 
-runs, curve = [], []
+C10 = ("s3", "s8", "s11", "s11e8")  # the CIFAR-10 settings drawn as small multiples (user, 2026-12-09: "add figure of cifar10")
+runs, curve, curves_c10 = [], [], []
 for sid, slabel, folder, arms in SETTINGS:
     for arm, aid in arms.items():
         per_k = [[] for _ in range(10)]
@@ -63,6 +65,101 @@ for sid, slabel, folder, arms in SETTINGS:
             for k in range(10):
                 curve.append({"key": f"{aid}|{k + 1}", "arm_id": aid, "arm": ARM_LABEL[aid], "k": k + 1,
                               "mean_best_pct": round(100 * mean(per_k[k]), 2), "n": len(per_k[k])})
+        if sid in C10 and per_k[0]:
+            for k in range(10):
+                curves_c10.append({"key": f"{sid}|{aid}|{k + 1}", "setting_id": sid, "setting": slabel, "arm_id": aid,
+                                   "arm": ARM_LABEL[aid], "k": k + 1, "mean_best_pct": round(100 * mean(per_k[k]), 2),
+                                   "n": len(per_k[k])})
+
+# Example trajectories of the three LLMs on the locked CIFAR-100 seeds (user, 2026-12-09: "include examples of trajectories
+# for gpt, qwen and deepseek"): every evaluation decoded into the network and training settings that were run, its accuracy,
+# and what the model wrote when it chose the point (the "plan" and "analysis" of its JSON reply)
+sys.path.insert(0, "/home/jli199/boptim-agent/.claude/worktrees/cifar-save-trajectory")  # boptim-agent, for cifar_arch's imports
+sys.path.insert(0, "/home/jli199/torchtitan/.claude/worktrees/ouro-terminal-sft/cifar_bo/hd")
+from cifar_arch import decode  # noqa: E402
+
+
+def _num(x, sig=3):
+    return f"{x:.{sig}g}"
+
+
+def _wd(x):
+    if x == 0:
+        return "0"
+    m, e = f"{x:.1e}".split("e")
+    return f"{m.rstrip('0').rstrip('.')}e{int(e)}"
+
+
+def _clip(text, n):
+    text = " ".join((text or "").split())
+    return text if len(text) <= n else text[: n - 1].rstrip() + "…"
+
+
+def _reply(o):
+    r = o.get("response") or ""
+    i = r.find("{")
+    try:
+        j = json.JSONDecoder().raw_decode(r, i)[0] if i >= 0 else {}
+    except json.JSONDecodeError:
+        j = {}
+    if not j:  # fall back on the framework's "Analysis: ... Plan: ..." summary
+        e = o.get("explanation") or ""
+        a, _, p = e.partition("Plan:")
+        j = {"analysis": a.replace("Analysis:", "", 1), "plan": p}
+    return j.get("plan", ""), j.get("analysis", "")
+
+
+LOCKED_ROOT = f"{S}/cifar100_arch_locked_1202"
+EXAMPLE_ARMS = {"luna_informed": "llm_informed", "deepseek_informed": "llm_deepseek", "qwen9b_informed": "llm_qwen9b"}
+examples = []
+for folder_arm, aid in EXAMPLE_ARMS.items():
+    for p in sorted(glob.glob(f"{LOCKED_ROOT}/trajectories/{folder_arm}/*/*.json")):
+        d = json.load(open(p))
+        if len(d.get("observations", [])) < 10:
+            continue
+        seed, best = d["objective_seed"], 0.0
+        for k, o in enumerate(d["observations"][:10], 1):
+            x = decode(o["point"])
+            best = max(best, float(o["value"]))
+            plan, analysis = _reply(o)
+            training = [f"lr {_num(x['lr'])}", f"momentum {_num(x['momentum'], 2)}", f"wd {_wd(x['weight_decay'])}",
+                        f"batch {x['batch_size']}",
+                        f"smoothing {_num(x['label_smoothing'], 2)}" if x["label_smoothing"] > 0 else "no smoothing",
+                        f"warm-up {_num(x['warmup_epochs'], 2)} ep" if x["warmup_epochs"] > 0 else "no warm-up",
+                        "Nesterov" if x["nesterov"] else "plain momentum",
+                        f"mixup {_num(x['mixup_alpha'], 2)}" if x["mixup_alpha"] > 0 else "no mixup"]
+            examples.append({"key": f"{aid}|{seed}|{k}", "traj": f"{aid}|{seed}", "arm_id": aid, "arm": ARM_LABEL[aid],
+                             "seed": seed, "k": k,
+                             "network": f"width {x['base_width']} · {x['blocks_per_stage']} block{'s' if x['blocks_per_stage'] > 1 else ''} · {x['kernel_size']}×{x['kernel_size']}",
+                             "training": " · ".join(training), "acc_pct": round(100 * float(o["value"]), 2),
+                             "best_pct": round(100 * best, 2), "plan": _clip(plan, 420), "analysis": _clip(analysis, 1000)})
+
+# How each optimizer searches (user, 2026-12-09: "add a summary why llm are better ... decide how many iters"): for every
+# evaluation after the first, how many of the 11 knobs, as run (decoded), differ from the best point found before it; and the
+# size of each seed's best network
+KNOB_NAMES = ["lr", "momentum", "weight_decay", "batch_size", "label_smoothing", "warmup_epochs", "nesterov", "mixup_alpha",
+              "base_width", "blocks_per_stage", "kernel_size"]
+SEARCH_ARMS = {"gp_warm": "gp_warm", "luna_informed": "llm_informed", "deepseek_informed": "llm_deepseek",
+               "qwen9b_informed": "llm_qwen9b"}
+search = []
+for folder_arm, aid in SEARCH_ARMS.items():
+    changed, widths, blocks = [], [], []
+    for p in sorted(glob.glob(f"{LOCKED_ROOT}/trajectories/{folder_arm}/*/*.json")):
+        obs = json.load(open(p)).get("observations", [])
+        if len(obs) < 10:
+            continue
+        xs, vals = [decode(o["point"]) for o in obs[:10]], [float(o["value"]) for o in obs[:10]]
+        for k in range(1, 10):
+            inc = xs[max(range(k), key=lambda i: vals[i])]
+            changed.append(sum(1 for n in KNOB_NAMES if round(float(xs[k][n]), 6) != round(float(inc[n]), 6)))
+        b = xs[max(range(10), key=lambda i: vals[i])]
+        widths.append(b["base_width"])
+        blocks.append(b["blocks_per_stage"])
+    if changed:
+        search.append({"arm_id": aid, "arm": ARM_LABEL[aid], "n": len(widths), "steps": len(changed),
+                       "knobs_changed_mean": round(mean(changed), 2),
+                       "share_le3_pct": round(100 * sum(c <= 3 for c in changed) / len(changed), 1),
+                       "best_width_mean": round(mean(widths), 1), "best_blocks_mean": round(mean(blocks), 2)})
 
 # wall-clock per trajectory (cifar_budget_wallclock.json, measured from each trajectory's start time and its file's last write)
 ARM_FROM_FOLDER = {"gp_hedge": "gp10", "gp10": "gp10", "gp5": "gp5", "gp_warm": "gp_warm", "random": "random",
@@ -157,3 +254,6 @@ write("prices.csv", prices)
 write("pilot.csv", pilot)
 if usage:
     write("usage.csv", usage)
+write("curves_c10.csv", curves_c10)
+write("examples.csv", examples)
+write("search_stats.csv", search)
