@@ -47,6 +47,10 @@
   .cp td.reason summary { font-weight: 400; color: var(--color-fg-muted); }
   .cp td.reason details p { color: var(--color-fg-muted); margin-top: 4px; }
   .cp tr.cp-newbest td.n { font-weight: var(--cds-font-weight-medium); }
+  .cp-iter p { max-width: 80ch; }
+  .cp-iter details { border-top: 0; padding-top: 0; min-width: 0; }
+  .cp-iter summary { font-weight: 400; }
+  .cp-iter pre { white-space: pre-wrap; overflow-wrap: anywhere; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; line-height: 1.5; background: var(--color-bg); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: var(--cds-pad-md); max-height: 420px; overflow: auto; margin: var(--cds-gap-sm) 0 0; }
 </style>
 
 <div class="cp" data-read lang="en">
@@ -127,7 +131,7 @@
         <h3>Why they win</h3>
         <ul>
           <li><b>They know what the knobs do.</b> With anonymous knobs (the black-box prompt) gpt-6-luna never beat GP-hedge in any setting; told what each knob means, it leads on the locked CIFAR-100 run by <b data-draw="val" data-fmt="pts" data-source="by_k" data-field="l10" data-where="arm_id=llm_informed">—</b> points. The gain comes from domain knowledge, not from a better search in the abstract.</li>
-          <li><b>They change one or two things at a time.</b> Each new point of gpt-6-luna differs from the best point so far in <b data-draw="val" data-fmt="num1" data-source="search_stats" data-field="knobs_changed_mean" data-where="arm_id=llm_informed">—</b> of the 11 knobs on average (DeepSeek <b data-draw="val" data-fmt="num1" data-source="search_stats" data-field="knobs_changed_mean" data-where="arm_id=llm_deepseek">—</b>), against <b data-draw="val" data-fmt="num1" data-source="search_stats" data-field="knobs_changed_mean" data-where="arm_id=gp_warm">—</b> for GP-hedge, and <b data-draw="val" data-fmt="pct0" data-source="search_stats" data-field="share_le3_pct" data-where="arm_id=llm_informed">—</b> of gpt-6-luna's steps change at most three. Each evaluation tests one idea, such as a wider network, one more block or a lower learning rate, and the example trajectories below say which.</li>
+          <li><b>They change one or two things at a time,</b> although the prompt tells them not to tune one knob at a time. Each new point of gpt-6-luna differs from the best point so far in <b data-draw="val" data-fmt="num1" data-source="search_stats" data-field="knobs_changed_mean" data-where="arm_id=llm_informed">—</b> of the 11 knobs on average (DeepSeek <b data-draw="val" data-fmt="num1" data-source="search_stats" data-field="knobs_changed_mean" data-where="arm_id=llm_deepseek">—</b>), against <b data-draw="val" data-fmt="num1" data-source="search_stats" data-field="knobs_changed_mean" data-where="arm_id=gp_warm">—</b> for GP-hedge, and <b data-draw="val" data-fmt="pct0" data-source="search_stats" data-field="share_le3_pct" data-where="arm_id=llm_informed">—</b> of gpt-6-luna's steps change at most three. Each evaluation tests one idea, such as a wider network, one more block or a lower learning rate, and the example trajectories below say which.</li>
           <li><b>They move to bigger networks.</b> The best networks they find have width <b data-draw="val" data-fmt="int" data-source="search_stats" data-field="best_width_mean" data-where="arm_id=llm_informed">—</b> (gpt-6-luna) and <b data-draw="val" data-fmt="int" data-source="search_stats" data-field="best_width_mean" data-where="arm_id=llm_deepseek">—</b> (DeepSeek) on average, against <b data-draw="val" data-fmt="int" data-source="search_stats" data-field="best_width_mean" data-where="arm_id=gp_warm">—</b> for GP-hedge, whose grid points stop at width 72.</li>
           <li><b>It takes a strong model.</b> Qwen3.5-9B makes the same kind of small moves (<b data-draw="val" data-fmt="num1" data-source="search_stats" data-field="knobs_changed_mean" data-where="arm_id=llm_qwen9b">—</b> knobs per step) but opens far lower, at <b data-draw="val" data-fmt="pct2" data-source="by_k" data-field="b1" data-where="arm_id=llm_qwen9b">—</b> after one evaluation, and ends only <b data-draw="val" data-fmt="pts" data-source="by_k" data-field="l10" data-where="arm_id=llm_qwen9b">—</b> points above GP-hedge. DeepSeek V4.1 Flash opens with a better recipe, <b data-draw="val" data-fmt="pct2" data-source="by_k" data-field="b1" data-where="arm_id=llm_deepseek">—</b> after one evaluation, so most of its lead is in place before the search starts.</li>
         </ul>
@@ -204,6 +208,12 @@
     <h2>Example trajectories</h2>
     <p>One run of each LLM on the same seed of the locked CIFAR-100 setting: the network and the training settings it chose at every evaluation, the accuracy, and what it wrote when it chose the point (its plan; open the line below it for its reading of the results so far). Pick another seed to compare; all 8 are there.</p>
     <div data-draw="trajExamples" data-source="examples"></div>
+  </section>
+
+  <section class="cp-section" id="one-iter">
+    <h2>One iteration in full</h2>
+    <p>One evaluation of seed 46 from start to finish, for each model: the prompt it received (the same for all three apart from the results so far), its reasoning where the provider returns it, its reply, and what the network it chose scored. Pick the evaluation; it opens on the second one, where DeepSeek jumps straight to the largest network.</p>
+    <div data-draw="iterExamples" data-source="iterations"></div>
   </section>
 
   <section class="cp-section" id="settings">

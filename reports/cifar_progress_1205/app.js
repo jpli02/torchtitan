@@ -512,3 +512,73 @@ dash.draw('trajExamples', function (el) {
   sel.addEventListener('change', function () { cp.trajSeed = sel.value; render(); });
   render();
 });
+
+// ---------- one iteration in full: prompt, reasoning, reply and result of one evaluation, for each LLM ----------
+dash.draw('iterExamples', function (el) {
+  const d = dash.data('iterations');
+  el.replaceChildren();
+  if (d.status !== 'ok') { el.textContent = cp.failText(d); return; }
+  const rows = d.data || [];
+  const ks = Array.from(new Set(rows.map((r) => +r.k))).sort((a, b) => a - b);
+  if (!ks.length) { el.textContent = '—'; return; }
+  if (!cp.iterK || ks.indexOf(cp.iterK) < 0) cp.iterK = ks.indexOf(2) >= 0 ? 2 : ks[0]; // 2: DeepSeek's jump to the largest network
+  const bar = document.createElement('div'), lab = document.createElement('label'), sel = document.createElement('select');
+  bar.className = 'cp-trajbar';
+  lab.textContent = 'Evaluation ';
+  ks.forEach(function (k) { const o = document.createElement('option'); o.value = k; o.textContent = k; o.selected = k === cp.iterK; sel.appendChild(o); });
+  lab.appendChild(sel);
+  bar.appendChild(lab);
+  const hint = document.createElement('span');
+  hint.className = 'cp-cap';
+  hint.textContent = 'Seed ' + rows[0].seed + '. Each step sends the model the same prompt with one more result in its history.';
+  bar.appendChild(hint);
+  const holder = document.createElement('div');
+  holder.className = 'cp-trajcards cp-iter';
+  el.append(bar, holder);
+  const num = function (r, field, fmt) {
+    const s = document.createElement('span');
+    s.setAttribute('data-source', 'iterations'); s.setAttribute('data-field', field); s.setAttribute('data-where', 'key=' + r.key);
+    s.textContent = cp.fmt(r[field], fmt);
+    return s;
+  };
+  const block = function (title, text, extra) {
+    const det = document.createElement('details'), sum = document.createElement('summary'), pre = document.createElement('pre');
+    sum.append(title);
+    if (extra) sum.append(...extra);
+    pre.textContent = text;
+    det.append(sum, pre);
+    return det;
+  };
+  const render = function () {
+    holder.replaceChildren();
+    cp.LLM_ARMS.forEach(function (a) {
+      const r = rows.find((x) => x.arm_id === a && +x.k === cp.iterK);
+      if (!r) return;
+      const card = document.createElement('div'), h = document.createElement('h3'), res = document.createElement('p');
+      card.className = 'cp-card';
+      h.textContent = r.arm + ', evaluation ' + r.k;
+      res.append('Chose ', Object.assign(document.createElement('b'), { textContent: r.network }), ' · ' + r.training + '. It scored ', num(r, 'acc_pct', 'pct2'));
+      if (r.best_before_pct !== null && r.best_before_pct !== '') {
+        res.append(' (best before: ', num(r, 'best_before_pct', 'pct2'), r.new_best === 'yes' ? ', a new best).' : ', no improvement).');
+      } else res.append(' (its first evaluation).');
+      const ana = document.createElement('p'), plan = document.createElement('p');
+      ana.append(Object.assign(document.createElement('b'), { textContent: 'Its reading of the results: ' }), r.analysis || '—');
+      plan.append(Object.assign(document.createElement('b'), { textContent: 'Its plan: ' }), r.plan || '—');
+      card.append(h, res, ana, plan);
+      card.appendChild(block('The prompt it received (', 'System: ' + r.system + '\n\nUser:\n' + r.prompt, [num(r, 'prompt_chars', 'tok'), ' characters)']));
+      if (r.reasoning) {
+        card.appendChild(block('Its reasoning before answering (', r.reasoning,
+          [num(r, 'reasoning_tokens', 'tok'), ' tokens' + (r.reasoning_trimmed === 'yes' ? ', beginning and end shown)' : ')')]));
+      } else {
+        const none = document.createElement('p');
+        none.className = 'cp-cap';
+        none.textContent = 'OpenAI does not return gpt-6-luna\'s reasoning, so only its reply is shown.';
+        card.appendChild(none);
+      }
+      card.appendChild(block('Its reply as sent (JSON)', r.reply));
+      holder.appendChild(card);
+    });
+  };
+  sel.addEventListener('change', function () { cp.iterK = +sel.value; render(); });
+  render();
+});

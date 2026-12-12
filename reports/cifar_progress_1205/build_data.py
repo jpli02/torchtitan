@@ -134,6 +134,47 @@ for folder_arm, aid in EXAMPLE_ARMS.items():
                              "training": " · ".join(training), "acc_pct": round(100 * float(o["value"]), 2),
                              "best_pct": round(100 * best, 2), "plan": _clip(plan, 420), "analysis": _clip(analysis, 1000)})
 
+# One iteration in full (user, 2026-12-11: "add a section for trajectories of one iter"): for seed 46, every evaluation of the
+# three LLMs with the prompt it was sent, its reasoning (OpenRouter returns it for DeepSeek and Qwen, OpenAI does not for
+# gpt-6-luna; long ones keep their beginning and end), its reply, and what the chosen network scored
+ITER_SEED = 46
+SYSTEM_MESSAGE = "You are an expert optimization assistant."
+
+
+def _both_ends(text, head=6000, tail=6000):
+    if len(text) <= head + tail + 200:
+        return text
+    return f"{text[:head]}\n\n[… {len(text) - head - tail:,} characters in between not shown …]\n\n{text[-tail:]}"
+
+
+iterations = []
+for folder_arm, aid in EXAMPLE_ARMS.items():
+    p = sorted(glob.glob(f"{LOCKED_ROOT}/trajectories/{folder_arm}/*/*seed{ITER_SEED}_*.json"))[0]
+    log = f"{LOCKED_ROOT}/reasoning/{folder_arm}/seed{ITER_SEED}.jsonl"
+    calls = [r for r in map(json.loads, open(log)) if "content" in r] if os.path.exists(log) else []
+    best_before = None
+    for k, o in enumerate(json.load(open(p))["observations"][:10], 1):
+        call = next((r for r in calls if r["content"] == o["response"]), None)
+        plan, analysis = _reply(o)
+        ex = next(e for e in examples if e["traj"] == f"{aid}|{ITER_SEED}" and e["k"] == k)
+        r = o.get("response") or ""
+        try:
+            reply = json.dumps(json.JSONDecoder().raw_decode(r, r.find("{"))[0], indent=2, ensure_ascii=False)
+        except (json.JSONDecodeError, ValueError):
+            reply = r
+        reasoning = (call or {}).get("reasoning") or ""
+        acc = round(100 * float(o["value"]), 2)
+        iterations.append({"key": f"{aid}|{ITER_SEED}|{k}", "arm_id": aid, "arm": ARM_LABEL[aid], "seed": ITER_SEED, "k": k,
+                           "network": ex["network"], "training": ex["training"], "acc_pct": acc,
+                           "best_before_pct": best_before if best_before is not None else "",
+                           "new_best": "yes" if best_before is None or acc > best_before else "no",
+                           "analysis": " ".join(analysis.split()), "plan": " ".join(plan.split()),
+                           "system": SYSTEM_MESSAGE, "prompt": o.get("prompt") or "", "prompt_chars": len(o.get("prompt") or ""),
+                           "reasoning": _both_ends(reasoning), "reasoning_chars": len(reasoning),
+                           "reasoning_tokens": (call or {}).get("reasoning_tokens") or "",
+                           "reasoning_trimmed": "yes" if len(reasoning) > 12200 else "no", "reply": reply})
+        best_before = acc if best_before is None else max(best_before, acc)
+
 # How each optimizer searches (user, 2026-12-09: "add a summary why llm are better ... decide how many iters"): for every
 # evaluation after the first, how many of the 11 knobs, as run (decoded), differ from the best point found before it; and the
 # size of each seed's best network
@@ -257,3 +298,4 @@ if usage:
 write("curves_c10.csv", curves_c10)
 write("examples.csv", examples)
 write("search_stats.csv", search)
+write("iterations.csv", iterations)
