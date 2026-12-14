@@ -1,0 +1,2 @@
+key,n_evals,n_traj,r2_pct,median_err,minor_max_swing,n_minor,n_major,n_checks,wd_first,mom_second,nesterov_max
+surrogate,480,48,66,2.0,2.3,6,5,6,6,5,12.5

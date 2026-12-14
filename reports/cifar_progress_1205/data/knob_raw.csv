@@ -1,0 +1,7 @@
+key,n,mean_acc,value
+hi_mom_low_wd,12,59.1,
+hi_mom_high_wd,11,23.1,
+pull|gp_warm,8,,1.54
+pull|llm_informed,8,,0.8
+pull|llm_deepseek,8,,1.25
+pull|llm_qwen9b,8,,0.92

@@ -9,6 +9,7 @@ cp.fmt = function (v, f) {
     case 'pct2': return x.toFixed(2) + '%';
     case 'pct0': return x.toFixed(0) + '%';
     case 'g1': return String(+x.toFixed(1));
+    case 'sig': return String(+x.toPrecision(3));
     case 'pts': return (x > 0 ? '+' : x < 0 ? '-' : '') + Math.abs(x).toFixed(2);
     case 'num1': return x.toFixed(1);
     case 'int': return String(Math.round(x));
@@ -581,4 +582,173 @@ dash.draw('iterExamples', function (el) {
   };
   sel.addEventListener('change', function () { cp.iterK = +sel.value; render(); });
   render();
+});
+
+// ---------- case study: which of the 11 settings matter, and who found them ----------
+cp.tip = function (el) {
+  const tip = d3.select(el).append('div').attr('class', 'cp-tip').attr('hidden', '');
+  return {
+    show: function (ev, text) {
+      tip.attr('hidden', null).text(text);
+      const bx = el.getBoundingClientRect();
+      tip.style('left', Math.max(0, Math.min(ev.clientX - bx.left + 12, bx.width - 240)) + 'px').style('top', Math.max(0, ev.clientY - bx.top - 46) + 'px');
+    },
+    hide: function () { tip.attr('hidden', ''); }
+  };
+};
+cp.knobsByImportance = (rows) => rows.slice().sort((a, b) => +b.box_pct - +a.box_pct);
+// short column heads for the wide tendency tables
+cp.KNOB_SHORT = { lr: 'LR', label_smoothing: 'Smoothing', warmup_epochs: 'Warm-up', blocks_per_stage: 'Blocks', kernel_size: 'Kernel', batch_size: 'Batch' };
+
+dash.draw('knobBars', function (el) {
+  const d = dash.data('knobs');
+  el.replaceChildren();
+  if (d.status !== 'ok') { el.textContent = cp.failText(d); return; }
+  const rows = cp.knobsByImportance(d.data || []);
+  if (!rows.length) { el.textContent = '—'; return; }
+  const S = [{ f: 'box_pct', name: 'Over the whole search box', color: 'var(--color-fg)' },
+    { f: 'local_pct', name: 'Where gpt-6-luna and DeepSeek search', color: 'var(--cds-chart-muted)' }];
+  const W = Math.max(280, el.clientWidth || 600), rowH = 34, lw = W < 520 ? 112 : 140;
+  const svg = d3.select(el).append('svg').attr('width', '100%').attr('role', 'img')
+    .attr('aria-label', 'Share of the variation in accuracy carried by each of the 11 settings, over the whole search box and where the strong LLMs search');
+  const top = cp.legend(svg, S.map((s) => ({ name: s.name, color: s.color, kind: 'rect' })), 8, 12, W - 8) + 8;
+  svg.attr('viewBox', '0 0 ' + W + ' ' + (top + rows.length * rowH + 4));
+  const x = d3.scaleLinear().domain([0, d3.max(rows, (r) => Math.max(+r.box_pct, +r.local_pct))]).range([0, W - lw - 64]);
+  rows.forEach(function (r, i) {
+    const g = svg.append('g').attr('transform', 'translate(0,' + (top + i * rowH) + ')');
+    g.append('text').attr('class', 'cp-svgtext').attr('x', lw).attr('y', 18).attr('text-anchor', 'end').text(r.knob);
+    S.forEach(function (s, j) {
+      const v = +r[s.f], y = 5 + j * 12;
+      g.append('rect').attr('x', lw + 8).attr('y', y).attr('width', Math.max(1, x(v))).attr('height', 10).attr('rx', 2).style('fill', s.color)
+        .attr('data-source', 'knobs').attr('data-field', s.f).attr('data-where', 'knob_id=' + r.knob_id);
+      g.append('text').attr('class', j ? 'cp-svgmuted' : 'cp-svgtext').attr('x', lw + 14 + Math.max(1, x(v))).attr('y', y + 9)
+        .text(cp.fmt(v, 'num1') + '%').attr('data-source', 'knobs').attr('data-field', s.f).attr('data-where', 'knob_id=' + r.knob_id);
+    });
+  });
+});
+
+dash.draw('knobPanels', function (el) {
+  const K = dash.data('knobs'), C = dash.data('knob_curves'), F = dash.data('knob_found');
+  el.replaceChildren();
+  const bad = [K, C, F].find((d) => d.status !== 'ok');
+  if (bad) { el.textContent = cp.failText(bad); return; }
+  const knobs = cp.knobsByImportance((K.data || []).filter((r) => r.matters === 'yes'));
+  const arms = Array.from(new Set((F.data || []).map((r) => r.arm_id))), short = {};
+  (F.data || []).forEach((r) => { short[r.arm_id] = r.short; });
+  if (!knobs.length || !arms.length) { el.textContent = '—'; return; }
+  const color = (a) => dash.colors[cp.COLOR_SLOT[a]] || 'var(--color-fg-muted)';
+  const W = Math.max(280, el.clientWidth || 600), cols = W >= 900 ? 3 : W >= 560 ? 2 : 1, gap = 26;
+  const pw = (W - gap * (cols - 1)) / cols, curveH = 128, laneH = 19, ph = 30 + curveH + 28 + arms.length * laneH + 12;
+  const svg = d3.select(el).append('svg').attr('width', '100%').attr('role', 'img')
+    .attr('aria-label', 'Response curve of each setting that matters, its good range, and the median first guess and best point of each optimizer');
+  const top = cp.legend(svg, arms.map((a) => ({ name: short[a], color: color(a), kind: 'line' })), 8, 12, W - 8) + 14;
+  svg.attr('viewBox', '0 0 ' + W + ' ' + (top + Math.ceil(knobs.length / cols) * (ph + gap)));
+  const tip = cp.tip(el);
+  knobs.forEach(function (r, i) {
+    const g = svg.append('g').attr('transform', 'translate(' + (i % cols) * (pw + gap) + ',' + (top + Math.floor(i / cols) * (ph + gap)) + ')');
+    const lm = 78, pts = (C.data || []).filter((c) => c.knob_id === r.knob_id).map((c) => ({ x: +c.x, y: +c.acc }));
+    const x = d3.scaleLinear().domain([+r.axis_lo, +r.axis_hi]).range([lm, pw - 8]);
+    const y = d3.scaleLinear().domain(d3.extent(pts, (p) => p.y)).nice().range([30 + curveH, 30]);
+    g.append('text').attr('class', 'cp-svgtext').attr('x', 0).attr('y', 14).style('font-weight', 600).text(r.knob);
+    g.append('text').attr('class', 'cp-svgmuted').attr('x', pw - 8).attr('y', 14).attr('text-anchor', 'end').text(cp.fmt(r.box_pct, 'num1') + '% of the variation')
+      .attr('data-source', 'knobs').attr('data-field', 'box_pct').attr('data-where', 'knob_id=' + r.knob_id);
+    const x0 = x(Math.max(+r.axis_lo, +r.good_lo)), x1 = x(Math.min(+r.axis_hi, +r.good_hi));
+    g.append('rect').attr('x', x0).attr('y', 26).attr('width', Math.max(3, x1 - x0)).attr('height', curveH + 28 + arms.length * laneH)
+      .style('fill', 'var(--color-ok)').style('opacity', 0.12);
+    g.append('g').selectAll('line').data(y.ticks(3)).join('line').attr('class', 'cp-gridline').attr('x1', lm).attr('x2', pw - 8).attr('y1', (t) => y(t)).attr('y2', (t) => y(t));
+    g.append('g').attr('class', 'cp-axis').attr('transform', 'translate(' + lm + ',0)').call(d3.axisLeft(y).ticks(3).tickFormat((t) => t + '%').tickSizeOuter(0));
+    g.append('g').attr('class', 'cp-axis').attr('transform', 'translate(0,' + (30 + curveH) + ')')
+      .call(d3.axisBottom(x).ticks(4).tickFormat((t) => String(+t.toPrecision(2))).tickSizeOuter(0));
+    g.append('path').datum(pts).attr('fill', 'none').style('stroke', 'var(--color-fg)').attr('stroke-width', 2)
+      .attr('d', d3.line().x((p) => x(p.x)).y((p) => y(p.y)));
+    arms.forEach(function (a, j) {
+      const f = (F.data || []).find((q) => q.knob_id === r.knob_id && q.arm_id === a);
+      if (!f) return;
+      const yy = 30 + curveH + 30 + j * laneH, xf = x(+f.first_med), xb = x(+f.best_med);
+      g.append('text').attr('class', 'cp-svgmuted').attr('x', 0).attr('y', yy + 4).text(short[a]);
+      g.append('line').attr('x1', xf).attr('x2', xb).attr('y1', yy).attr('y2', yy).style('stroke', color(a)).attr('stroke-width', 2);
+      g.append('circle').attr('cx', xf).attr('cy', yy).attr('r', 4.5).style('fill', 'var(--color-panel)').style('stroke', color(a)).attr('stroke-width', 2)
+        .attr('data-source', 'knob_found').attr('data-field', 'first_med').attr('data-where', 'key=' + f.key);
+      g.append('circle').attr('cx', xb).attr('cy', yy).attr('r', 4.5).style('fill', color(a)).style('stroke', color(a)).attr('stroke-width', 2)
+        .attr('data-source', 'knob_found').attr('data-field', 'best_med').attr('data-where', 'key=' + f.key);
+      g.append('rect').attr('x', lm).attr('y', yy - laneH / 2).attr('width', pw - 8 - lm).attr('height', laneH).style('fill', 'transparent')
+        .on('pointerenter', (ev) => tip.show(ev, f.short + ', ' + r.knob.toLowerCase() + ': first guess ' + cp.fmt(f.first_med, 'sig') + ', best point ' + cp.fmt(f.best_med, 'sig')
+          + ' (medians); best point in the good range on ' + f.best_in + ' of ' + f.n + ' seeds'))
+        .on('pointerleave', tip.hide);
+    });
+  });
+});
+
+dash.draw('knobVerdicts', function (el) {
+  const K = dash.data('knobs'), F = dash.data('knob_found');
+  el.replaceChildren();
+  const bad = [K, F].find((d) => d.status !== 'ok');
+  if (bad) { el.textContent = cp.failText(bad); return; }
+  const GLYPH = { 'right from the start': ['✓', 'ok'], 'found by the search': ['↗', 'ok'], 'found on some seeds': ['◐', 'some'], 'missed': ['✗', 'bad'] };
+  const knobs = cp.knobsByImportance((K.data || []).filter((r) => r.matters === 'yes'));
+  const arms = Array.from(new Set((F.data || []).map((r) => r.arm_id)));
+  const t = document.createElement('table'), htr = document.createElement('tr');
+  t.className = 'cp-verdicts';
+  t.setAttribute('data-source', 'knob_found');
+  ['Setting'].concat(arms.map((a) => (F.data.find((r) => r.arm_id === a) || {}).short)).forEach(function (h) {
+    const th = document.createElement('th'); th.textContent = h; htr.appendChild(th);
+  });
+  t.appendChild(document.createElement('thead')).appendChild(htr);
+  const tb = t.appendChild(document.createElement('tbody'));
+  knobs.forEach(function (r) {
+    const tr = tb.appendChild(document.createElement('tr')), td0 = tr.appendChild(document.createElement('td'));
+    td0.textContent = r.knob;
+    arms.forEach(function (a) {
+      const f = F.data.find((q) => q.knob_id === r.knob_id && q.arm_id === a), td = tr.appendChild(document.createElement('td'));
+      if (!f) { td.textContent = '—'; return; }
+      const g = GLYPH[f.verdict] || ['·', ''], m = document.createElement('span'), v = document.createElement('span'), sub = document.createElement('div');
+      m.className = 'cp-glyph cp-' + g[1]; m.textContent = g[0] + ' ';
+      v.textContent = f.verdict; v.setAttribute('data-source', 'knob_found'); v.setAttribute('data-field', 'verdict'); v.setAttribute('data-where', 'key=' + f.key);
+      sub.className = 'cp-cap';
+      sub.textContent = cp.fmt(f.first_med, 'sig') + ' → ' + cp.fmt(f.best_med, 'sig') + ' · ' + f.best_in + ' of ' + f.n + ' seeds';
+      td.append(m, v, sub);
+    });
+  });
+  const wrap = document.createElement('div');
+  wrap.className = 'cp-tablewrap';
+  wrap.appendChild(t);
+  el.appendChild(wrap);
+});
+
+dash.draw('knobTendency', function (el) {
+  const K = dash.data('knobs'), F = dash.data('knob_found');
+  el.replaceChildren();
+  const bad = [K, F].find((d) => d.status !== 'ok');
+  if (bad) { el.textContent = cp.failText(bad); return; }
+  const knobs = cp.knobsByImportance(K.data || []), rows = F.data || [];
+  const arms = Array.from(new Set(rows.map((r) => r.arm_id)));
+  const table = function (title, cell) {
+    const h = document.createElement('h3'); h.textContent = title;
+    const t = document.createElement('table'), htr = document.createElement('tr'), tb = document.createElement('tbody');
+    t.className = 'cp-tend';
+    t.setAttribute('data-source', 'knob_found');
+    ['Optimizer'].concat(knobs.map((k) => cp.KNOB_SHORT[k.knob_id] || k.knob)).forEach(function (x, i) { const th = document.createElement('th'); th.textContent = x; if (i) th.className = 'n'; htr.appendChild(th); });
+    t.appendChild(document.createElement('thead')).appendChild(htr);
+    arms.forEach(function (a) {
+      const tr = tb.appendChild(document.createElement('tr')), td0 = tr.appendChild(document.createElement('td'));
+      td0.textContent = (rows.find((r) => r.arm_id === a) || {}).short;
+      knobs.forEach(function (k) {
+        const f = rows.find((r) => r.arm_id === a && r.knob_id === k.knob_id), td = tr.appendChild(document.createElement('td'));
+        td.className = 'n';
+        if (f) cell(td, f);
+      });
+    });
+    t.appendChild(tb);
+    const wrap = document.createElement('div'); wrap.className = 'cp-tablewrap'; wrap.appendChild(t);
+    el.append(h, wrap);
+  };
+  table('How often each setting is changed (share of evaluations after the first)', function (td, f) {
+    td.textContent = cp.fmt(f.changed_pct, 'pct0');
+    td.setAttribute('data-source', 'knob_found'); td.setAttribute('data-field', 'changed_pct'); td.setAttribute('data-where', 'key=' + f.key);
+    td.style.background = 'color-mix(in srgb, var(--color-fg) ' + Math.round(+f.changed_pct * 0.28) + '%, transparent)';
+  });
+  table('First guess → best point (medians over the 8 seeds)', function (td, f) {
+    td.textContent = cp.fmt(f.first_med, 'sig') + ' → ' + cp.fmt(f.best_med, 'sig');
+    td.setAttribute('data-source', 'knob_found'); td.setAttribute('data-field', 'best_med'); td.setAttribute('data-where', 'key=' + f.key);
+  });
 });

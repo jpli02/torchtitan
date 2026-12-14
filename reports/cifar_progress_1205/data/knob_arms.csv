@@ -1,0 +1,5 @@
+arm_id,arm,short,n_ge75,n_ge10
+gp_warm,GP-hedge,GP-hedge,8,11
+llm_informed,"gpt-6-luna, informed",gpt-6-luna,0,3
+llm_deepseek,"DeepSeek V4.1 Flash, informed",DeepSeek,0,8
+llm_qwen9b,"Qwen3.5-9B, informed",Qwen3.5-9B,0,5
