@@ -30,7 +30,7 @@ window.dash = (function () {{
   const DATA = {json.dumps(data, ensure_ascii=False)};
   const draws = {{}};
   return {{
-    colors: [1, 2, 3, 4, 5, 6, 7, 8].map(function (i) { return 'var(--c' + i + ')'; }),
+    colors: [1, 2, 3, 4, 5, 6, 7, 8].map(function (i) {{ return 'var(--c' + i + ')'; }}),
     data: function (id) {{ return DATA[id] ? {{status: 'ok', data: DATA[id]}} : {{status: 'missing', data: []}}; }},
     calc: function (id, spec) {{
       try {{ DATA[id] = spec.fn.apply(null, spec.inputs.map(function (i) {{ return DATA[i] || []; }})); }}
