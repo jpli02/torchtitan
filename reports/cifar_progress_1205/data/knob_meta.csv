@@ -1,2 +1,2 @@
-key,n_evals,n_traj,r2_pct,median_err,minor_max_swing,n_minor,n_major,n_checks,wd_first,mom_second,nesterov_max
-surrogate,480,48,66,2.0,2.3,6,5,6,6,5,12.5
+key,n_evals,n_traj,r2_pct,median_err,minor_max_swing,n_minor,n_major,n_strong,region_min_pct,qwen_alone_pct,glm_minimax_pct,other_pair_max_pct,lr_top_n,width_llm_min,width_llm_max,wd_strong_min,mixup_strong_min,n_checks,wd_first,mom_second,nesterov_max
+surrogate,720,72,71,1.2,2.4,6,5,5,96,86,82,60,5,7,8,7,8,6,6,5,12.1

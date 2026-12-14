@@ -13,5 +13,8 @@ c100|gp_warm,c100,CIFAR-100 · 11 knobs,gp_warm,GP-hedge,2,2,8,34.8,19.7,57.3
 c100|llm_informed,c100,CIFAR-100 · 11 knobs,llm_informed,"gpt-6-luna, informed",2,2,8,46.0,35.0,73.2
 c100|random,c100,CIFAR-100 · 11 knobs,random,Random search,2,2,4,27.4,25.8,28.5
 c100|llm_blackbox,c100,CIFAR-100 · 11 knobs,llm_blackbox,"gpt-6-luna, black-box",3,3,4,61.5,46.3,62.0
-c100|llm_qwen9b,c100,CIFAR-100 · 11 knobs,llm_qwen9b,"Qwen3.5-9B, informed",1,1,8,27.9,26.1,93.6
 c100|llm_deepseek,c100,CIFAR-100 · 11 knobs,llm_deepseek,"DeepSeek V4.1 Flash, informed",1-2,1.9,8,53.0,30.2,89.1
+c100|llm_glm,c100,CIFAR-100 · 11 knobs,llm_glm,"GLM-5.4, informed",2,2.0,8,67.5,37.7,113.8
+c100|llm_minimax,c100,CIFAR-100 · 11 knobs,llm_minimax,"MiniMax M3.1-Flash, informed",1-2,1.9,8,65.7,41.8,81.4
+c100|llm_kimi,c100,CIFAR-100 · 11 knobs,llm_kimi,"Kimi K3.1-Pro, informed",1-2,1.9,8,75.1,60.6,119.0
+c100|llm_qwen9b,c100,CIFAR-100 · 11 knobs,llm_qwen9b,"Qwen3.5-9B, informed",1,1.0,8,27.9,26.1,93.6

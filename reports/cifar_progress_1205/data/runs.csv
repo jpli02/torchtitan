@@ -115,3 +115,27 @@ c100L|llm_qwen9b|50,c100L,"CIFAR-100 · 11 knobs · locked, new seeds 46–53",l
 c100L|llm_qwen9b|51,c100L,"CIFAR-100 · 11 knobs · locked, new seeds 46–53",llm_qwen9b,"Qwen3.5-9B, informed",51,63.19,5
 c100L|llm_qwen9b|52,c100L,"CIFAR-100 · 11 knobs · locked, new seeds 46–53",llm_qwen9b,"Qwen3.5-9B, informed",52,66.69,9
 c100L|llm_qwen9b|53,c100L,"CIFAR-100 · 11 knobs · locked, new seeds 46–53",llm_qwen9b,"Qwen3.5-9B, informed",53,66.17,6
+c100L|llm_glm|46,c100L,"CIFAR-100 · 11 knobs · locked, new seeds 46–53",llm_glm,"GLM-5.4, informed",46,71.75,10
+c100L|llm_glm|47,c100L,"CIFAR-100 · 11 knobs · locked, new seeds 46–53",llm_glm,"GLM-5.4, informed",47,72.1,9
+c100L|llm_glm|48,c100L,"CIFAR-100 · 11 knobs · locked, new seeds 46–53",llm_glm,"GLM-5.4, informed",48,71.56,9
+c100L|llm_glm|49,c100L,"CIFAR-100 · 11 knobs · locked, new seeds 46–53",llm_glm,"GLM-5.4, informed",49,71.64,9
+c100L|llm_glm|50,c100L,"CIFAR-100 · 11 knobs · locked, new seeds 46–53",llm_glm,"GLM-5.4, informed",50,71.53,10
+c100L|llm_glm|51,c100L,"CIFAR-100 · 11 knobs · locked, new seeds 46–53",llm_glm,"GLM-5.4, informed",51,71.87,4
+c100L|llm_glm|52,c100L,"CIFAR-100 · 11 knobs · locked, new seeds 46–53",llm_glm,"GLM-5.4, informed",52,71.12,2
+c100L|llm_glm|53,c100L,"CIFAR-100 · 11 knobs · locked, new seeds 46–53",llm_glm,"GLM-5.4, informed",53,71.37,10
+c100L|llm_minimax|46,c100L,"CIFAR-100 · 11 knobs · locked, new seeds 46–53",llm_minimax,"MiniMax M3.1-Flash, informed",46,70.82,8
+c100L|llm_minimax|47,c100L,"CIFAR-100 · 11 knobs · locked, new seeds 46–53",llm_minimax,"MiniMax M3.1-Flash, informed",47,71.0,6
+c100L|llm_minimax|48,c100L,"CIFAR-100 · 11 knobs · locked, new seeds 46–53",llm_minimax,"MiniMax M3.1-Flash, informed",48,71.53,3
+c100L|llm_minimax|49,c100L,"CIFAR-100 · 11 knobs · locked, new seeds 46–53",llm_minimax,"MiniMax M3.1-Flash, informed",49,71.24,5
+c100L|llm_minimax|50,c100L,"CIFAR-100 · 11 knobs · locked, new seeds 46–53",llm_minimax,"MiniMax M3.1-Flash, informed",50,71.89,7
+c100L|llm_minimax|51,c100L,"CIFAR-100 · 11 knobs · locked, new seeds 46–53",llm_minimax,"MiniMax M3.1-Flash, informed",51,71.81,5
+c100L|llm_minimax|52,c100L,"CIFAR-100 · 11 knobs · locked, new seeds 46–53",llm_minimax,"MiniMax M3.1-Flash, informed",52,72.24,10
+c100L|llm_minimax|53,c100L,"CIFAR-100 · 11 knobs · locked, new seeds 46–53",llm_minimax,"MiniMax M3.1-Flash, informed",53,69.69,7
+c100L|llm_kimi|46,c100L,"CIFAR-100 · 11 knobs · locked, new seeds 46–53",llm_kimi,"Kimi K3.1-Pro, informed",46,71.0,10
+c100L|llm_kimi|47,c100L,"CIFAR-100 · 11 knobs · locked, new seeds 46–53",llm_kimi,"Kimi K3.1-Pro, informed",47,71.73,5
+c100L|llm_kimi|48,c100L,"CIFAR-100 · 11 knobs · locked, new seeds 46–53",llm_kimi,"Kimi K3.1-Pro, informed",48,71.18,10
+c100L|llm_kimi|49,c100L,"CIFAR-100 · 11 knobs · locked, new seeds 46–53",llm_kimi,"Kimi K3.1-Pro, informed",49,71.36,10
+c100L|llm_kimi|50,c100L,"CIFAR-100 · 11 knobs · locked, new seeds 46–53",llm_kimi,"Kimi K3.1-Pro, informed",50,71.74,9
+c100L|llm_kimi|51,c100L,"CIFAR-100 · 11 knobs · locked, new seeds 46–53",llm_kimi,"Kimi K3.1-Pro, informed",51,70.5,5
+c100L|llm_kimi|52,c100L,"CIFAR-100 · 11 knobs · locked, new seeds 46–53",llm_kimi,"Kimi K3.1-Pro, informed",52,70.76,8
+c100L|llm_kimi|53,c100L,"CIFAR-100 · 11 knobs · locked, new seeds 46–53",llm_kimi,"Kimi K3.1-Pro, informed",53,70.76,7

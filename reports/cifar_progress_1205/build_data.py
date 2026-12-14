@@ -67,11 +67,11 @@ for sid, slabel, folder, arms in SETTINGS:
         if sid == "c100L" and per_k[0]:  # an arm with no finished trajectory yet gets no curve
             for k in range(10):
                 curve.append({"key": f"{aid}|{k + 1}", "arm_id": aid, "arm": ARM_LABEL[aid], "k": k + 1,
-                              "mean_best_pct": round(100 * mean(per_k[k]), 2), "n": len(per_k[k])})
+                              "mean_best_pct": round(100 * mean(per_k[k]), 6), "n": len(per_k[k])})
         if sid in C10 and per_k[0]:
             for k in range(10):
                 curves_c10.append({"key": f"{sid}|{aid}|{k + 1}", "setting_id": sid, "setting": slabel, "arm_id": aid,
-                                   "arm": ARM_LABEL[aid], "k": k + 1, "mean_best_pct": round(100 * mean(per_k[k]), 2),
+                                   "arm": ARM_LABEL[aid], "k": k + 1, "mean_best_pct": round(100 * mean(per_k[k]), 6),
                                    "n": len(per_k[k])})
 
 # Example trajectories of the three LLMs on the locked CIFAR-100 seeds (user, 2026-12-09: "include examples of trajectories
@@ -113,7 +113,8 @@ def _reply(o):
 
 
 LOCKED_ROOT = f"{S}/cifar100_arch_locked_1202"
-EXAMPLE_ARMS = {"luna_informed": "llm_informed", "deepseek_informed": "llm_deepseek", "qwen9b_informed": "llm_qwen9b"}
+ITER_ARMS = {"luna_informed": "llm_informed", "deepseek_informed": "llm_deepseek", "qwen9b_informed": "llm_qwen9b"}
+EXAMPLE_ARMS = {**ITER_ARMS, "glm_informed": "llm_glm", "minimax_informed": "llm_minimax", "kimi_informed": "llm_kimi"}
 examples = []
 for folder_arm, aid in EXAMPLE_ARMS.items():
     for p in sorted(glob.glob(f"{LOCKED_ROOT}/trajectories/{folder_arm}/*/*.json")):
@@ -151,7 +152,7 @@ def _both_ends(text, head=6000, tail=6000):
 
 
 iterations = []
-for folder_arm, aid in EXAMPLE_ARMS.items():
+for folder_arm, aid in ITER_ARMS.items():
     p = sorted(glob.glob(f"{LOCKED_ROOT}/trajectories/{folder_arm}/*/*seed{ITER_SEED}_*.json"))[0]
     log = f"{LOCKED_ROOT}/reasoning/{folder_arm}/seed{ITER_SEED}.jsonl"
     calls = [r for r in map(json.loads, open(log)) if "content" in r] if os.path.exists(log) else []
@@ -223,8 +224,8 @@ for setting, arm, jobs, n, med, lo, hi in json.load(open(f"{S}/cifar_budget_wall
 # The OpenRouter arms of the locked run (run_hd.py OpenRouterOptimizer) logged every call's usage, so their budget uses the
 # measured tokens of their own trajectories, and their wall-clock comes from those trajectories (start -> last write)
 LOCKED = f"{S}/cifar100_arch_locked_1202"
-OPENROUTER_ARMS = {"qwen9b_informed": "llm_qwen9b", "deepseek_informed": "llm_deepseek", "glm_informed": "llm_glm",
-                   "minimax_informed": "llm_minimax", "kimi_informed": "llm_kimi"}
+OPENROUTER_ARMS = {"deepseek_informed": "llm_deepseek", "glm_informed": "llm_glm", "minimax_informed": "llm_minimax",
+                   "kimi_informed": "llm_kimi", "qwen9b_informed": "llm_qwen9b"}
 def queue_jobs_per_card(arm):
     """Time-weighted mean number of our queue jobs on a card while this arm's jobs ran (cifar_queue/dispatcher.log)."""
     ev = {}

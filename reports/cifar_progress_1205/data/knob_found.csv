@@ -1,45 +1,78 @@
-key,knob_id,knob,arm_id,arm,short,first_med,best_med,first_in,best_in,best_out,n,changed_pct,verdict
-lr|gp_warm,lr,Learning rate,gp_warm,GP-hedge,GP-hedge,0.1,0.360131,8,4,4,8,90.3,found on some seeds
-momentum|gp_warm,momentum,Momentum,gp_warm,GP-hedge,GP-hedge,0.9,0.353536,8,8,0,8,94.4,right from the start
-weight_decay|gp_warm,weight_decay,Weight decay,gp_warm,GP-hedge,GP-hedge,0.0005,0.002507,8,1,7,8,90.3,missed
-batch_size|gp_warm,batch_size,Batch size,gp_warm,GP-hedge,GP-hedge,128.0,116.0,8,8,0,8,75.0,little effect
-label_smoothing|gp_warm,label_smoothing,Label smoothing,gp_warm,GP-hedge,GP-hedge,0.0,0.203144,0,5,3,8,90.3,little effect
-warmup_epochs|gp_warm,warmup_epochs,Warm-up (epochs),gp_warm,GP-hedge,GP-hedge,0.0,1.489301,8,8,0,8,91.7,little effect
-nesterov|gp_warm,nesterov,Nesterov,gp_warm,GP-hedge,GP-hedge,0.0,0.0,0,3,5,8,41.7,little effect
-mixup_alpha|gp_warm,mixup_alpha,Mixup α,gp_warm,GP-hedge,GP-hedge,0.0,0.156787,8,4,4,8,94.4,found on some seeds
-base_width|gp_warm,base_width,Width,gp_warm,GP-hedge,GP-hedge,64.0,72.0,0,3,5,8,80.6,found on some seeds
-blocks_per_stage|gp_warm,blocks_per_stage,Blocks per stage,gp_warm,GP-hedge,GP-hedge,2.0,2.0,8,8,0,8,26.4,little effect
-kernel_size|gp_warm,kernel_size,Kernel size,gp_warm,GP-hedge,GP-hedge,3.0,4.0,8,8,0,8,38.9,little effect
-lr|llm_informed,lr,Learning rate,llm_informed,"gpt-6-luna, informed",gpt-6-luna,0.1,0.16,8,8,0,8,56.9,right from the start
-momentum|llm_informed,momentum,Momentum,llm_informed,"gpt-6-luna, informed",gpt-6-luna,0.9,0.9,8,8,0,8,0.0,right from the start
-weight_decay|llm_informed,weight_decay,Weight decay,llm_informed,"gpt-6-luna, informed",gpt-6-luna,0.0005,0.0005,8,8,0,8,0.0,right from the start
-batch_size|llm_informed,batch_size,Batch size,llm_informed,"gpt-6-luna, informed",gpt-6-luna,128.0,64.0,8,8,0,8,12.5,little effect
-label_smoothing|llm_informed,label_smoothing,Label smoothing,llm_informed,"gpt-6-luna, informed",gpt-6-luna,0.05,0.05,8,8,0,8,6.9,little effect
-warmup_epochs|llm_informed,warmup_epochs,Warm-up (epochs),llm_informed,"gpt-6-luna, informed",gpt-6-luna,1.0,1.0,8,8,0,8,5.6,little effect
-nesterov|llm_informed,nesterov,Nesterov,llm_informed,"gpt-6-luna, informed",gpt-6-luna,1.0,1.0,8,8,0,8,0.0,little effect
-mixup_alpha|llm_informed,mixup_alpha,Mixup α,llm_informed,"gpt-6-luna, informed",gpt-6-luna,0.1,0.0,6,8,0,8,9.7,right from the start
-base_width|llm_informed,base_width,Width,llm_informed,"gpt-6-luna, informed",gpt-6-luna,32.0,96.0,0,8,0,8,45.8,found by the search
-blocks_per_stage|llm_informed,blocks_per_stage,Blocks per stage,llm_informed,"gpt-6-luna, informed",gpt-6-luna,2.0,2.5,8,8,0,8,8.3,little effect
-kernel_size|llm_informed,kernel_size,Kernel size,llm_informed,"gpt-6-luna, informed",gpt-6-luna,3.0,3.0,8,8,0,8,0.0,little effect
-lr|llm_deepseek,lr,Learning rate,llm_deepseek,"DeepSeek V4.1 Flash, informed",DeepSeek,0.1,0.125,8,7,1,8,38.9,right from the start
-momentum|llm_deepseek,momentum,Momentum,llm_deepseek,"DeepSeek V4.1 Flash, informed",DeepSeek,0.9,0.9,8,6,2,8,11.1,right from the start
-weight_decay|llm_deepseek,weight_decay,Weight decay,llm_deepseek,"DeepSeek V4.1 Flash, informed",DeepSeek,0.0005,0.0005,8,8,0,8,16.7,right from the start
-batch_size|llm_deepseek,batch_size,Batch size,llm_deepseek,"DeepSeek V4.1 Flash, informed",DeepSeek,128.0,128.0,8,8,0,8,18.1,little effect
-label_smoothing|llm_deepseek,label_smoothing,Label smoothing,llm_deepseek,"DeepSeek V4.1 Flash, informed",DeepSeek,0.1,0.1,7,8,0,8,23.6,little effect
-warmup_epochs|llm_deepseek,warmup_epochs,Warm-up (epochs),llm_deepseek,"DeepSeek V4.1 Flash, informed",DeepSeek,0.5,1.0,8,8,0,8,25.0,little effect
-nesterov|llm_deepseek,nesterov,Nesterov,llm_deepseek,"DeepSeek V4.1 Flash, informed",DeepSeek,1.0,1.0,8,8,0,8,0.0,little effect
-mixup_alpha|llm_deepseek,mixup_alpha,Mixup α,llm_deepseek,"DeepSeek V4.1 Flash, informed",DeepSeek,0.0,0.0,8,8,0,8,0.0,right from the start
-base_width|llm_deepseek,base_width,Width,llm_deepseek,"DeepSeek V4.1 Flash, informed",DeepSeek,64.0,96.0,0,7,1,8,19.4,found by the search
-blocks_per_stage|llm_deepseek,blocks_per_stage,Blocks per stage,llm_deepseek,"DeepSeek V4.1 Flash, informed",DeepSeek,2.0,2.0,8,8,0,8,15.3,little effect
-kernel_size|llm_deepseek,kernel_size,Kernel size,llm_deepseek,"DeepSeek V4.1 Flash, informed",DeepSeek,3.0,3.0,8,8,0,8,2.8,little effect
-lr|llm_qwen9b,lr,Learning rate,llm_qwen9b,"Qwen3.5-9B, informed",Qwen3.5-9B,0.135,0.145,8,8,0,8,30.6,right from the start
-momentum|llm_qwen9b,momentum,Momentum,llm_qwen9b,"Qwen3.5-9B, informed",Qwen3.5-9B,0.9,0.9,7,8,0,8,4.2,right from the start
-weight_decay|llm_qwen9b,weight_decay,Weight decay,llm_qwen9b,"Qwen3.5-9B, informed",Qwen3.5-9B,0.00075,0.00075,4,5,3,8,11.1,found on some seeds
-batch_size|llm_qwen9b,batch_size,Batch size,llm_qwen9b,"Qwen3.5-9B, informed",Qwen3.5-9B,218.5,256.0,8,8,0,8,29.2,little effect
-label_smoothing|llm_qwen9b,label_smoothing,Label smoothing,llm_qwen9b,"Qwen3.5-9B, informed",Qwen3.5-9B,0.1,0.1,8,8,0,8,8.3,little effect
-warmup_epochs|llm_qwen9b,warmup_epochs,Warm-up (epochs),llm_qwen9b,"Qwen3.5-9B, informed",Qwen3.5-9B,2.0,2.0,8,8,0,8,8.3,little effect
-nesterov|llm_qwen9b,nesterov,Nesterov,llm_qwen9b,"Qwen3.5-9B, informed",Qwen3.5-9B,1.0,1.0,7,8,0,8,4.2,little effect
-mixup_alpha|llm_qwen9b,mixup_alpha,Mixup α,llm_qwen9b,"Qwen3.5-9B, informed",Qwen3.5-9B,0.2,0.25,2,1,7,8,8.3,missed
-base_width|llm_qwen9b,base_width,Width,llm_qwen9b,"Qwen3.5-9B, informed",Qwen3.5-9B,32.0,84.0,0,7,1,8,41.7,found by the search
-blocks_per_stage|llm_qwen9b,blocks_per_stage,Blocks per stage,llm_qwen9b,"Qwen3.5-9B, informed",Qwen3.5-9B,2.0,3.0,8,8,0,8,12.5,little effect
-kernel_size|llm_qwen9b,kernel_size,Kernel size,llm_qwen9b,"Qwen3.5-9B, informed",Qwen3.5-9B,3.0,3.0,8,8,0,8,2.8,little effect
+key,knob_id,knob,arm_id,arm,short,first_med,best_med,first_in,best_in,best_out,best_above,n,changed_pct,verdict
+lr|gp_warm,lr,Learning rate,gp_warm,GP-hedge,GP-hedge,0.1,0.360131,8,4,4,4,8,90.3,found on some seeds
+momentum|gp_warm,momentum,Momentum,gp_warm,GP-hedge,GP-hedge,0.9,0.353536,8,8,0,0,8,94.4,right from the start
+weight_decay|gp_warm,weight_decay,Weight decay,gp_warm,GP-hedge,GP-hedge,0.0005,0.002507,8,1,7,6,8,90.3,missed
+batch_size|gp_warm,batch_size,Batch size,gp_warm,GP-hedge,GP-hedge,128.0,116.0,8,8,0,0,8,75.0,little effect
+label_smoothing|gp_warm,label_smoothing,Label smoothing,gp_warm,GP-hedge,GP-hedge,0.0,0.203144,8,5,3,3,8,90.3,little effect
+warmup_epochs|gp_warm,warmup_epochs,Warm-up (epochs),gp_warm,GP-hedge,GP-hedge,0.0,1.489301,0,7,1,0,8,91.7,little effect
+nesterov|gp_warm,nesterov,Nesterov,gp_warm,GP-hedge,GP-hedge,0.0,0.0,0,3,5,0,8,41.7,little effect
+mixup_alpha|gp_warm,mixup_alpha,Mixup α,gp_warm,GP-hedge,GP-hedge,0.0,0.156787,8,4,4,4,8,94.4,found on some seeds
+base_width|gp_warm,base_width,Width,gp_warm,GP-hedge,GP-hedge,64.0,72.0,0,6,2,0,8,80.6,found by the search
+blocks_per_stage|gp_warm,blocks_per_stage,Blocks per stage,gp_warm,GP-hedge,GP-hedge,2.0,2.0,8,8,0,0,8,26.4,little effect
+kernel_size|gp_warm,kernel_size,Kernel size,gp_warm,GP-hedge,GP-hedge,3.0,4.0,8,8,0,0,8,38.9,little effect
+lr|llm_informed,lr,Learning rate,llm_informed,"gpt-6-luna, informed",gpt-6-luna,0.1,0.16,8,8,0,0,8,56.9,right from the start
+momentum|llm_informed,momentum,Momentum,llm_informed,"gpt-6-luna, informed",gpt-6-luna,0.9,0.9,8,8,0,0,8,0.0,right from the start
+weight_decay|llm_informed,weight_decay,Weight decay,llm_informed,"gpt-6-luna, informed",gpt-6-luna,0.0005,0.0005,8,8,0,0,8,0.0,right from the start
+batch_size|llm_informed,batch_size,Batch size,llm_informed,"gpt-6-luna, informed",gpt-6-luna,128.0,64.0,8,8,0,0,8,12.5,little effect
+label_smoothing|llm_informed,label_smoothing,Label smoothing,llm_informed,"gpt-6-luna, informed",gpt-6-luna,0.05,0.05,8,8,0,0,8,6.9,little effect
+warmup_epochs|llm_informed,warmup_epochs,Warm-up (epochs),llm_informed,"gpt-6-luna, informed",gpt-6-luna,1.0,1.0,8,8,0,0,8,5.6,little effect
+nesterov|llm_informed,nesterov,Nesterov,llm_informed,"gpt-6-luna, informed",gpt-6-luna,1.0,1.0,8,8,0,0,8,0.0,little effect
+mixup_alpha|llm_informed,mixup_alpha,Mixup α,llm_informed,"gpt-6-luna, informed",gpt-6-luna,0.1,0.0,6,8,0,0,8,9.7,right from the start
+base_width|llm_informed,base_width,Width,llm_informed,"gpt-6-luna, informed",gpt-6-luna,32.0,96.0,0,8,0,0,8,45.8,found by the search
+blocks_per_stage|llm_informed,blocks_per_stage,Blocks per stage,llm_informed,"gpt-6-luna, informed",gpt-6-luna,2.0,2.5,8,8,0,0,8,8.3,little effect
+kernel_size|llm_informed,kernel_size,Kernel size,llm_informed,"gpt-6-luna, informed",gpt-6-luna,3.0,3.0,8,8,0,0,8,0.0,little effect
+lr|llm_deepseek,lr,Learning rate,llm_deepseek,"DeepSeek V4.1 Flash, informed",DeepSeek,0.1,0.125,8,7,1,0,8,38.9,right from the start
+momentum|llm_deepseek,momentum,Momentum,llm_deepseek,"DeepSeek V4.1 Flash, informed",DeepSeek,0.9,0.9,8,6,2,2,8,11.1,right from the start
+weight_decay|llm_deepseek,weight_decay,Weight decay,llm_deepseek,"DeepSeek V4.1 Flash, informed",DeepSeek,0.0005,0.0005,8,8,0,0,8,16.7,right from the start
+batch_size|llm_deepseek,batch_size,Batch size,llm_deepseek,"DeepSeek V4.1 Flash, informed",DeepSeek,128.0,128.0,8,8,0,0,8,18.1,little effect
+label_smoothing|llm_deepseek,label_smoothing,Label smoothing,llm_deepseek,"DeepSeek V4.1 Flash, informed",DeepSeek,0.1,0.1,8,8,0,0,8,23.6,little effect
+warmup_epochs|llm_deepseek,warmup_epochs,Warm-up (epochs),llm_deepseek,"DeepSeek V4.1 Flash, informed",DeepSeek,0.5,1.0,6,7,1,0,8,25.0,little effect
+nesterov|llm_deepseek,nesterov,Nesterov,llm_deepseek,"DeepSeek V4.1 Flash, informed",DeepSeek,1.0,1.0,8,8,0,0,8,0.0,little effect
+mixup_alpha|llm_deepseek,mixup_alpha,Mixup α,llm_deepseek,"DeepSeek V4.1 Flash, informed",DeepSeek,0.0,0.0,8,8,0,0,8,0.0,right from the start
+base_width|llm_deepseek,base_width,Width,llm_deepseek,"DeepSeek V4.1 Flash, informed",DeepSeek,64.0,96.0,0,7,1,0,8,19.4,found by the search
+blocks_per_stage|llm_deepseek,blocks_per_stage,Blocks per stage,llm_deepseek,"DeepSeek V4.1 Flash, informed",DeepSeek,2.0,2.0,8,8,0,0,8,15.3,little effect
+kernel_size|llm_deepseek,kernel_size,Kernel size,llm_deepseek,"DeepSeek V4.1 Flash, informed",DeepSeek,3.0,3.0,8,8,0,0,8,2.8,little effect
+lr|llm_glm,lr,Learning rate,llm_glm,"GLM, informed",GLM,0.225,0.25,8,8,0,0,8,47.2,right from the start
+momentum|llm_glm,momentum,Momentum,llm_glm,"GLM, informed",GLM,0.9,0.9,8,8,0,0,8,1.4,right from the start
+weight_decay|llm_glm,weight_decay,Weight decay,llm_glm,"GLM, informed",GLM,0.0005,0.0005,8,8,0,0,8,26.4,right from the start
+batch_size|llm_glm,batch_size,Batch size,llm_glm,"GLM, informed",GLM,128.0,128.0,8,8,0,0,8,15.3,little effect
+label_smoothing|llm_glm,label_smoothing,Label smoothing,llm_glm,"GLM, informed",GLM,0.1,0.1,8,8,0,0,8,0.0,little effect
+warmup_epochs|llm_glm,warmup_epochs,Warm-up (epochs),llm_glm,"GLM, informed",GLM,1.0,1.0,8,8,0,0,8,11.1,little effect
+nesterov|llm_glm,nesterov,Nesterov,llm_glm,"GLM, informed",GLM,1.0,1.0,8,8,0,0,8,0.0,little effect
+mixup_alpha|llm_glm,mixup_alpha,Mixup α,llm_glm,"GLM, informed",GLM,0.0,0.0,8,8,0,0,8,8.3,right from the start
+base_width|llm_glm,base_width,Width,llm_glm,"GLM, informed",GLM,64.0,96.0,0,8,0,0,8,12.5,found by the search
+blocks_per_stage|llm_glm,blocks_per_stage,Blocks per stage,llm_glm,"GLM, informed",GLM,2.0,3.0,8,8,0,0,8,13.9,little effect
+kernel_size|llm_glm,kernel_size,Kernel size,llm_glm,"GLM, informed",GLM,3.0,3.0,8,8,0,0,8,11.1,little effect
+lr|llm_minimax,lr,Learning rate,llm_minimax,"MiniMax, informed",MiniMax,0.2,0.235,8,8,0,0,8,52.8,right from the start
+momentum|llm_minimax,momentum,Momentum,llm_minimax,"MiniMax, informed",MiniMax,0.9,0.9,8,8,0,0,8,1.4,right from the start
+weight_decay|llm_minimax,weight_decay,Weight decay,llm_minimax,"MiniMax, informed",MiniMax,0.0005,0.0005,8,8,0,0,8,12.5,right from the start
+batch_size|llm_minimax,batch_size,Batch size,llm_minimax,"MiniMax, informed",MiniMax,128.0,96.0,8,8,0,0,8,15.3,little effect
+label_smoothing|llm_minimax,label_smoothing,Label smoothing,llm_minimax,"MiniMax, informed",MiniMax,0.1,0.1,8,8,0,0,8,9.7,little effect
+warmup_epochs|llm_minimax,warmup_epochs,Warm-up (epochs),llm_minimax,"MiniMax, informed",MiniMax,1.0,1.0,8,8,0,0,8,22.2,little effect
+nesterov|llm_minimax,nesterov,Nesterov,llm_minimax,"MiniMax, informed",MiniMax,1.0,1.0,8,8,0,0,8,0.0,little effect
+mixup_alpha|llm_minimax,mixup_alpha,Mixup α,llm_minimax,"MiniMax, informed",MiniMax,0.0,0.0,7,8,0,0,8,8.3,right from the start
+base_width|llm_minimax,base_width,Width,llm_minimax,"MiniMax, informed",MiniMax,64.0,96.0,0,7,1,0,8,23.6,found by the search
+blocks_per_stage|llm_minimax,blocks_per_stage,Blocks per stage,llm_minimax,"MiniMax, informed",MiniMax,2.0,3.0,8,8,0,0,8,9.7,little effect
+kernel_size|llm_minimax,kernel_size,Kernel size,llm_minimax,"MiniMax, informed",MiniMax,3.0,3.0,8,8,0,0,8,9.7,little effect
+lr|llm_kimi,lr,Learning rate,llm_kimi,"Kimi, informed",Kimi,0.1,0.1675,8,7,1,1,8,88.9,right from the start
+momentum|llm_kimi,momentum,Momentum,llm_kimi,"Kimi, informed",Kimi,0.9,0.9,8,8,0,0,8,0.0,right from the start
+weight_decay|llm_kimi,weight_decay,Weight decay,llm_kimi,"Kimi, informed",Kimi,0.0005,0.0005,8,7,1,0,8,18.1,right from the start
+batch_size|llm_kimi,batch_size,Batch size,llm_kimi,"Kimi, informed",Kimi,128.0,64.0,8,8,0,0,8,19.4,little effect
+label_smoothing|llm_kimi,label_smoothing,Label smoothing,llm_kimi,"Kimi, informed",Kimi,0.05,0.05,8,8,0,0,8,19.4,little effect
+warmup_epochs|llm_kimi,warmup_epochs,Warm-up (epochs),llm_kimi,"Kimi, informed",Kimi,1.0,1.0,8,8,0,0,8,40.3,little effect
+nesterov|llm_kimi,nesterov,Nesterov,llm_kimi,"Kimi, informed",Kimi,1.0,1.0,8,8,0,0,8,0.0,little effect
+mixup_alpha|llm_kimi,mixup_alpha,Mixup α,llm_kimi,"Kimi, informed",Kimi,0.1,0.0,5,8,0,0,8,20.8,found by the search
+base_width|llm_kimi,base_width,Width,llm_kimi,"Kimi, informed",Kimi,64.0,96.0,0,8,0,0,8,16.7,found by the search
+blocks_per_stage|llm_kimi,blocks_per_stage,Blocks per stage,llm_kimi,"Kimi, informed",Kimi,2.0,3.0,8,8,0,0,8,12.5,little effect
+kernel_size|llm_kimi,kernel_size,Kernel size,llm_kimi,"Kimi, informed",Kimi,3.0,3.0,8,8,0,0,8,5.6,little effect
+lr|llm_qwen9b,lr,Learning rate,llm_qwen9b,"Qwen3.5-9B, informed",Qwen3.5-9B,0.135,0.145,8,8,0,0,8,30.6,right from the start
+momentum|llm_qwen9b,momentum,Momentum,llm_qwen9b,"Qwen3.5-9B, informed",Qwen3.5-9B,0.9,0.9,7,8,0,0,8,4.2,right from the start
+weight_decay|llm_qwen9b,weight_decay,Weight decay,llm_qwen9b,"Qwen3.5-9B, informed",Qwen3.5-9B,0.00075,0.00075,4,5,3,2,8,11.1,found on some seeds
+batch_size|llm_qwen9b,batch_size,Batch size,llm_qwen9b,"Qwen3.5-9B, informed",Qwen3.5-9B,218.5,256.0,8,6,2,2,8,29.2,little effect
+label_smoothing|llm_qwen9b,label_smoothing,Label smoothing,llm_qwen9b,"Qwen3.5-9B, informed",Qwen3.5-9B,0.1,0.1,8,8,0,0,8,8.3,little effect
+warmup_epochs|llm_qwen9b,warmup_epochs,Warm-up (epochs),llm_qwen9b,"Qwen3.5-9B, informed",Qwen3.5-9B,2.0,2.0,8,8,0,0,8,8.3,little effect
+nesterov|llm_qwen9b,nesterov,Nesterov,llm_qwen9b,"Qwen3.5-9B, informed",Qwen3.5-9B,1.0,1.0,7,8,0,0,8,4.2,little effect
+mixup_alpha|llm_qwen9b,mixup_alpha,Mixup α,llm_qwen9b,"Qwen3.5-9B, informed",Qwen3.5-9B,0.2,0.25,2,1,7,7,8,8.3,missed
+base_width|llm_qwen9b,base_width,Width,llm_qwen9b,"Qwen3.5-9B, informed",Qwen3.5-9B,32.0,84.0,0,7,1,0,8,41.7,found by the search
+blocks_per_stage|llm_qwen9b,blocks_per_stage,Blocks per stage,llm_qwen9b,"Qwen3.5-9B, informed",Qwen3.5-9B,2.0,3.0,8,8,0,0,8,12.5,little effect
+kernel_size|llm_qwen9b,kernel_size,Kernel size,llm_qwen9b,"Qwen3.5-9B, informed",Qwen3.5-9B,3.0,3.0,8,8,0,0,8,2.8,little effect

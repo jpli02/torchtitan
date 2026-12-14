@@ -1,7 +1,7 @@
 key,model,points,r2_pct,first,second,wd_pct,momentum_pct,nesterov_pct
-random forest|all points,random forest,all points,66,Weight decay,Momentum,71.1,12.7,0.3
-random forest|GP-hedge points,random forest,GP-hedge points,57,Weight decay,Momentum,54.7,24.5,0.1
-extra trees|all points,extra trees,all points,62,Weight decay,Nesterov,68.2,9.1,12.5
-extra trees|GP-hedge points,extra trees,GP-hedge points,57,Weight decay,Momentum,43.4,27.1,1.8
-gradient boosting|all points,gradient boosting,all points,66,Weight decay,Momentum,63.7,18.2,0.5
-gradient boosting|GP-hedge points,gradient boosting,GP-hedge points,59,Weight decay,Momentum,60.2,22.2,0.5
+random forest|all points,random forest,all points,71,Weight decay,Momentum,66.6,15.5,0.5
+random forest|GP-hedge points,random forest,GP-hedge points,58,Weight decay,Momentum,54.1,25.5,0.1
+extra trees|all points,extra trees,all points,68,Weight decay,Nesterov,70.5,9.0,12.1
+extra trees|GP-hedge points,extra trees,GP-hedge points,58,Weight decay,Momentum,42.8,28.3,1.7
+gradient boosting|all points,gradient boosting,all points,71,Weight decay,Momentum,64.8,23.0,0.2
+gradient boosting|GP-hedge points,gradient boosting,GP-hedge points,60,Weight decay,Momentum,58.2,25.0,0.4

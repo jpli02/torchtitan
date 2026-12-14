@@ -1,12 +1,4 @@
 key,arm_id,arm,seed,calls,prompt_tokens,completion_tokens,reasoning_tokens,llm_seconds,repairs,reasks
-llm_qwen9b|46,llm_qwen9b,"Qwen3.5-9B, informed",46,10,16809,92561,64910,355.2,0,0
-llm_qwen9b|47,llm_qwen9b,"Qwen3.5-9B, informed",47,10,16812,92696,63585,409.4,0,0
-llm_qwen9b|48,llm_qwen9b,"Qwen3.5-9B, informed",48,10,16819,68999,44063,196.5,0,0
-llm_qwen9b|49,llm_qwen9b,"Qwen3.5-9B, informed",49,10,16826,73861,52212,418.0,0,0
-llm_qwen9b|50,llm_qwen9b,"Qwen3.5-9B, informed",50,10,16810,87459,55813,235.7,0,0
-llm_qwen9b|51,llm_qwen9b,"Qwen3.5-9B, informed",51,11,18647,94109,67308,402.3,0,0
-llm_qwen9b|52,llm_qwen9b,"Qwen3.5-9B, informed",52,10,16807,75776,48878,256.6,0,0
-llm_qwen9b|53,llm_qwen9b,"Qwen3.5-9B, informed",53,10,16809,94983,65748,374.6,0,0
 llm_deepseek|46,llm_deepseek,"DeepSeek V4.1 Flash, informed",46,11,16241,118482,114617,481.4,0,0
 llm_deepseek|47,llm_deepseek,"DeepSeek V4.1 Flash, informed",47,10,14766,81672,76155,372.4,0,0
 llm_deepseek|48,llm_deepseek,"DeepSeek V4.1 Flash, informed",48,11,16290,96356,92711,421.2,0,0
@@ -15,3 +7,35 @@ llm_deepseek|50,llm_deepseek,"DeepSeek V4.1 Flash, informed",50,12,18207,139463,
 llm_deepseek|51,llm_deepseek,"DeepSeek V4.1 Flash, informed",51,10,14744,102942,98124,443.0,0,0
 llm_deepseek|52,llm_deepseek,"DeepSeek V4.1 Flash, informed",52,10,14768,92891,89542,452.1,0,0
 llm_deepseek|53,llm_deepseek,"DeepSeek V4.1 Flash, informed",53,11,16481,109234,105982,506.2,0,0
+llm_glm|46,llm_glm,"GLM-5.4, informed",46,10,14587,43540,37040,233.3,0,0
+llm_glm|47,llm_glm,"GLM-5.4, informed",47,10,14659,51790,44793,293.0,0,0
+llm_glm|48,llm_glm,"GLM-5.4, informed",48,10,14660,53038,45734,363.5,0,0
+llm_glm|49,llm_glm,"GLM-5.4, informed",49,10,14625,39810,33307,187.3,0,0
+llm_glm|50,llm_glm,"GLM-5.4, informed",50,10,14732,29517,23688,279.6,0,0
+llm_glm|51,llm_glm,"GLM-5.4, informed",51,10,14618,48487,39090,339.9,0,0
+llm_glm|52,llm_glm,"GLM-5.4, informed",52,10,14661,44729,38495,286.7,0,0
+llm_glm|53,llm_glm,"GLM-5.4, informed",53,10,14616,41571,35078,198.3,0,0
+llm_minimax|46,llm_minimax,"MiniMax M3.1-Flash, informed",46,10,16265,51134,44844,262.7,0,0
+llm_minimax|47,llm_minimax,"MiniMax M3.1-Flash, informed",47,10,16313,51357,44178,208.3,0,0
+llm_minimax|48,llm_minimax,"MiniMax M3.1-Flash, informed",48,11,18070,72912,67182,367.6,0,0
+llm_minimax|49,llm_minimax,"MiniMax M3.1-Flash, informed",49,10,16261,51624,45468,263.0,0,0
+llm_minimax|50,llm_minimax,"MiniMax M3.1-Flash, informed",50,10,16261,48876,42364,282.7,0,0
+llm_minimax|51,llm_minimax,"MiniMax M3.1-Flash, informed",51,10,16274,57734,51451,247.0,0,0
+llm_minimax|52,llm_minimax,"MiniMax M3.1-Flash, informed",52,10,16261,39337,33844,214.2,0,0
+llm_minimax|53,llm_minimax,"MiniMax M3.1-Flash, informed",53,10,16274,62491,56176,306.1,0,0
+llm_kimi|46,llm_kimi,"Kimi K3.1-Pro, informed",46,10,15424,44898,41693,277.6,0,0
+llm_kimi|47,llm_kimi,"Kimi K3.1-Pro, informed",47,10,15427,39629,36259,268.4,0,0
+llm_kimi|48,llm_kimi,"Kimi K3.1-Pro, informed",48,10,15418,48427,45031,278.6,0,0
+llm_kimi|49,llm_kimi,"Kimi K3.1-Pro, informed",49,10,15421,52391,48753,296.3,0,0
+llm_kimi|50,llm_kimi,"Kimi K3.1-Pro, informed",50,10,15422,40695,37185,257.3,0,0
+llm_kimi|51,llm_kimi,"Kimi K3.1-Pro, informed",51,10,15418,55063,51955,276.5,0,0
+llm_kimi|52,llm_kimi,"Kimi K3.1-Pro, informed",52,10,15418,39674,36010,274.8,0,0
+llm_kimi|53,llm_kimi,"Kimi K3.1-Pro, informed",53,10,15424,48722,45328,257.2,0,0
+llm_qwen9b|46,llm_qwen9b,"Qwen3.5-9B, informed",46,10,16809,92561,64910,355.2,0,0
+llm_qwen9b|47,llm_qwen9b,"Qwen3.5-9B, informed",47,10,16812,92696,63585,409.4,0,0
+llm_qwen9b|48,llm_qwen9b,"Qwen3.5-9B, informed",48,10,16819,68999,44063,196.5,0,0
+llm_qwen9b|49,llm_qwen9b,"Qwen3.5-9B, informed",49,10,16826,73861,52212,418.0,0,0
+llm_qwen9b|50,llm_qwen9b,"Qwen3.5-9B, informed",50,10,16810,87459,55813,235.7,0,0
+llm_qwen9b|51,llm_qwen9b,"Qwen3.5-9B, informed",51,11,18647,94109,67308,402.3,0,0
+llm_qwen9b|52,llm_qwen9b,"Qwen3.5-9B, informed",52,10,16807,75776,48878,256.6,0,0
+llm_qwen9b|53,llm_qwen9b,"Qwen3.5-9B, informed",53,10,16809,94983,65748,374.6,0,0

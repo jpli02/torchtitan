@@ -1,16 +1,18 @@
 window.cp = window.cp || {};
 
 // ---------- formatting and lookup ----------
+// half up with a small tolerance, so that the same mean computed along two routes prints the same digits
+cp.fixed = (x, d) => (Math.round(Math.abs(x) * Math.pow(10, d) + 1e-6) / Math.pow(10, d)).toFixed(d);
 cp.fmt = function (v, f) {
   if (v === null || v === undefined || v === '') return '—';
   const x = +v;
   if (f && isNaN(x)) return String(v);
   switch (f) {
-    case 'pct2': return x.toFixed(2) + '%';
+    case 'pct2': return (x < 0 ? '-' : '') + cp.fixed(x, 2) + '%';
     case 'pct0': return x.toFixed(0) + '%';
     case 'g1': return String(+x.toFixed(1));
     case 'sig': return String(+x.toPrecision(3));
-    case 'pts': return (x > 0 ? '+' : x < 0 ? '-' : '') + Math.abs(x).toFixed(2);
+    case 'pts': return (x > 0 ? '+' : x < 0 ? '-' : '') + cp.fixed(x, 2);
     case 'num1': return x.toFixed(1);
     case 'int': return String(Math.round(x));
     case 'usd': return '$' + x.toFixed(4);
@@ -108,7 +110,7 @@ dash.calc('locked_by_seed', {
 dash.calc('locked_paired', {
   inputs: ['runs'],
   title: 'Locked CIFAR-100: each LLM optimizer minus GP-hedge',
-  description: 'For each LLM optimizer of the locked setting, its mean best accuracy and its best-accuracy difference to GP-hedge (which starts from the ResNet-18 recipe) on the same seeds: mean, smallest, seeds won, seeds with a lead of at least 3 percentage points, the two-sided exact sign-test p value and the paired t statistic.',
+  description: 'For each LLM optimizer of the locked setting, its mean best accuracy and its best-accuracy difference to GP-hedge (which starts from the ResNet-18 recipe) on the same seeds: mean, smallest, seeds won, seeds with a lead of at least 3 percentage points, the two-sided exact sign-test p value and the paired t statistic; and its mean difference to gpt-6-luna with the seeds won against it.',
   fn: (runs) => {
     const TARGET = 3; // the 3-point lead the person asked for
     const L = runs.filter((r) => r.setting_id === 'c100L'), by = {}, label = {};
@@ -116,7 +118,9 @@ dash.calc('locked_paired', {
     const base = by[cp.GP_BASE];
     if (!base) return [];
     const choose = function (n, k) { let c = 1; for (let i = 1; i <= k; i++) c = c * (n - k + i) / i; return c; };
+    const luna = by.llm_informed || {};
     return cp.LLM_ARMS.filter((a) => by[a]).map(function (a) {
+      const dl = a === 'llm_informed' ? [] : Object.keys(by[a]).filter((s) => s in luna).map((s) => by[a][s] - luna[s]);
       const seeds = Object.keys(by[a]).filter((s) => s in base);
       const d = seeds.map((s) => by[a][s] - base[s]), n = d.length, m = cp.mean(d);
       const sd = n > 1 ? Math.sqrt(d.reduce((s, x) => s + (x - m) * (x - m), 0) / (n - 1)) : null;
@@ -125,7 +129,8 @@ dash.calc('locked_paired', {
       return {
         arm_id: a, arm: label[a], n: n, mean: cp.mean(seeds.map((s) => by[a][s])), baseline_mean: cp.mean(seeds.map((s) => base[s])),
         mean_diff: m, min_diff: Math.min(...d), max_diff: Math.max(...d), wins: wins, ge3: d.filter((x) => x >= TARGET).length,
-        sign_p: Math.min(1, 2 * tail / Math.pow(2, wins + losses)), paired_t: sd ? m / (sd / Math.sqrt(n)) : null
+        sign_p: Math.min(1, 2 * tail / Math.pow(2, wins + losses)), paired_t: sd ? m / (sd / Math.sqrt(n)) : null,
+        lead_luna: dl.length ? cp.mean(dl) : null, wins_luna: dl.length ? dl.filter((x) => x > 0).length : null
       };
     });
   }
@@ -173,6 +178,34 @@ dash.calc('usage_summary', {
       };
     });
   }
+});
+
+dash.calc('usage_table', {
+  inputs: ['usage', 'prices'],
+  title: 'Measured usage and cost per run (LLMs through OpenRouter)',
+  description: 'For each LLM run through OpenRouter on the locked CIFAR-100 seeds, per 10-evaluation run on average: API calls, input, output and reasoning tokens, minutes waiting for the API, and cost at the list price.',
+  fn: (usage, prices) => {
+    const price = {}, by = {};
+    prices.forEach((p) => { price[p.model] = p; });
+    usage.forEach((u) => { (by[u.arm_id] = by[u.arm_id] || []).push(u); });
+    return cp.LLM_ARMS.filter((a) => by[a]).map(function (a) {
+      const rows = by[a], avg = (f) => cp.mean(rows.map((u) => +u[f])), p = price[cp.MEASURED_MODEL[a]];
+      const tin = avg('prompt_tokens'), tout = avg('completion_tokens');
+      return { arm_id: a, arm: rows[0].arm, calls: avg('calls'), tok_in: tin, tok_out: tout, reasoning: avg('reasoning_tokens'),
+        llm_minutes: avg('llm_seconds') / 60, price_in: p ? +p.usd_per_m_input : null, price_out: p ? +p.usd_per_m_output : null,
+        usd: p ? tin * +p.usd_per_m_input / 1e6 + tout * +p.usd_per_m_output / 1e6 : null };
+    });
+  }
+});
+
+dash.calc('usage_totals', {
+  inputs: ['usage'],
+  title: 'Replies that could not be read at first',
+  description: 'Over all finished runs through OpenRouter: how many replies had broken characters escaped or were asked again, for Qwen3.5-9B and for the other models together.',
+  fn: (usage) => ['llm_qwen9b', 'others'].map(function (key) {
+    const rows = usage.filter((u) => (key === 'others') !== (u.arm_id === 'llm_qwen9b'));
+    return { key: key, runs: rows.length, repairs: rows.reduce((s, u) => s + +u.repairs, 0), reasks: rows.reduce((s, u) => s + +u.reasks, 0) };
+  })
 });
 
 dash.calc('budget', {
@@ -255,6 +288,32 @@ dash.calc('by_k', {
   }
 });
 
+// ranges over the strong LLMs, the ones that beat GP-hedge on every seed of the locked run
+dash.calc('strong', {
+  inputs: ['runs', 'curve', 'search_stats'],
+  title: 'Locked CIFAR-100: the LLMs that beat GP-hedge on every seed',
+  description: 'How many LLM optimizers beat GP-hedge on all 8 seeds, and over them the smallest and largest: mean best accuracy, lead over GP-hedge after 1, 3, 5 and 10 evaluations, what evaluations 6-10 add, the first evaluation at which they reach GP-hedge\'s 10-evaluation result, settings changed per step, and width of the best network.',
+  fn: (runs, curve, stats) => {
+    const L = runs.filter((r) => r.setting_id === 'c100L'), by = {}, cur = {}, st = {};
+    L.forEach((r) => { (by[r.arm_id] = by[r.arm_id] || {})[r.seed] = +r.best_pct; });
+    curve.forEach((r) => { (cur[r.arm_id] = cur[r.arm_id] || {})[+r.k] = +r.mean_best_pct; });
+    stats.forEach((r) => { st[r.arm_id] = r; });
+    const gp = by[cp.GP_BASE], g = cur[cp.GP_BASE];
+    if (!gp || !g) return [];
+    const arms = cp.LLM_ARMS.filter((a) => by[a] && cur[a] && Object.keys(by[a]).every((s) => by[a][s] > gp[s]));
+    if (!arms.length) return [];
+    const out = { key: 'strong', n: arms.length, n_llms: cp.LLM_ARMS.filter((a) => by[a]).length };
+    const range = function (name, f) { const v = arms.map(f).filter((x) => x != null); out[name + '_min'] = Math.min(...v); out[name + '_max'] = Math.max(...v); };
+    range('mean', (a) => cp.mean(Object.values(by[a])));
+    [1, 3, 5, 10].forEach((k) => range('lead' + k, (a) => cur[a][k] - g[k]));
+    range('late', (a) => cur[a][10] - cur[a][5]);
+    range('pass', (a) => { for (let k = 1; k <= 10; k++) if (cur[a][k] >= g[10]) return k; return null; });
+    range('changed', (a) => st[a] ? +st[a].knobs_changed_mean : null);
+    range('width', (a) => st[a] ? +st[a].best_width_mean : null);
+    return [out];
+  }
+});
+
 dash.calc('pilot_summary', {
   inputs: ['pilot'],
   title: 'Minutes per 10-epoch evaluation alone on a GPU',
@@ -312,15 +371,15 @@ dash.draw('curveChart', function (el) {
     return { id: id, color: cp.color(id), name: rows.length ? rows[0].arm : id, pts: rows.map((r) => ({ k: +r.k, y: +r.mean_best_pct, r: r })) };
   }).filter((s) => s.pts.length);
   if (!series.length) { el.textContent = '—'; return; }
-  const W = Math.max(280, el.clientWidth || 520), H = 320;
+  const W = Math.max(280, el.clientWidth || 520), H = W < 520 ? 420 : 440;
   const svg = d3.select(el).append('svg').attr('viewBox', '0 0 ' + W + ' ' + H).attr('width', '100%').attr('role', 'img')
     .attr('aria-label', 'Best accuracy after k evaluations for GP-hedge and the LLM optimizers of the locked CIFAR-100 run, mean of 8 seeds');
   const legBottom = cp.legend(svg, series.map((s) => ({ name: s.name, color: s.color, kind: 'line' })), 8, 12, W - 8);
   const m = { t: legBottom + 16, r: 16, b: 36, l: 48 };
   const ys = series.flatMap((s) => s.pts.map((p) => p.y));
   const x = d3.scaleLinear().domain([1, 10]).range([m.l, W - m.r]);
-  const y = d3.scaleLinear().domain([d3.min(ys) - 0.5, d3.max(ys) + 0.5]).nice().range([H - m.b, m.t]);
-  svg.append('g').selectAll('line').data(y.ticks(5)).join('line').attr('class', 'cp-gridline')
+  const y = d3.scaleLinear().domain([Math.floor(d3.min(ys)), Math.ceil(d3.max(ys))]).range([H - m.b, m.t]);
+  svg.append('g').selectAll('line').data(y.ticks(7)).join('line').attr('class', 'cp-gridline')
     .attr('x1', m.l).attr('x2', W - m.r).attr('y1', (t) => y(t)).attr('y2', (t) => y(t));
   svg.append('g').attr('class', 'cp-axis').attr('transform', 'translate(0,' + (H - m.b) + ')')
     .call(d3.axisBottom(x).tickValues(W < 420 ? [1, 4, 7, 10] : d3.range(1, 11)).tickFormat(d3.format('d')).tickSizeOuter(0));
@@ -456,6 +515,16 @@ dash.draw('trajExamples', function (el) {
   seeds.forEach(function (s) { const o = document.createElement('option'); o.value = s; o.textContent = s; o.selected = s === cp.trajSeed; sel.appendChild(o); });
   lab.appendChild(sel);
   bar.appendChild(lab);
+  // which models to show: the three of the first report, the three open-weight models added later, or all
+  const have = cp.LLM_ARMS.filter((a) => rows.some((r) => r.arm_id === a));
+  const SETS = [['gpt-6-luna, DeepSeek, Qwen3.5-9B', ['llm_informed', 'llm_deepseek', 'llm_qwen9b']], ['GLM-5.4, MiniMax M3.1-Flash, Kimi K3.1-Pro', ['llm_glm', 'llm_minimax', 'llm_kimi']]]
+    .map(([n, ids]) => [n, ids.filter((a) => have.indexOf(a) >= 0)]).filter(([, ids]) => ids.length).concat([['all ' + have.length, have]]);
+  cp.trajSet = SETS[Math.min(cp.trajSetIndex || 0, SETS.length - 1)][1];
+  const lab2 = document.createElement('label'), sel2 = document.createElement('select');
+  lab2.textContent = 'Models ';
+  SETS.forEach(function ([n], i) { const o = document.createElement('option'); o.value = i; o.textContent = n; o.selected = i === (cp.trajSetIndex || 0); sel2.appendChild(o); });
+  lab2.appendChild(sel2);
+  bar.appendChild(lab2);
   const hint = document.createElement('span');
   hint.className = 'cp-cap';
   hint.textContent = 'The same seed means the same data order and initialisation for every optimizer. Bold rows found a new best.';
@@ -467,7 +536,7 @@ dash.draw('trajExamples', function (el) {
     ['acc_pct', 'Accuracy', 'pct2', 'n'], ['best_pct', 'Best so far', 'pct2', 'n'], ['plan', 'What the model said it would test', null, 'reason']];
   const render = function () {
     holder.replaceChildren();
-    cp.LLM_ARMS.forEach(function (a) {
+    cp.trajSet.forEach(function (a) {
       const rs = rows.filter((r) => r.traj === a + '|' + cp.trajSeed).sort((u, v) => +u.k - +v.k);
       if (!rs.length) return;
       const last = rs[rs.length - 1];
@@ -513,6 +582,7 @@ dash.draw('trajExamples', function (el) {
     });
   };
   sel.addEventListener('change', function () { cp.trajSeed = sel.value; render(); });
+  sel2.addEventListener('change', function () { cp.trajSetIndex = +sel2.value; cp.trajSet = SETS[cp.trajSetIndex][1]; render(); });
   render();
 });
 
@@ -609,7 +679,7 @@ dash.draw('knobBars', function (el) {
   const rows = cp.knobsByImportance(d.data || []);
   if (!rows.length) { el.textContent = '—'; return; }
   const S = [{ f: 'box_pct', name: 'Over the whole search box', color: 'var(--color-fg)' },
-    { f: 'local_pct', name: 'Where gpt-6-luna and DeepSeek search', color: 'var(--cds-chart-muted)' }];
+    { f: 'local_pct', name: 'Where the strong LLMs search', color: 'var(--cds-chart-muted)' }];
   const W = Math.max(280, el.clientWidth || 600), rowH = 34, lw = W < 520 ? 112 : 140;
   const svg = d3.select(el).append('svg').attr('width', '100%').attr('role', 'img')
     .attr('aria-label', 'Share of the variation in accuracy carried by each of the 11 settings, over the whole search box and where the strong LLMs search');
@@ -703,12 +773,13 @@ dash.draw('knobVerdicts', function (el) {
     arms.forEach(function (a) {
       const f = F.data.find((q) => q.knob_id === r.knob_id && q.arm_id === a), td = tr.appendChild(document.createElement('td'));
       if (!f) { td.textContent = '—'; return; }
-      const g = GLYPH[f.verdict] || ['·', ''], m = document.createElement('span'), v = document.createElement('span'), sub = document.createElement('div');
+      const g = GLYPH[f.verdict] || ['·', ''], m = document.createElement('span'), v = document.createElement('span'), sub = document.createElement('div'), sub2 = document.createElement('div');
       m.className = 'cp-glyph cp-' + g[1]; m.textContent = g[0] + ' ';
       v.textContent = f.verdict; v.setAttribute('data-source', 'knob_found'); v.setAttribute('data-field', 'verdict'); v.setAttribute('data-where', 'key=' + f.key);
-      sub.className = 'cp-cap';
-      sub.textContent = cp.fmt(f.first_med, 'sig') + ' → ' + cp.fmt(f.best_med, 'sig') + ' · ' + f.best_in + ' of ' + f.n + ' seeds';
-      td.append(m, v, sub);
+      sub.className = sub2.className = 'cp-cap';
+      sub.textContent = cp.fmt(f.first_med, 'sig') + ' → ' + cp.fmt(f.best_med, 'sig');
+      sub2.textContent = f.best_in + ' of ' + f.n + ' seeds';
+      td.append(m, v, sub, sub2);
     });
   });
   const wrap = document.createElement('div');
@@ -744,13 +815,63 @@ dash.draw('knobTendency', function (el) {
     const wrap = document.createElement('div'); wrap.className = 'cp-tablewrap'; wrap.appendChild(t);
     el.append(h, wrap);
   };
-  table('How often each setting is changed (share of evaluations after the first)', function (td, f) {
-    td.textContent = cp.fmt(f.changed_pct, 'pct0');
-    td.setAttribute('data-source', 'knob_found'); td.setAttribute('data-field', 'changed_pct'); td.setAttribute('data-where', 'key=' + f.key);
-    td.style.background = 'color-mix(in srgb, var(--color-fg) ' + Math.round(+f.changed_pct * 0.28) + '%, transparent)';
-  });
   table('First guess → best point (medians over the 8 seeds)', function (td, f) {
     td.textContent = cp.fmt(f.first_med, 'sig') + ' → ' + cp.fmt(f.best_med, 'sig');
     td.setAttribute('data-source', 'knob_found'); td.setAttribute('data-field', 'best_med'); td.setAttribute('data-where', 'key=' + f.key);
+  });
+});
+
+dash.draw('knobTree', function (el) {
+  const P = dash.data('knob_profile'), T = dash.data('knob_tree'), K = dash.data('knobs');
+  el.replaceChildren();
+  const bad = [P, T, K].find((d) => d.status !== 'ok');
+  if (bad) { el.textContent = cp.failText(bad); return; }
+  const rows = P.data || [], knobs = cp.knobsByImportance(K.data || []);
+  const arms = Array.from(new Set(rows.slice().sort((a, b) => +a.row - +b.row).map((r) => r.arm_id)));
+  if (!arms.length || !knobs.length) { el.textContent = '—'; return; }
+  const at = {}; rows.forEach((r) => { at[r.arm_id + '|' + r.knob_id] = r; });
+  const W = Math.max(960, el.clientWidth || 1000), treeW = 120, nameW = 96, rowH = 30, gapRow = 12, headH = 80, gap = 30;
+  const cw = (W - treeW - nameW - gap - 24) / (2 * knobs.length), n = knobs.length;
+  const x0 = treeW + nameW, x1 = x0 + n * cw + gap, isLLM = (a) => a !== cp.GP_BASE;
+  const yOf = (i) => headH + i * rowH + (isLLM(arms[i]) ? 0 : gapRow);
+  const H = yOf(arms.length - 1) + rowH + 6;
+  const wrap = document.createElement('div'); wrap.className = 'cp-tablewrap'; el.appendChild(wrap);
+  const svg = d3.select(wrap).append('svg').attr('viewBox', '0 0 ' + W + ' ' + H).attr('width', W).style('min-width', '760px').attr('role', 'img')
+    .attr('aria-label', 'Cluster tree of the LLMs by their tendencies on the 11 settings, and for every optimizer where its best point sits on each setting and how often it changes it');
+  const tip = cp.tip(el);
+  [['Best point: low to high on the setting', x0], ['How often it is changed', x1]].forEach(function ([t, x]) {
+    svg.append('text').attr('class', 'cp-svgtext').attr('x', x).attr('y', 12).style('font-weight', 600).text(t);
+  });
+  knobs.forEach(function (k, j) {
+    [x0, x1].forEach(function (x) {
+      svg.append('text').attr('class', 'cp-svgmuted').attr('transform', 'translate(' + (x + (j + 0.5) * cw + 4) + ',' + (headH - 6) + ') rotate(-38)')
+        .attr('text-anchor', 'start').text(cp.KNOB_SHORT[k.knob_id] || k.knob);
+    });
+  });
+  // the tree, over the LLM rows only: leaves at the names, merges further left the more different they are
+  const merges = (T.data || []).map((m) => ({ y1: +m.y1, y2: +m.y2, h1: +m.h1, h2: +m.h2, h: +m.h }));
+  const hx = d3.scaleLinear().domain([0, d3.max(merges, (m) => m.h) || 1]).range([treeW - 8, 8]);
+  const cy = (p) => headH + p * rowH + rowH / 2;
+  merges.forEach(function (m) {
+    svg.append('path').attr('fill', 'none').style('stroke', 'var(--color-fg-muted)').attr('stroke-width', 1.5)
+      .attr('d', 'M' + hx(m.h1) + ',' + cy(m.y1) + 'H' + hx(m.h) + 'V' + cy(m.y2) + 'H' + hx(m.h2));
+  });
+  arms.forEach(function (a, i) {
+    const y = yOf(i);
+    svg.append('text').attr('class', 'cp-svgtext').attr('x', treeW).attr('y', y + rowH / 2 + 4).text(at[a + '|' + knobs[0].knob_id].short);
+    knobs.forEach(function (k, j) {
+      const r = at[a + '|' + k.knob_id];
+      if (!r) return;
+      [[x0, +r.best_pos, cp.fmt(r.best_med, 'sig'), 'best_med'], [x1, +r.changed_pct / 100, cp.fmt(r.changed_pct, 'pct0'), 'changed_pct']].forEach(function ([x, v, label, field]) {
+        svg.append('rect').attr('x', x + j * cw + 1).attr('y', y + 2).attr('width', cw - 2).attr('height', rowH - 4).attr('rx', 2)
+          .style('fill', 'color-mix(in srgb, var(--color-fg) ' + Math.round(4 + 46 * Math.max(0, Math.min(1, v))) + '%, var(--color-panel))')
+          .attr('data-source', 'knob_profile').attr('data-field', field).attr('data-where', 'key=' + r.key)
+          .on('pointerenter', (ev) => tip.show(ev, r.short + ', ' + r.knob.toLowerCase() + ': first ' + cp.fmt(r.first_med, 'sig') + ', best ' + cp.fmt(r.best_med, 'sig')
+            + ' (medians); changed in ' + cp.fmt(r.changed_pct, 'pct0') + ' of the evaluations after the first'))
+          .on('pointerleave', tip.hide);
+        if (cw >= 30) svg.append('text').attr('class', 'cp-svgtext').attr('x', x + (j + 0.5) * cw).attr('y', y + rowH / 2 + 4).attr('text-anchor', 'middle')
+          .style('font-size', '10px').style('pointer-events', 'none').text(label);
+      });
+    });
   });
 });

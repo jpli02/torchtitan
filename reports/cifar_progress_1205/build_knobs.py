@@ -41,10 +41,10 @@ ARMS = [("gp10", "gp10"), ("gp5", "gp5"), ("gp_warm", "gp_warm"), ("luna_informe
         ("deepseek_informed", "llm_deepseek"), ("qwen9b_informed", "llm_qwen9b"), ("glm_informed", "llm_glm"),
         ("minimax_informed", "llm_minimax"), ("kimi_informed", "llm_kimi")]
 SHOW = {"gp_warm": "GP-hedge", "llm_informed": "gpt-6-luna, informed", "llm_deepseek": "DeepSeek V4.1 Flash, informed",
-        "llm_qwen9b": "Qwen3.5-9B, informed", "llm_glm": "GLM, informed", "llm_minimax": "MiniMax, informed", "llm_kimi": "Kimi, informed"}
+        "llm_glm": "GLM, informed", "llm_minimax": "MiniMax, informed", "llm_kimi": "Kimi, informed", "llm_qwen9b": "Qwen3.5-9B, informed"}
 SHORT = {"gp_warm": "GP-hedge", "llm_informed": "gpt-6-luna", "llm_deepseek": "DeepSeek", "llm_qwen9b": "Qwen3.5-9B", "llm_glm": "GLM",
          "llm_minimax": "MiniMax", "llm_kimi": "Kimi"}
-REGION = {"weight_decay": (1e-4, 1e-3), "momentum": (0.85, 0.95)}  # where gpt-6-luna and DeepSeek stay
+REGION = {"weight_decay": (1e-4, 1e-3), "momentum": (0.85, 0.95)}  # where the LLMs that beat GP-hedge on every seed stay (share of their evaluations: region_min_pct)
 MATTERS = 3.0  # a response curve that swings by at least this many points counts as a setting worth finding
 
 rows = []
@@ -168,7 +168,7 @@ for aid, name in SHOW.items():
             verdict = "found on some seeds"
         found.append({"key": f"{n}|{aid}", "knob_id": n, "knob": LABEL[n], "arm_id": aid, "arm": name, "short": SHORT[aid],
                       "first_med": round(float(np.median(first)), 6), "best_med": round(float(np.median(best)), 6),
-                      "first_in": fi, "best_in": bi, "best_out": N - bi, "n": N,
+                      "first_in": fi, "best_in": bi, "best_out": N - bi, "best_above": sum(v > good[n]["hi"] + 1e-9 for v in best), "n": N,
                       "changed_pct": round(100 * float(np.mean(changed)), 1), "verdict": verdict})
 
 # raw averages, no surrogate: GP-hedge points with high momentum, by weight decay; and the combined pull of the best points,
@@ -200,6 +200,91 @@ meta = [{"key": "surrogate", "n_evals": len(rows), "n_traj": len(set(group)), "r
 write("knobs.csv", knobs)
 write("knob_curves.csv", curves)
 write("knob_found.csv", found)
+# Grouping by tendency (user, 2026-12-13: "按照11维度的倾向性上分个类"): each LLM's profile over the 11 settings is its median
+# first guess and best point (position on the setting's axis, batch size on a log scale) and how often it changes the setting;
+# Ward clustering of the profiles, and how stable the groups are when the 8 seeds are resampled (the same seeds for every LLM)
+from scipy.cluster.hierarchy import fcluster, linkage, optimal_leaf_ordering  # noqa: E402
+from scipy.spatial.distance import pdist  # noqa: E402
+
+LLMS = [a for a in SHOW if a.startswith("llm_") and any(t == a for t, _ in traj)]
+SEEDS = sorted({s for a, s in traj if a in LLMS})
+
+
+def position(n, v):
+    lo, hi = AXIS[n]
+    return (np.log2(v) - 6) / 3 if n == "batch_size" else (v - lo) / (hi - lo)
+
+
+per_seed = {}
+for a in LLMS:
+    firsts, bests, chg = [], [], []
+    for s in SEEDS:
+        rs = traj[(a, s)]
+        firsts.append([position(n, rs[0][n]) for n in KN])
+        bests.append([position(n, max(rs, key=lambda r: r["acc"])[n]) for n in KN])
+        ch = []
+        for k in range(1, len(rs)):
+            inc = max(rs[:k], key=lambda r: r["acc"])
+            ch.append([abs(rs[k][n] - inc[n]) > 1e-9 for n in KN])
+        chg.append(np.mean(ch, axis=0))
+    per_seed[a] = (np.array(firsts), np.array(bests), np.array(chg))
+
+
+def profile(a, idx):
+    f_, b_, c_ = per_seed[a]
+    return np.concatenate([np.median(f_[idx], 0), np.median(b_[idx], 0), c_[idx].mean(0)])
+
+
+ALL = np.arange(len(SEEDS))
+V = np.array([profile(a, ALL) for a in LLMS])
+Z = optimal_leaf_ordering(linkage(V, "ward"), V)
+k3, k2 = fcluster(Z, 3, "maxclust"), fcluster(Z, 2, "maxclust")
+order = list(dict.fromkeys(int(i) for i in np.concatenate([Z[:, :2].ravel()]).astype(int) if i < len(LLMS)))
+from scipy.cluster.hierarchy import leaves_list  # noqa: E402
+order = [int(i) for i in leaves_list(Z)]
+co3, alone = np.zeros((len(LLMS), len(LLMS))), 0
+rng, B = np.random.default_rng(5), 1000
+for _ in range(B):
+    idx = rng.choice(len(SEEDS), len(SEEDS))
+    W = np.array([profile(a, idx) for a in LLMS])
+    c3, c2 = fcluster(linkage(W, "ward"), 3, "maxclust"), fcluster(linkage(W, "ward"), 2, "maxclust")
+    co3 += c3[:, None] == c3[None, :]
+    q = LLMS.index("llm_qwen9b")
+    alone += int((c2 == c2[q]).sum() == 1)
+co3 = 100 * co3 / B
+print("leaf order:", [SHORT[LLMS[i]] for i in order], "| k3:", dict(zip([SHORT[a] for a in LLMS], k3)), "| k2:", dict(zip([SHORT[a] for a in LLMS], k2)))
+print("Qwen alone at two groups in", round(100 * alone / B), "% of seed resamples; same group at three groups (%):")
+for i, a in enumerate(LLMS):
+    print(f"  {SHORT[a]:11s}", " ".join(f"{SHORT[b]}:{co3[i, j]:.0f}" for j, b in enumerate(LLMS) if j != i))
+
+# the profile of every optimizer (GP-hedge for reference, not clustered) and the cluster tree, for the page
+med = {f["key"]: f for f in found}
+prof = []
+for rank, a in enumerate([LLMS[i] for i in order] + ["gp_warm"]):
+    for n in KN:
+        f = med[f"{n}|{a}"]
+        prof.append({"key": f"{a}|{n}", "arm_id": a, "arm": SHOW[a], "short": SHORT[a], "row": rank, "knob_id": n,
+                     "knob": LABEL[n], "first_med": f["first_med"], "best_med": f["best_med"], "changed_pct": f["changed_pct"],
+                     "best_pos": round(float(position(n, f["best_med"])), 3)})
+tree, where = [], {i: (float(order.index(i)), 0.0) for i in range(len(LLMS))}
+for m, (a, b, h, _) in enumerate(Z):
+    (ya, ha), (yb, hb) = where[int(a)], where[int(b)]
+    tree.append({"key": f"m{m}", "y1": round(ya, 3), "y2": round(yb, 3), "h1": round(ha, 4), "h2": round(hb, 4), "h": round(float(h), 4)})
+    where[len(LLMS) + m] = ((ya + yb) / 2, float(h))
+bests = {a: {s: max(r["acc"] for r in traj[(a, s)]) for s in SEEDS} for a in LLMS + ["gp_warm"]}
+strong = [a for a in LLMS if all(bests[a][s] > bests["gp_warm"][s] for s in SEEDS)]
+tops = [max((f for f in found if f["arm_id"] == a), key=lambda f: f["changed_pct"])["knob_id"] for a in strong]
+g, mx = LLMS.index("llm_glm"), LLMS.index("llm_minimax")
+in_region = lambda a: 100 * float(np.mean([all(lo - 1e-9 <= r[n] <= hi + 1e-9 for n, (lo, hi) in REGION.items()) for r in rows if r["arm"] == a]))  # noqa: E731
+group_meta = {"n_strong": len(strong), "region_min_pct": int(min(in_region(a) for a in strong)), "qwen_alone_pct": round(100 * alone / B), "glm_minimax_pct": round(float(co3[g, mx])),
+              "other_pair_max_pct": round(float(max(co3[i, j] for i in range(len(LLMS)) for j in range(len(LLMS)) if i < j and {i, j} != {g, mx}))),
+              "lr_top_n": tops.count("lr"),
+              "width_llm_min": min(med[f"base_width|{a}"]["best_in"] for a in LLMS), "width_llm_max": max(med[f"base_width|{a}"]["best_in"] for a in LLMS),
+              "wd_strong_min": min(med[f"weight_decay|{a}"]["best_in"] for a in strong), "mixup_strong_min": min(med[f"mixup_alpha|{a}"]["best_in"] for a in strong)}
+print("strong LLMs (beat GP-hedge on every seed):", [SHORT[a] for a in strong], "| most changed:", tops, "|", group_meta)
+write("knob_profile.csv", prof)
+write("knob_tree.csv", tree)
+
 # robustness of the ranking: three model types, on all points and on GP-hedge's points alone
 from sklearn.ensemble import ExtraTreesRegressor, HistGradientBoostingRegressor  # noqa: E402
 
@@ -220,6 +305,7 @@ for kind, make in KINDS.items():
         robust.append({"key": f"{kind}|{sub}", "model": kind, "points": sub, "r2_pct": round(100 * (1 - ((ys - pred) ** 2).sum() / ((ys - ys.mean()) ** 2).sum())),
                        "first": LABEL[rank[0]], "second": LABEL[rank[1]], "wd_pct": round(st["weight_decay"], 1),
                        "momentum_pct": round(st["momentum"], 1), "nesterov_pct": round(st["nesterov"], 1)})
+meta[0].update(group_meta)
 meta[0].update({"n_checks": len(robust), "wd_first": sum(r["first"] == "Weight decay" for r in robust),
                 "mom_second": sum(r["second"] == "Momentum" for r in robust), "nesterov_max": max(r["nesterov_pct"] for r in robust)})
 write("knob_robust.csv", robust)

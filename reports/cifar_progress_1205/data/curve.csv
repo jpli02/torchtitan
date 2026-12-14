@@ -1,61 +1,91 @@
 key,arm_id,arm,k,mean_best_pct,n
-gp10|1,gp10,"GP-hedge (n_initial 10, grid)",1,60.54,8
-gp10|2,gp10,"GP-hedge (n_initial 10, grid)",2,61.93,8
-gp10|3,gp10,"GP-hedge (n_initial 10, grid)",3,62.32,8
-gp10|4,gp10,"GP-hedge (n_initial 10, grid)",4,62.97,8
-gp10|5,gp10,"GP-hedge (n_initial 10, grid)",5,63.9,8
-gp10|6,gp10,"GP-hedge (n_initial 10, grid)",6,64.22,8
-gp10|7,gp10,"GP-hedge (n_initial 10, grid)",7,64.22,8
-gp10|8,gp10,"GP-hedge (n_initial 10, grid)",8,64.55,8
-gp10|9,gp10,"GP-hedge (n_initial 10, grid)",9,64.91,8
-gp10|10,gp10,"GP-hedge (n_initial 10, grid)",10,65.02,8
-gp5|1,gp5,GP-hedge (n_initial 5),1,62.38,8
+gp10|1,gp10,"GP-hedge (n_initial 10, grid)",1,60.54375,8
+gp10|2,gp10,"GP-hedge (n_initial 10, grid)",2,61.92625,8
+gp10|3,gp10,"GP-hedge (n_initial 10, grid)",3,62.325,8
+gp10|4,gp10,"GP-hedge (n_initial 10, grid)",4,62.96625,8
+gp10|5,gp10,"GP-hedge (n_initial 10, grid)",5,63.90125,8
+gp10|6,gp10,"GP-hedge (n_initial 10, grid)",6,64.21625,8
+gp10|7,gp10,"GP-hedge (n_initial 10, grid)",7,64.21625,8
+gp10|8,gp10,"GP-hedge (n_initial 10, grid)",8,64.55125,8
+gp10|9,gp10,"GP-hedge (n_initial 10, grid)",9,64.90625,8
+gp10|10,gp10,"GP-hedge (n_initial 10, grid)",10,65.0175,8
+gp5|1,gp5,GP-hedge (n_initial 5),1,62.38375,8
 gp5|2,gp5,GP-hedge (n_initial 5),2,63.55,8
-gp5|3,gp5,GP-hedge (n_initial 5),3,63.87,8
-gp5|4,gp5,GP-hedge (n_initial 5),4,64.46,8
-gp5|5,gp5,GP-hedge (n_initial 5),5,64.67,8
-gp5|6,gp5,GP-hedge (n_initial 5),6,64.67,8
-gp5|7,gp5,GP-hedge (n_initial 5),7,64.67,8
-gp5|8,gp5,GP-hedge (n_initial 5),8,64.82,8
-gp5|9,gp5,GP-hedge (n_initial 5),9,64.84,8
+gp5|3,gp5,GP-hedge (n_initial 5),3,63.86875,8
+gp5|4,gp5,GP-hedge (n_initial 5),4,64.45625,8
+gp5|5,gp5,GP-hedge (n_initial 5),5,64.67375,8
+gp5|6,gp5,GP-hedge (n_initial 5),6,64.67375,8
+gp5|7,gp5,GP-hedge (n_initial 5),7,64.67375,8
+gp5|8,gp5,GP-hedge (n_initial 5),8,64.82375,8
+gp5|9,gp5,GP-hedge (n_initial 5),9,64.8425,8
 gp5|10,gp5,GP-hedge (n_initial 5),10,65.07,8
 gp_warm|1,gp_warm,GP-hedge,1,63.48,8
-gp_warm|2,gp_warm,GP-hedge,2,64.01,8
-gp_warm|3,gp_warm,GP-hedge,3,64.27,8
-gp_warm|4,gp_warm,GP-hedge,4,64.94,8
-gp_warm|5,gp_warm,GP-hedge,5,64.94,8
-gp_warm|6,gp_warm,GP-hedge,6,65.58,8
-gp_warm|7,gp_warm,GP-hedge,7,65.87,8
+gp_warm|2,gp_warm,GP-hedge,2,64.01125,8
+gp_warm|3,gp_warm,GP-hedge,3,64.26625,8
+gp_warm|4,gp_warm,GP-hedge,4,64.9375,8
+gp_warm|5,gp_warm,GP-hedge,5,64.9375,8
+gp_warm|6,gp_warm,GP-hedge,6,65.5825,8
+gp_warm|7,gp_warm,GP-hedge,7,65.8725,8
 gp_warm|8,gp_warm,GP-hedge,8,65.93,8
 gp_warm|9,gp_warm,GP-hedge,9,65.93,8
-gp_warm|10,gp_warm,GP-hedge,10,66.17,8
-llm_informed|1,llm_informed,"gpt-6-luna, informed",1,63.72,8
+gp_warm|10,gp_warm,GP-hedge,10,66.17375,8
+llm_informed|1,llm_informed,"gpt-6-luna, informed",1,63.7225,8
 llm_informed|2,llm_informed,"gpt-6-luna, informed",2,67.14,8
-llm_informed|3,llm_informed,"gpt-6-luna, informed",3,68.48,8
-llm_informed|4,llm_informed,"gpt-6-luna, informed",4,69.28,8
-llm_informed|5,llm_informed,"gpt-6-luna, informed",5,69.84,8
-llm_informed|6,llm_informed,"gpt-6-luna, informed",6,70.17,8
-llm_informed|7,llm_informed,"gpt-6-luna, informed",7,70.19,8
-llm_informed|8,llm_informed,"gpt-6-luna, informed",8,70.37,8
-llm_informed|9,llm_informed,"gpt-6-luna, informed",9,70.54,8
-llm_informed|10,llm_informed,"gpt-6-luna, informed",10,70.54,8
-llm_deepseek|1,llm_deepseek,"DeepSeek V4.1 Flash, informed",1,67.54,8
-llm_deepseek|2,llm_deepseek,"DeepSeek V4.1 Flash, informed",2,69.22,8
-llm_deepseek|3,llm_deepseek,"DeepSeek V4.1 Flash, informed",3,69.53,8
-llm_deepseek|4,llm_deepseek,"DeepSeek V4.1 Flash, informed",4,69.95,8
-llm_deepseek|5,llm_deepseek,"DeepSeek V4.1 Flash, informed",5,70.39,8
-llm_deepseek|6,llm_deepseek,"DeepSeek V4.1 Flash, informed",6,70.39,8
-llm_deepseek|7,llm_deepseek,"DeepSeek V4.1 Flash, informed",7,70.55,8
-llm_deepseek|8,llm_deepseek,"DeepSeek V4.1 Flash, informed",8,70.83,8
-llm_deepseek|9,llm_deepseek,"DeepSeek V4.1 Flash, informed",9,70.87,8
-llm_deepseek|10,llm_deepseek,"DeepSeek V4.1 Flash, informed",10,70.87,8
-llm_qwen9b|1,llm_qwen9b,"Qwen3.5-9B, informed",1,58.78,8
-llm_qwen9b|2,llm_qwen9b,"Qwen3.5-9B, informed",2,62.19,8
-llm_qwen9b|3,llm_qwen9b,"Qwen3.5-9B, informed",3,63.67,8
-llm_qwen9b|4,llm_qwen9b,"Qwen3.5-9B, informed",4,64.98,8
-llm_qwen9b|5,llm_qwen9b,"Qwen3.5-9B, informed",5,66.16,8
-llm_qwen9b|6,llm_qwen9b,"Qwen3.5-9B, informed",6,66.38,8
-llm_qwen9b|7,llm_qwen9b,"Qwen3.5-9B, informed",7,66.88,8
-llm_qwen9b|8,llm_qwen9b,"Qwen3.5-9B, informed",8,66.91,8
-llm_qwen9b|9,llm_qwen9b,"Qwen3.5-9B, informed",9,66.93,8
-llm_qwen9b|10,llm_qwen9b,"Qwen3.5-9B, informed",10,67.08,8
+llm_informed|3,llm_informed,"gpt-6-luna, informed",3,68.4775,8
+llm_informed|4,llm_informed,"gpt-6-luna, informed",4,69.28375,8
+llm_informed|5,llm_informed,"gpt-6-luna, informed",5,69.83875,8
+llm_informed|6,llm_informed,"gpt-6-luna, informed",6,70.175,8
+llm_informed|7,llm_informed,"gpt-6-luna, informed",7,70.18625,8
+llm_informed|8,llm_informed,"gpt-6-luna, informed",8,70.37125,8
+llm_informed|9,llm_informed,"gpt-6-luna, informed",9,70.54125,8
+llm_informed|10,llm_informed,"gpt-6-luna, informed",10,70.54125,8
+llm_deepseek|1,llm_deepseek,"DeepSeek V4.1 Flash, informed",1,67.53875,8
+llm_deepseek|2,llm_deepseek,"DeepSeek V4.1 Flash, informed",2,69.21625,8
+llm_deepseek|3,llm_deepseek,"DeepSeek V4.1 Flash, informed",3,69.53125,8
+llm_deepseek|4,llm_deepseek,"DeepSeek V4.1 Flash, informed",4,69.94625,8
+llm_deepseek|5,llm_deepseek,"DeepSeek V4.1 Flash, informed",5,70.38875,8
+llm_deepseek|6,llm_deepseek,"DeepSeek V4.1 Flash, informed",6,70.38875,8
+llm_deepseek|7,llm_deepseek,"DeepSeek V4.1 Flash, informed",7,70.54875,8
+llm_deepseek|8,llm_deepseek,"DeepSeek V4.1 Flash, informed",8,70.82875,8
+llm_deepseek|9,llm_deepseek,"DeepSeek V4.1 Flash, informed",9,70.87375,8
+llm_deepseek|10,llm_deepseek,"DeepSeek V4.1 Flash, informed",10,70.87375,8
+llm_qwen9b|1,llm_qwen9b,"Qwen3.5-9B, informed",1,58.78125,8
+llm_qwen9b|2,llm_qwen9b,"Qwen3.5-9B, informed",2,62.18875,8
+llm_qwen9b|3,llm_qwen9b,"Qwen3.5-9B, informed",3,63.67125,8
+llm_qwen9b|4,llm_qwen9b,"Qwen3.5-9B, informed",4,64.9825,8
+llm_qwen9b|5,llm_qwen9b,"Qwen3.5-9B, informed",5,66.1575,8
+llm_qwen9b|6,llm_qwen9b,"Qwen3.5-9B, informed",6,66.3775,8
+llm_qwen9b|7,llm_qwen9b,"Qwen3.5-9B, informed",7,66.8775,8
+llm_qwen9b|8,llm_qwen9b,"Qwen3.5-9B, informed",8,66.9075,8
+llm_qwen9b|9,llm_qwen9b,"Qwen3.5-9B, informed",9,66.9275,8
+llm_qwen9b|10,llm_qwen9b,"Qwen3.5-9B, informed",10,67.07625,8
+llm_glm|1,llm_glm,"GLM-5.4, informed",1,69.53,8
+llm_glm|2,llm_glm,"GLM-5.4, informed",2,70.53625,8
+llm_glm|3,llm_glm,"GLM-5.4, informed",3,70.87,8
+llm_glm|4,llm_glm,"GLM-5.4, informed",4,71.03375,8
+llm_glm|5,llm_glm,"GLM-5.4, informed",5,71.15875,8
+llm_glm|6,llm_glm,"GLM-5.4, informed",6,71.17125,8
+llm_glm|7,llm_glm,"GLM-5.4, informed",7,71.17125,8
+llm_glm|8,llm_glm,"GLM-5.4, informed",8,71.17125,8
+llm_glm|9,llm_glm,"GLM-5.4, informed",9,71.46,8
+llm_glm|10,llm_glm,"GLM-5.4, informed",10,71.6175,8
+llm_minimax|1,llm_minimax,"MiniMax M3.1-Flash, informed",1,68.41875,8
+llm_minimax|2,llm_minimax,"MiniMax M3.1-Flash, informed",2,69.3,8
+llm_minimax|3,llm_minimax,"MiniMax M3.1-Flash, informed",3,70.03875,8
+llm_minimax|4,llm_minimax,"MiniMax M3.1-Flash, informed",4,70.3425,8
+llm_minimax|5,llm_minimax,"MiniMax M3.1-Flash, informed",5,70.9925,8
+llm_minimax|6,llm_minimax,"MiniMax M3.1-Flash, informed",6,71.1,8
+llm_minimax|7,llm_minimax,"MiniMax M3.1-Flash, informed",7,71.1875,8
+llm_minimax|8,llm_minimax,"MiniMax M3.1-Flash, informed",8,71.26,8
+llm_minimax|9,llm_minimax,"MiniMax M3.1-Flash, informed",9,71.26,8
+llm_minimax|10,llm_minimax,"MiniMax M3.1-Flash, informed",10,71.2775,8
+llm_kimi|1,llm_kimi,"Kimi K3.1-Pro, informed",1,67.05375,8
+llm_kimi|2,llm_kimi,"Kimi K3.1-Pro, informed",2,68.91875,8
+llm_kimi|3,llm_kimi,"Kimi K3.1-Pro, informed",3,69.81875,8
+llm_kimi|4,llm_kimi,"Kimi K3.1-Pro, informed",4,70.24,8
+llm_kimi|5,llm_kimi,"Kimi K3.1-Pro, informed",5,70.695,8
+llm_kimi|6,llm_kimi,"Kimi K3.1-Pro, informed",6,70.825,8
+llm_kimi|7,llm_kimi,"Kimi K3.1-Pro, informed",7,70.8575,8
+llm_kimi|8,llm_kimi,"Kimi K3.1-Pro, informed",8,70.98875,8
+llm_kimi|9,llm_kimi,"Kimi K3.1-Pro, informed",9,71.025,8
+llm_kimi|10,llm_kimi,"Kimi K3.1-Pro, informed",10,71.12875,8
