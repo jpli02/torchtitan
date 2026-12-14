@@ -54,8 +54,10 @@ cp.legend = function (svg, items, x0, y0, xMax) {
 // ResNet-18 recipe, the strongest of the three run on the locked seeds. The earlier settings ran only gp10 (n_initial 10).
 cp.GP_BASE = 'gp_warm';
 // LLM optimizers of the locked run in display order, and each series' fixed colour slot (colour follows the entity)
-cp.LLM_ARMS = ['llm_informed', 'llm_deepseek', 'llm_qwen9b'];
-cp.COLOR_SLOT = { llm_informed: 0, gp_warm: 1, llm_deepseek: 2, llm_qwen9b: 3 };
+cp.LLM_ARMS = ['llm_informed', 'llm_deepseek', 'llm_glm', 'llm_minimax', 'llm_kimi', 'llm_qwen9b'];
+cp.COLOR_SLOT = { llm_informed: 0, gp_warm: 1, llm_deepseek: 2, llm_qwen9b: 3, llm_glm: 4, llm_minimax: 5, llm_kimi: 6 };
+// the page's palette may be shorter than the number of optimizers; slots past its end take these
+cp.color = (id) => dash.colors[cp.COLOR_SLOT[id]] || ['#257de0', '#f47230', '#00b894', '#f2a600', '#ee7fac', '#008a17', '#6a4ce2', '#ec4647'][cp.COLOR_SLOT[id]] || 'var(--color-fg-muted)';
 dash.calc('settings_summary', {
   inputs: ['runs'],
   title: 'Mean best accuracy and paired lead per setting',
@@ -153,7 +155,7 @@ dash.calc('gp_variants', {
 });
 
 // the LLMs run through OpenRouter logged the usage of every call; their model names in the price list
-cp.MEASURED_MODEL = { llm_qwen9b: 'qwen3.5-9b', llm_deepseek: 'deepseek-v4.1-flash' };
+cp.MEASURED_MODEL = { llm_qwen9b: 'qwen3.5-9b', llm_deepseek: 'deepseek-v4.1-flash', llm_glm: 'glm-5.4', llm_minimax: 'minimax-m3.1-flash', llm_kimi: 'kimi-k3.1-pro' };
 
 dash.calc('usage_summary', {
   inputs: ['usage'],
@@ -307,7 +309,7 @@ dash.draw('curveChart', function (el) {
   const ORDER = cp.LLM_ARMS.concat([cp.GP_BASE]);
   const series = ORDER.map(function (id) {
     const rows = d.data.filter((r) => r.arm_id === id).sort((a, b) => +a.k - +b.k);
-    return { id: id, color: dash.colors[cp.COLOR_SLOT[id]], name: rows.length ? rows[0].arm : id, pts: rows.map((r) => ({ k: +r.k, y: +r.mean_best_pct, r: r })) };
+    return { id: id, color: cp.color(id), name: rows.length ? rows[0].arm : id, pts: rows.map((r) => ({ k: +r.k, y: +r.mean_best_pct, r: r })) };
   }).filter((s) => s.pts.length);
   if (!series.length) { el.textContent = '—'; return; }
   const W = Math.max(280, el.clientWidth || 520), H = 320;
@@ -636,7 +638,7 @@ dash.draw('knobPanels', function (el) {
   const arms = Array.from(new Set((F.data || []).map((r) => r.arm_id))), short = {};
   (F.data || []).forEach((r) => { short[r.arm_id] = r.short; });
   if (!knobs.length || !arms.length) { el.textContent = '—'; return; }
-  const color = (a) => dash.colors[cp.COLOR_SLOT[a]] || 'var(--color-fg-muted)';
+  const color = cp.color;
   const W = Math.max(280, el.clientWidth || 600), cols = W >= 900 ? 3 : W >= 560 ? 2 : 1, gap = 26;
   const pw = (W - gap * (cols - 1)) / cols, curveH = 128, laneH = 19, ph = 30 + curveH + 28 + arms.length * laneH + 12;
   const svg = d3.select(el).append('svg').attr('width', '100%').attr('role', 'img')

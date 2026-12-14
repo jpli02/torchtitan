@@ -23,14 +23,14 @@ TOKENS = """--color-fg:#1b1b1a; --color-fg-muted:#5f5e59; --color-bg:#fafaf8; --
   --cds-gap-xs:4px; --cds-gap-sm:8px; --cds-gap-md:12px; --cds-gap-lg:20px; --cds-gap-xl:32px; --cds-pad-md:12px; --cds-pad-lg:16px; --cds-radius:8px;
   --cds-chart-muted:#a3a29c; --cds-chart-grid:#ecebe7; --cds-chart-axis:#c9c8c2; --cds-chart-reference:#8f8e88; --cds-text-secondary:#6b6a65;
   --cds-surface-popover:#ffffff; --cds-border:#dddcd6; --cds-shadow-popover:0 2px 8px rgba(0,0,0,.12);
-  --c1:#2a78d6; --c2:#eb6834; --c3:#1baf7a; --c4:#8a5cd1;"""
+  --c1:#257de0; --c2:#f47230; --c3:#00b894; --c4:#f2a600; --c5:#ee7fac; --c6:#008a17; --c7:#6a4ce2; --c8:#ec4647;"""
 mock = f"""<script>
 window.addEventListener('error', function (e) {{ document.body.insertAdjacentHTML('beforeend', '<pre style="color:red">' + e.message + '</pre>'); }});
 window.dash = (function () {{
   const DATA = {json.dumps(data, ensure_ascii=False)};
   const draws = {{}};
   return {{
-    colors: ['var(--c1)', 'var(--c2)', 'var(--c3)', 'var(--c4)'],
+    colors: [1, 2, 3, 4, 5, 6, 7, 8].map(function (i) { return 'var(--c' + i + ')'; }),
     data: function (id) {{ return DATA[id] ? {{status: 'ok', data: DATA[id]}} : {{status: 'missing', data: []}}; }},
     calc: function (id, spec) {{
       try {{ DATA[id] = spec.fn.apply(null, spec.inputs.map(function (i) {{ return DATA[i] || []; }})); }}
