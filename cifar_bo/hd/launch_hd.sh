@@ -51,6 +51,10 @@ case "$ARM" in
   # each call's reasoning text goes to $ROOT/reasoning/<arm>/seed<s>.jsonl (user, 2026-12-06)
   qwen9b_informed) OPT=(--optim openrouter --model qwen/qwen3.5-9b); export BOPTIM_PROMPT_TEMPLATE=$WT/cifar_bo/prompts/$INFORMED ;;
   deepseek_informed) OPT=(--optim openrouter --model deepseek/deepseek-v4.1-flash); export BOPTIM_PROMPT_TEMPLATE=$WT/cifar_bo/prompts/$INFORMED ;;
+  # newest models with public weights of three more families (user, 2026-12-13: "更多开源模型: GLM, Minimax, Kimi"), same call
+  glm_informed) OPT=(--optim openrouter --model z-ai/glm-5.4); export BOPTIM_PROMPT_TEMPLATE=$WT/cifar_bo/prompts/$INFORMED ;;
+  minimax_informed) OPT=(--optim openrouter --model minimax/minimax-m3.1-flash); export BOPTIM_PROMPT_TEMPLATE=$WT/cifar_bo/prompts/$INFORMED ;;
+  kimi_informed) OPT=(--optim openrouter --model moonshotai/kimi-k3.1-pro); export BOPTIM_PROMPT_TEMPLATE=$WT/cifar_bo/prompts/$INFORMED ;;
   *) echo "unknown arm $ARM"; exit 1 ;;
 esac
 
