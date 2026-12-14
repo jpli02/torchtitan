@@ -81,6 +81,12 @@ window.dash = (function () {
   .cp table.cp-verdicts th, .cp table.cp-verdicts td { padding-left: 8px; padding-right: 8px; }
   .cp table.cp-tend th, .cp table.cp-tend td { padding: 5px 8px; }
   .cp-card > div { min-width: 0; }
+  /* one colour per optimizer: light and dark steps of one hue, checked pairwise for normal and colour-blind vision; GP-hedge neutral. */
+  .cp { --cp-luna: #288de5; --cp-deepseek: #ac8b26; --cp-glm: #b25083; --cp-minimax: #2b641d; --cp-kimi: #5431a9; --cp-qwen: #ba0d01; --cp-gp: var(--color-fg-muted); }
+  @supports (color: light-dark(#000, #fff)) {
+    .cp { --cp-luna: light-dark(#288de5, #56a3ef); --cp-deepseek: light-dark(#ac8b26, #816e18); --cp-glm: light-dark(#b25083, #bf4294);
+          --cp-minimax: light-dark(#2b641d, #51b45d); --cp-kimi: light-dark(#5431a9, #6f53f8); --cp-qwen: light-dark(#ba0d01, #d24c4c); }
+  }
 </style>
 
 <div class="cp" data-read lang="en">
@@ -490,6 +496,8 @@ cp.legend = function (svg, items, x0, y0, xMax) {
     if (it.kind === 'line') {
       svg.append('line').attr('x1', x).attr('x2', x + 14).attr('y1', y).attr('y2', y).style('stroke', it.color).attr('stroke-width', 2)
         .attr('stroke-dasharray', it.dash || null);
+      if (it.shape) svg.append('path').attr('transform', 'translate(' + (x + 7) + ',' + y + ')').attr('d', d3.symbol(it.shape, 46)())
+        .style('fill', it.color).style('stroke', 'var(--color-panel)').attr('stroke-width', 1);
     } else {
       svg.append('rect').attr('x', x).attr('y', y - 5).attr('width', 12).attr('height', 10).attr('rx', 2).style('fill', it.color);
     }
@@ -505,9 +513,13 @@ cp.legend = function (svg, items, x0, y0, xMax) {
 cp.GP_BASE = 'gp_warm';
 // LLM optimizers of the locked run in display order, and each series' fixed colour slot (colour follows the entity)
 cp.LLM_ARMS = ['llm_informed', 'llm_deepseek', 'llm_glm', 'llm_minimax', 'llm_kimi', 'llm_qwen9b'];
-cp.COLOR_SLOT = { llm_informed: 0, gp_warm: 1, llm_deepseek: 2, llm_qwen9b: 3, llm_glm: 4, llm_minimax: 5, llm_kimi: 6 };
-// the page's palette may be shorter than the number of optimizers; slots past its end take these
-cp.color = (id) => dash.colors[cp.COLOR_SLOT[id]] || ['#257de0', '#f47230', '#00b894', '#f2a600', '#ee7fac', '#008a17', '#6a4ce2', '#ec4647'][cp.COLOR_SLOT[id]] || 'var(--color-fg-muted)';
+// each optimizer's colour (CSS variables in the page's style: a light and a dark step of one hue, GP-hedge neutral) and
+// marker shape, so that lines lying on top of each other can still be told apart (user, 2026-12-14)
+cp.SERIES = { llm_informed: 'luna', llm_blackbox: 'luna', llm_deepseek: 'deepseek', llm_glm: 'glm', llm_minimax: 'minimax', llm_kimi: 'kimi',
+  llm_qwen9b: 'qwen', gp_warm: 'gp', gp10: 'gp', gp5: 'gp' };
+cp.color = (id) => 'var(--cp-' + (cp.SERIES[id] || 'gp') + ')';
+cp.SHAPE = { llm_informed: d3.symbolCircle, llm_deepseek: d3.symbolSquare, llm_glm: d3.symbolDiamond, llm_minimax: d3.symbolTriangle,
+  llm_kimi: d3.symbolStar, llm_qwen9b: d3.symbolWye, gp_warm: d3.symbolCross };
 dash.calc('settings_summary', {
   inputs: ['runs'],
   title: 'Mean best accuracy and paired lead per setting',
@@ -816,14 +828,23 @@ dash.draw('curveChart', function (el) {
   const ORDER = cp.LLM_ARMS.concat([cp.GP_BASE]);
   const series = ORDER.map(function (id) {
     const rows = d.data.filter((r) => r.arm_id === id).sort((a, b) => +a.k - +b.k);
-    return { id: id, color: cp.color(id), name: rows.length ? rows[0].arm : id, pts: rows.map((r) => ({ k: +r.k, y: +r.mean_best_pct, r: r })) };
+    const name = rows.length ? rows[0].arm : id;
+    return { id: id, color: cp.color(id), shape: cp.SHAPE[id] || d3.symbolCircle, name: name, short: String(name).replace(/, informed$/, ''),
+      pts: rows.map((r) => ({ k: +r.k, y: +r.mean_best_pct, r: r })) };
   }).filter((s) => s.pts.length);
   if (!series.length) { el.textContent = '—'; return; }
-  const W = Math.max(280, el.clientWidth || 520), H = W < 520 ? 420 : 440;
+  const W = Math.max(280, el.clientWidth || 520), H = W < 520 ? 420 : 440, ends = W >= 640;
   const svg = d3.select(el).append('svg').attr('viewBox', '0 0 ' + W + ' ' + H).attr('width', '100%').attr('role', 'img')
     .attr('aria-label', 'Best accuracy after k evaluations for GP-hedge and the LLM optimizers of the locked CIFAR-100 run, mean of 8 seeds');
-  const legBottom = cp.legend(svg, series.map((s) => ({ name: s.name, color: s.color, kind: 'line' })), 8, 12, W - 8);
-  const m = { t: legBottom + 16, r: 16, b: 36, l: 48 };
+  const legBottom = cp.legend(svg, series.map((s) => ({ name: s.name, color: s.color, kind: 'line', shape: s.shape })), 8, 12, W - 8);
+  // on a wide chart each line is named at its end; the widest name sets the right margin
+  let lw = 0;
+  if (ends) {
+    const probe = svg.append('text').attr('class', 'cp-svgtext');
+    series.forEach(function (s) { probe.text(s.short); lw = Math.max(lw, probe.node().getComputedTextLength() || 7 * s.short.length); });
+    probe.remove();
+  }
+  const m = { t: legBottom + 16, r: ends ? lw + 44 : 16, b: 36, l: 48 };
   const ys = series.flatMap((s) => s.pts.map((p) => p.y));
   const x = d3.scaleLinear().domain([1, 10]).range([m.l, W - m.r]);
   const y = d3.scaleLinear().domain([Math.floor(d3.min(ys)), Math.ceil(d3.max(ys))]).range([H - m.b, m.t]);
@@ -838,8 +859,9 @@ dash.draw('curveChart', function (el) {
   series.forEach(function (s) {
     svg.append('path').datum(s.pts).attr('fill', 'none').style('stroke', s.color).attr('stroke-width', 2)
       .attr('d', d3.line().x((p) => x(p.k)).y((p) => y(p.y)));
-    svg.append('g').selectAll('circle').data(s.pts).join('circle')
-      .attr('cx', (p) => x(p.k)).attr('cy', (p) => y(p.y)).attr('r', 4).style('fill', s.color).style('stroke', 'var(--color-panel)').attr('stroke-width', 1.5)
+    svg.append('g').selectAll('path').data(s.pts).join('path')
+      .attr('transform', (p) => 'translate(' + x(p.k) + ',' + y(p.y) + ')').attr('d', d3.symbol(s.shape, 64)())
+      .style('fill', s.color).style('stroke', 'var(--color-panel)').attr('stroke-width', 1.5)
       .attr('data-source', 'curve').attr('data-field', 'mean_best_pct').attr('data-where', (p) => 'key=' + p.r.key)
       .on('pointerenter', function (ev, p) {
         tip.attr('hidden', null).text(s.name + ': best of the first ' + p.k + ', ' + cp.fmt(p.y, 'pct2'));
@@ -847,6 +869,26 @@ dash.draw('curveChart', function (el) {
         tip.style('left', Math.min(ev.clientX - bx.left + 12, bx.width - 200) + 'px').style('top', Math.max(0, ev.clientY - bx.top - 40) + 'px');
       })
       .on('pointerleave', function () { tip.attr('hidden', ''); });
+  });
+  if (!ends) return;
+  // names at the line ends, in value order, pushed apart until they no longer overlap and joined to their line by a leader
+  const xe = x(10), GAP = 15, top = m.t + 4, bottom = H - m.b - 4;
+  const lab = series.map((s) => ({ s: s, y0: y(s.pts[s.pts.length - 1].y) })).sort((a, b) => a.y0 - b.y0);
+  lab.forEach((o) => { o.y = o.y0; });
+  for (let pass = 0; pass < 200; pass++) {
+    let moved = false;
+    for (let i = 1; i < lab.length; i++) {
+      const over = GAP - (lab[i].y - lab[i - 1].y);
+      if (over > 0.01) { lab[i - 1].y -= over / 2; lab[i].y += over / 2; moved = true; }
+    }
+    lab.forEach((o) => { o.y = Math.min(bottom, Math.max(top, o.y)); });
+    if (!moved) break;
+  }
+  lab.forEach(function (o) {
+    svg.append('path').attr('fill', 'none').style('stroke', o.s.color).attr('stroke-width', 1)
+      .attr('d', 'M' + (xe + 7) + ',' + o.y0 + 'L' + (xe + 16) + ',' + o.y + 'L' + (xe + 21) + ',' + o.y);
+    svg.append('path').attr('transform', 'translate(' + (xe + 28) + ',' + o.y + ')').attr('d', d3.symbol(o.s.shape, 46)()).style('fill', o.s.color);
+    svg.append('text').attr('class', 'cp-svgtext').attr('x', xe + 37).attr('y', o.y + 4).text(o.s.short);
   });
 });
 
@@ -860,7 +902,7 @@ dash.draw('leadChart', function (el) {
   const W = Math.max(280, el.clientWidth || 600), rowH = 62;
   const svg = d3.select(el).append('svg').attr('width', '100%').attr('role', 'img')
     .attr('aria-label', 'Mean lead of the informed and the black-box LLM over GP-hedge in every setting, in percentage points');
-  const C = [dash.colors[0], dash.colors[1]];
+  const C = [cp.color('llm_informed'), 'color-mix(in oklab, ' + cp.color('llm_blackbox') + ' 55%, var(--color-panel))'];
   const legBottom = cp.legend(svg, [{ name: 'LLM informed − GP-hedge', color: C[0] }, { name: 'LLM black-box − GP-hedge', color: C[1] }], 8, 12, W - 8);
   const m = { t: legBottom + 10, r: 60, b: 28, l: 8 };
   const H = m.t + rows.length * rowH + m.b;
@@ -902,8 +944,8 @@ dash.draw('c10Curves', function (el) {
   if (d.status !== 'ok') { el.textContent = cp.failText(d); return; }
   const rows = d.data || [];
   // colour = model, dash = prompt: gpt-6-luna informed solid, black-box dashed; GP-hedge in its own colour
-  const ARMS = [{ id: 'llm_informed', color: dash.colors[0], dash: null }, { id: 'llm_blackbox', color: dash.colors[0], dash: '5 4' },
-    { id: 'gp10', color: dash.colors[1], dash: null }];
+  const ARMS = [{ id: 'llm_informed', color: cp.color('llm_informed'), dash: null }, { id: 'llm_blackbox', color: cp.color('llm_blackbox'), dash: '5 4' },
+    { id: 'gp10', color: cp.color('gp10'), dash: null }];
   const panels = ['s3', 's8', 's11', 's11e8'].map((sid) => rows.filter((r) => r.setting_id === sid)).filter((p) => p.length);
   if (!panels.length) { el.textContent = '—'; return; }
   const W = Math.max(280, el.clientWidth || 600), cols = W >= 640 ? 2 : 1, gap = 28;

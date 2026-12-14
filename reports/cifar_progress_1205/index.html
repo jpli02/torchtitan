@@ -57,6 +57,12 @@
   .cp table.cp-verdicts th, .cp table.cp-verdicts td { padding-left: 8px; padding-right: 8px; }
   .cp table.cp-tend th, .cp table.cp-tend td { padding: 5px 8px; }
   .cp-card > div { min-width: 0; }
+  /* one colour per optimizer: light and dark steps of one hue, checked pairwise for normal and colour-blind vision; GP-hedge neutral. */
+  .cp { --cp-luna: #288de5; --cp-deepseek: #ac8b26; --cp-glm: #b25083; --cp-minimax: #2b641d; --cp-kimi: #5431a9; --cp-qwen: #ba0d01; --cp-gp: var(--color-fg-muted); }
+  @supports (color: light-dark(#000, #fff)) {
+    .cp { --cp-luna: light-dark(#288de5, #56a3ef); --cp-deepseek: light-dark(#ac8b26, #816e18); --cp-glm: light-dark(#b25083, #bf4294);
+          --cp-minimax: light-dark(#2b641d, #51b45d); --cp-kimi: light-dark(#5431a9, #6f53f8); --cp-qwen: light-dark(#ba0d01, #d24c4c); }
+  }
 </style>
 
 <div class="cp" data-read lang="en">
