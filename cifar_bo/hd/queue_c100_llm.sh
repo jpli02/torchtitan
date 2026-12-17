@@ -5,6 +5,8 @@
 #   ARM=deepseek_informed bash cifar_bo/hd/queue_c100_llm.sh                          locked CIFAR-100, seeds 46-53 (default)
 #   ARMS="glm_informed minimax_informed kimi_informed" bash cifar_bo/hd/queue_c100_llm.sh
 #   SETTING=cifar10 ARMS="deepseek_informed glm_informed" bash cifar_bo/hd/queue_c100_llm.sh   CIFAR-10, 11 knobs, seeds 42-45
+# ROOT=<dir> writes the runs elsewhere (the data generation of 2026-12-17 keeps the report's locked run untouched) and
+# NAME_TAG=<suffix> marks their job names, e.g. ROOT=/home/jli199/boptim_scratch/cifar100_datagen_1217 NAME_TAG=_gen
 # Progress:  QUEUE=/home/jli199/boptim_scratch/cifar_queue python <gpuq.py> status;  logs in <root>/logs
 # Stop the dispatcher (running jobs go on):  touch /home/jli199/boptim_scratch/cifar_queue/STOP
 set -eu
@@ -13,6 +15,8 @@ case "${SETTING:-cifar100}" in
   cifar10) OBJ=cifar_arch; R=/home/jli199/boptim_scratch/cifar_arch_1125_fix; DEF="42 43 44 45"; TAG=_c10 ;;
   *) echo "SETTING must be cifar100 or cifar10"; exit 1 ;;
 esac
+R=${ROOT:-$R}
+TAG=$TAG${NAME_TAG:-}
 ARMS=${ARMS:-${ARM:-deepseek_informed}}
 SEEDS=${SEEDS:-$DEF}
 GPUQ=/home/jli199/loop-hybrid-latent/.claude/worktrees/pilot/loopqwen/gpuq.py
