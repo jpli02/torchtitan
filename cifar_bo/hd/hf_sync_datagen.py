@@ -234,7 +234,7 @@ def main():
         if a.dry_run:
             log(f"dry run: {len(rows)} finished trajectories staged in {stage}")
             return
-        if state.get("fingerprint") != fp or not state.get("uploaded"):
+        if state.get("fingerprint") != fp or "uploaded" not in state:
             for attempt in range(5):
                 try:
                     api.upload_folder(folder_path=stage, repo_id=a.repo, repo_type="dataset",
