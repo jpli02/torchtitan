@@ -85,6 +85,8 @@ class OpenRouterOptimizer(ChatGPTOptimizer):
     # invalid JSON escape, and the run crashed). 1) a reply that fails only on invalid escapes gets them escaped and is parsed
     # again: the model's own answer, no new sample; 2) a reply that still cannot be parsed is asked again with the same
     # prompt, up to REASKS more times. Both are written to the reasoning log as events, so they can be counted.
+    # A point with the wrong number of coordinates counts as unparsable too (2026-12-18: Qwen3.5-9B, data generation seed 69,
+    # evaluation 3, replied with 10 of the 11 values and the run stopped).
     REASKS = 2
 
     @staticmethod
@@ -118,7 +120,7 @@ class OpenRouterOptimizer(ChatGPTOptimizer):
             try:
                 return super().ask(n_points)
             except RuntimeError as e:
-                unparsable = "No valid JSON" in str(e) or "empty response" in str(e)
+                unparsable = "No valid JSON" in str(e) or "empty response" in str(e) or "format invalid" in str(e)
                 if not unparsable or attempt == self.REASKS:
                     raise
                 self._event("reask", f"unparsable reply, asking again ({attempt + 1}/{self.REASKS}): {str(e)[:160]}")
@@ -130,7 +132,7 @@ class OpenRouterOptimizer(ChatGPTOptimizer):
     @property
     def setup_info(self) -> dict:
         return {**super().setup_info, "endpoint": OPENROUTER_URL, "reasoning": "enabled",
-                "unparsable_reply": f"escape invalid JSON escapes, else ask again up to {self.REASKS} times"}
+                "unparsable_reply": f"escape invalid JSON escapes, else (also for a point of the wrong length) ask again up to {self.REASKS} times"}
 
 
 optim.OPTIMIZER_REGISTRY["openrouter"] = OpenRouterOptimizer
