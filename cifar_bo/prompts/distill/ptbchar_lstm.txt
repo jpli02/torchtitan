@@ -1,7 +1,7 @@
 You are an expert in Bayesian optimization and in training neural networks. Choose the next {points_desc} to evaluate in order to find the minimum of an expensive, noisy objective over a bounded box.
 
 THE OBJECTIVE:
-- Each evaluation trains a language model from scratch on the Penn Treebank at character level (50 characters, 5,017,482 training characters) with the AdamW optimizer, reads 10.0 million characters of training text in total (about 2.0 passes over it), and returns the cross-entropy on the validation text in bits per character (lower is better; 1.5 would mean 1.5 bits).
+- Each evaluation trains a language model from scratch on the Penn Treebank at character level (50 characters, 5,017,482 training characters) with the AdamW optimizer, reads 12.0 million characters of training text in total (about 2.4 passes over it), and returns the cross-entropy on the validation text in bits per character (lower is better; 1.5 would mean 1.5 bits).
 - The model is a stacked LSTM: an embedding layer, 1 to 3 LSTM layers of the same width, and an output layer that shares its weights with the embedding (under 10 million parameters). The text is read as parallel streams, one per batch element.
 - A training that diverges or ends worse than a uniform guess over the vocabulary is scored as that guess (5.64).
 - x0 = log10 of AdamW's peak learning rate (-3 means 0.001).

@@ -100,7 +100,6 @@ LM_SETS = {"ptb": ("the Penn Treebank (word level, 10,000-word vocabulary, 929,5
            "wt103": ("WikiText-103 (103 million words, cut into 8,192 byte-pair-encoding pieces)", "BPE piece", "nats per word")}
 # loss of a uniform guess, per word or character (WikiText-103: 1.3307 pieces per word); a diverged training scores this
 UNIFORM = {"ptb": round(math.log(10000), 2), "ptbchar": round(math.log2(50), 2), "wt2": round(math.log(33278), 2), "wt103": round(math.log(8192) * 137361065 / 103227021, 2)}
-SEQ_LO = {"ptb": 4.0, "ptbchar": 5.0, "wt2": 4.0, "wt103": 5.0}  # larger sets read in longer stretches, so an evaluation stays short
 
 
 def lm_objective_text(dataset, arch_text, units):
@@ -116,8 +115,8 @@ def lm_objective_text(dataset, arch_text, units):
 
 def lstm_cell(dataset, units):
     hid = {"ptb": (128, 384, 256), "ptbchar": (128, 512, 512), "wt2": (96, 240, 240), "wt103": (128, 384, 320)}[dataset]
-    lo, hi = SEQ_LO[dataset], 8.0
-    knobs = [("log10_lr", (-4.0, -1.5)), ("weight_decay", (0.0, 0.3)), ("dropout", (0.0, 0.7)), ("log2_batch_size", (lo, hi)), ("log2_seq_len", (lo, hi)),
+    # at least 32 x 32 tokens per step: below that the per-step overhead makes one evaluation take ten minutes (pilot 2026-12-20)
+    knobs = [("log10_lr", (-4.0, -1.5)), ("weight_decay", (0.0, 0.3)), ("dropout", (0.0, 0.7)), ("log2_batch_size", (5.0, 8.0)), ("log2_seq_len", (5.0, 8.0)),
              ("n_layers", (1.0, 3.0)), ("hidden", (float(hid[0]), float(hid[1]))), ("clip", (0.1, 5.0)), ("warmup_frac", (0.0, 0.2))]
     texts = ["log10 of AdamW's peak learning rate (-3 means 0.001)", "AdamW's decoupled weight decay (not on embeddings, biases and norms)",
              "dropout on the embeddings, between LSTM layers and on the output (one mask per sequence)", "log2 of the batch size (batch size round(2 ** x3))",
@@ -138,11 +137,8 @@ def lstm_cell(dataset, units):
 
 def transformer_cell(dataset, units):
     dmax = {"ptb": 320, "ptbchar": 384, "wt2": 224, "wt103": 320}[dataset]
-    lo = {"ptb": 5.0, "ptbchar": 5.0, "wt2": 5.0, "wt103": 6.0}[dataset]
-    knobs = [("log10_lr", (-4.0, -2.0)), ("weight_decay", (0.0, 0.3)), ("dropout", (0.0, 0.5)), ("log2_batch_size", (3.0, 7.0)), ("log2_seq_len", (lo, 9.0)),
+    knobs = [("log10_lr", (-4.0, -2.0)), ("weight_decay", (0.0, 0.3)), ("dropout", (0.0, 0.5)), ("log2_batch_size", (4.0, 7.0)), ("log2_seq_len", (6.0, 9.0)),
              ("n_layers", (1.0, 4.0)), ("d_model", (96.0, float(dmax))), ("log2_heads", (1.0, 3.0)), ("mlp_ratio", (2.0, 4.0)), ("warmup_frac", (0.0, 0.3))]
-    if dataset == "wt103":
-        knobs[3] = ("log2_batch_size", (4.0, 7.0))
     texts = ["log10 of AdamW's peak learning rate (-3 means 0.001)", "AdamW's decoupled weight decay (not on embeddings, biases and norms)",
              "dropout on the embeddings, the attention weights and every block's outputs", "log2 of the batch size (batch size round(2 ** x3))",
              "log2 of the context length in " + LM_SETS[dataset][1] + "s (length round(2 ** x4))", "number of transformer blocks (rounded to 1, 2, 3 or 4)",
@@ -258,8 +254,8 @@ CELLS = {c.name: c for c in (
     vision_cell("cifar10", "densenet121", 4), vision_cell("cifar10", "shufflenet_v2_x1_0", 8),
     vision_cell("mnist", "resnet18", 2), vision_cell("mnist", "vgg16_bn", 2), vision_cell("mnist", "googlenet", 2), vision_cell("mnist", "mobilenet_v2", 2),
     vision_cell("mnist", "efficientnet_b0", 2), vision_cell("mnist", "squeezenet1_1", 2),
-    lstm_cell("ptb", 4_000_000), transformer_cell("ptb", 4_000_000), lstm_cell("ptbchar", 10_000_000), transformer_cell("ptbchar", 10_000_000),
-    lstm_cell("wt2", 4_200_000), transformer_cell("wt2", 4_200_000), lstm_cell("wt103", 20_000_000), transformer_cell("wt103", 20_000_000),
+    lstm_cell("ptb", 12_000_000), transformer_cell("ptb", 12_000_000), lstm_cell("ptbchar", 12_000_000), transformer_cell("ptbchar", 12_000_000),
+    lstm_cell("wt2", 6_300_000), transformer_cell("wt2", 6_300_000), lstm_cell("wt103", 16_000_000), transformer_cell("wt103", 16_000_000),
     glue_cell("cola", L2W), glue_cell("sst2", L2), glue_cell("sst2", "bilstm"), glue_cell("mrpc", L4), glue_cell("qqp", L2), glue_cell("stsb", L2W), glue_cell("mnli", L2),
     glue_cell("qnli", L4), glue_cell("rte", L2W), glue_cell("boolq", L2), glue_cell("cb", L2W), glue_cell("wic", L4), glue_cell("multirc", L2))}
 
@@ -316,7 +312,7 @@ ARMS = ("luna_informed", "deepseek_informed", "glm_informed", "minimax_informed"
 
 
 # peak GPU memory to ask the queue for, in MB (pilot.py's largest corner plus a margin)
-NEED_MB = {name: 12000 for name in CELLS}
+NEED_MB = {name: 9000 if c.family == "lm" else 12000 for name, c in CELLS.items()}  # language models: at most 6.4 GB in the pilot
 
 
 def order():

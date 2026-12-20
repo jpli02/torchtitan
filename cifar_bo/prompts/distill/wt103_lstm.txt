@@ -1,7 +1,7 @@
 You are an expert in Bayesian optimization and in training neural networks. Choose the next {points_desc} to evaluate in order to find the minimum of an expensive, noisy objective over a bounded box.
 
 THE OBJECTIVE:
-- Each evaluation trains a language model from scratch on WikiText-103 (103 million words, cut into 8,192 byte-pair-encoding pieces) with the AdamW optimizer, reads 20.0 million BPE pieces of training text in total (a small part of it), and returns the cross-entropy on the validation text in nats per word (lower is better; 5.0 would be a perplexity of 148); the loss over pieces is converted to the loss per word.
+- Each evaluation trains a language model from scratch on WikiText-103 (103 million words, cut into 8,192 byte-pair-encoding pieces) with the AdamW optimizer, reads 16.0 million BPE pieces of training text in total (a small part of it), and returns the cross-entropy on the validation text in nats per word (lower is better; 5.0 would be a perplexity of 148); the loss over pieces is converted to the loss per word.
 - The model is a stacked LSTM: an embedding layer, 1 to 3 LSTM layers of the same width, and an output layer that shares its weights with the embedding (under 10 million parameters). The text is read as parallel streams, one per batch element.
 - A training that diverges or ends worse than a uniform guess over the vocabulary is scored as that guess (11.99).
 - x0 = log10 of AdamW's peak learning rate (-3 means 0.001).
