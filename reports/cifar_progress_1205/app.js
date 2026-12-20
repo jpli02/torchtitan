@@ -17,6 +17,7 @@ cp.fmt = function (v, f) {
     case 'int': return String(Math.round(x));
     case 'usd': return '$' + x.toFixed(4);
     case 'usd2': return '$' + x.toFixed(2);
+    case 'usd3': return '$' + x.toFixed(3);
     case 'tok': return d3.format(',')(Math.round(x));
     case 'p': return x < 0.001 ? '< 0.001' : x.toFixed(3);
     default: return String(v);
@@ -317,6 +318,62 @@ dash.calc('strong', {
     range('changed', (a) => st[a] ? +st[a].knobs_changed_mean : null);
     range('width', (a) => st[a] ? +st[a].best_width_mean : null);
     return [out];
+  }
+});
+
+// the runs generated as training data on seeds 54-70 (user, 2026-12-17 and 2026-12-19)
+dash.calc('datagen_summary', {
+  inputs: ['datagen', 'runs'],
+  title: 'Generated runs: accuracy, time and money per model',
+  description: 'For each LLM over its generated runs (seeds 54-70): number of runs, mean best accuracy with the lowest and highest run, the mean over the 8 comparison seeds and over all 25 seeds, median minutes per run, mean GPU minutes per run (its time on the card divided between our runs sharing it), and the API cost per run and in total at the list price; best model first, then the totals of all runs.',
+  fn: (datagen, runs) => {
+    const old = {}, by = {};
+    runs.filter((r) => r.setting_id === 'c100L').forEach((r) => { (old[r.arm_id] = old[r.arm_id] || []).push(+r.best_pct); });
+    datagen.forEach((r) => { (by[r.arm_id] = by[r.arm_id] || []).push(r); });
+    const sum = (a) => a.reduce((s, x) => s + x, 0);
+    const median = function (a) { const s = a.slice().sort((x, y) => x - y), n = s.length; return n % 2 ? s[(n - 1) / 2] : (s[n / 2 - 1] + s[n / 2]) / 2; };
+    const rows = cp.LLM_ARMS.filter((a) => by[a]).map(function (a) {
+      const v = by[a], b = v.map((r) => +r.best_pct), o = old[a] || [];
+      return { arm_id: a, arm: String(v[0].arm).replace(/, informed$/, ''), n: v.length, mean_new: cp.mean(b),
+        range: Math.min(...b).toFixed(2) + '–' + Math.max(...b).toFixed(2) + '%', mean_old: o.length ? cp.mean(o) : null,
+        mean_all: cp.mean(b.concat(o)), wall_median: median(v.map((r) => +r.wall_min)), gpu_min: cp.mean(v.map((r) => +r.gpu_min)),
+        usd_run: cp.mean(v.map((r) => +r.usd)), usd_total: sum(v.map((r) => +r.usd)) };
+    }).sort((a, b) => b.mean_new - a.mean_new);
+    if (!rows.length) return [];
+    const all = datagen, n = all.length;
+    return rows.concat([{ arm_id: 'all', arm: 'All runs', n: n, mean_new: null, range: '', mean_old: null, mean_all: null,
+      wall_median: median(all.map((r) => +r.wall_min)), gpu_min: cp.mean(all.map((r) => +r.gpu_min)),
+      usd_run: sum(all.map((r) => +r.usd)) / n, usd_total: sum(all.map((r) => +r.usd)) }]);
+  }
+});
+
+dash.calc('datagen_paired', {
+  inputs: ['datagen'],
+  title: 'Generated runs: each LLM against gpt-6-luna, seed by seed',
+  description: 'For each LLM other than gpt-6-luna: its mean best-accuracy difference to gpt-6-luna on the same generated seeds (54-70), the seeds where it is ahead and the number of seeds.',
+  fn: (datagen) => {
+    const by = {};
+    datagen.forEach((r) => { (by[r.arm_id] = by[r.arm_id] || {})[r.seed] = +r.best_pct; });
+    const luna = by.llm_informed || {};
+    return cp.LLM_ARMS.filter((a) => by[a] && a !== 'llm_informed').map(function (a) {
+      const d = Object.keys(by[a]).filter((s) => s in luna).map((s) => by[a][s] - luna[s]);
+      return { arm_id: a, mean_diff: cp.mean(d), wins: d.filter((x) => x > 0).length, n: d.length };
+    });
+  }
+});
+
+dash.calc('datagen_total', {
+  inputs: ['datagen', 'datagen_meta'],
+  title: 'Generated runs: total time and money',
+  description: 'All generated runs together: number of runs, GPU hours (each run counted for its share of the card), API cost at list prices, what OpenRouter actually billed (its usage counter before and after), the total with gpt-6-luna\'s estimated OpenAI cost, how much the bill exceeds the list-price sum (%), and the elapsed hours, GPUs used and minutes of the one rerun.',
+  fn: (datagen, meta) => {
+    const m = meta[0];
+    if (!datagen.length || !m) return [];
+    const usd = (f) => datagen.filter(f).reduce((s, r) => s + +r.usd, 0);
+    const listed = usd((r) => r.measured === 'yes'), luna = usd((r) => r.measured === 'no'), billed = +m.openrouter_billed_usd;
+    return [{ key: 'all', n: datagen.length, gpu_h: datagen.reduce((s, r) => s + +r.gpu_min, 0) / 60, list_usd: listed + luna,
+      billed_usd: billed, total_usd: billed + luna, over_list_pct: 100 * (billed / listed - 1),
+      elapsed_hours: +m.elapsed_hours, cards: +m.cards, rerun_minutes: +m.rerun_minutes }];
   }
 });
 

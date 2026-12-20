@@ -1,0 +1,103 @@
+key,arm_id,arm,seed,best_pct,best_k,wall_min,gpu_min,card,calls,prompt_tokens,completion_tokens,reasoning_tokens,api_min,measured,usd
+llm_informed|54,llm_informed,"gpt-6-luna, informed",54,70.3,8,37.8,19.1,4,10,14265,9935,,,no,0.006394
+llm_informed|55,llm_informed,"gpt-6-luna, informed",55,70.98,9,38.6,19.6,6,10,14265,9935,,,no,0.006394
+llm_informed|56,llm_informed,"gpt-6-luna, informed",56,71.01,5,36.7,18.4,4,10,14265,9935,,,no,0.006394
+llm_informed|57,llm_informed,"gpt-6-luna, informed",57,71.03,7,37.8,19.1,5,10,14265,9935,,,no,0.006394
+llm_informed|58,llm_informed,"gpt-6-luna, informed",58,70.44,10,36.2,18.2,4,10,14265,9935,,,no,0.006394
+llm_informed|59,llm_informed,"gpt-6-luna, informed",59,70.4,10,62.8,31.4,3,10,14265,9935,,,no,0.006394
+llm_informed|60,llm_informed,"gpt-6-luna, informed",60,71.42,10,44.9,22.5,4,10,14265,9935,,,no,0.006394
+llm_informed|61,llm_informed,"gpt-6-luna, informed",61,71.6,10,47.5,24.0,4,10,14265,9935,,,no,0.006394
+llm_informed|62,llm_informed,"gpt-6-luna, informed",62,70.19,9,53.2,26.8,4,10,14265,9935,,,no,0.006394
+llm_informed|63,llm_informed,"gpt-6-luna, informed",63,71.09,10,42.3,21.3,4,10,14265,9935,,,no,0.006394
+llm_informed|64,llm_informed,"gpt-6-luna, informed",64,69.23,7,25.1,12.7,5,10,14265,9935,,,no,0.006394
+llm_informed|65,llm_informed,"gpt-6-luna, informed",65,70.64,10,59.2,29.8,3,10,14265,9935,,,no,0.006394
+llm_informed|66,llm_informed,"gpt-6-luna, informed",66,69.74,10,32.7,16.5,4,10,14265,9935,,,no,0.006394
+llm_informed|67,llm_informed,"gpt-6-luna, informed",67,70.73,5,35.7,17.9,5,10,14265,9935,,,no,0.006394
+llm_informed|68,llm_informed,"gpt-6-luna, informed",68,69.96,10,49.1,24.7,3,10,14265,9935,,,no,0.006394
+llm_informed|69,llm_informed,"gpt-6-luna, informed",69,70.82,5,39.5,19.9,3,10,14265,9935,,,no,0.006394
+llm_informed|70,llm_informed,"gpt-6-luna, informed",70,70.48,8,37.7,19.1,3,10,14265,9935,,,no,0.006394
+llm_deepseek|54,llm_deepseek,"DeepSeek V4.1 Flash, informed",54,68.94,10,49.1,24.7,4,10,14768,99183,96119,6.2,yes,0.048346
+llm_deepseek|55,llm_deepseek,"DeepSeek V4.1 Flash, informed",55,71.28,5,53.5,26.9,6,12,18157,140995,137716,8.7,yes,0.068585
+llm_deepseek|56,llm_deepseek,"DeepSeek V4.1 Flash, informed",56,71.61,6,48.7,24.5,6,11,16142,118188,113368,8.6,yes,0.057537
+llm_deepseek|57,llm_deepseek,"DeepSeek V4.1 Flash, informed",57,69.79,10,38.6,19.5,4,11,16389,105229,99876,7.0,yes,0.051329
+llm_deepseek|58,llm_deepseek,"DeepSeek V4.1 Flash, informed",58,71.18,4,44.4,22.4,6,11,16462,116488,111832,8.9,yes,0.056737
+llm_deepseek|59,llm_deepseek,"DeepSeek V4.1 Flash, informed",59,71.39,3,38.7,19.6,5,11,16487,110460,103567,7.2,yes,0.053845
+llm_deepseek|60,llm_deepseek,"DeepSeek V4.1 Flash, informed",60,70.4,9,47.4,23.9,6,10,14767,91258,86171,5.8,yes,0.044542
+llm_deepseek|61,llm_deepseek,"DeepSeek V4.1 Flash, informed",61,71.66,10,57.4,28.8,6,10,14793,93338,88755,5.4,yes,0.045542
+llm_deepseek|62,llm_deepseek,"DeepSeek V4.1 Flash, informed",62,70.57,3,112.9,56.6,3,10,14793,97146,91996,6.7,yes,0.04737
+llm_deepseek|63,llm_deepseek,"DeepSeek V4.1 Flash, informed",63,71.96,9,35.2,17.8,5,11,16389,104699,101896,6.5,yes,0.051075
+llm_deepseek|64,llm_deepseek,"DeepSeek V4.1 Flash, informed",64,70.88,10,70.6,35.5,3,11,16512,120340,114928,7.8,yes,0.058589
+llm_deepseek|65,llm_deepseek,"DeepSeek V4.1 Flash, informed",65,71.19,6,46.7,23.6,4,11,16532,115745,110804,7.6,yes,0.056384
+llm_deepseek|66,llm_deepseek,"DeepSeek V4.1 Flash, informed",66,70.83,3,43.4,21.8,4,12,18173,123685,120254,7.5,yes,0.060277
+llm_deepseek|67,llm_deepseek,"DeepSeek V4.1 Flash, informed",67,71.48,10,58.9,29.6,6,10,14793,87004,83869,6.0,yes,0.042502
+llm_deepseek|68,llm_deepseek,"DeepSeek V4.1 Flash, informed",68,70.73,6,51.0,25.7,3,11,16142,104941,102098,7.2,yes,0.051179
+llm_deepseek|69,llm_deepseek,"DeepSeek V4.1 Flash, informed",69,71.98,7,39.6,20.0,3,10,14793,89281,86407,6.5,yes,0.043595
+llm_deepseek|70,llm_deepseek,"DeepSeek V4.1 Flash, informed",70,70.41,10,61.5,39.3,5,11,16586,127381,124262,9.0,yes,0.061972
+llm_glm|54,llm_glm,"GLM-5.4, informed",54,71.31,10,65.8,33.2,3,10,14579,50525,43651,3.4,yes,0.242721
+llm_glm|55,llm_glm,"GLM-5.4, informed",55,71.73,4,64.2,32.3,5,10,14587,45387,38929,4.1,yes,0.220125
+llm_glm|56,llm_glm,"GLM-5.4, informed",56,71.17,10,103.0,51.6,3,10,14626,41577,34963,3.0,yes,0.203415
+llm_glm|57,llm_glm,"GLM-5.4, informed",57,71.08,4,135.2,67.8,3,10,14590,51167,44690,4.3,yes,0.245561
+llm_glm|58,llm_glm,"GLM-5.4, informed",58,71.25,6,63.4,31.9,4,10,14587,44302,37574,4.9,yes,0.215351
+llm_glm|59,llm_glm,"GLM-5.4, informed",59,71.34,3,69.8,35.1,6,10,14593,46866,40351,4.6,yes,0.226641
+llm_glm|60,llm_glm,"GLM-5.4, informed",60,71.56,8,81.3,40.8,3,10,14606,46271,39957,2.6,yes,0.224041
+llm_glm|61,llm_glm,"GLM-5.4, informed",61,71.64,7,54.0,27.3,6,10,14577,43044,36308,2.8,yes,0.209801
+llm_glm|62,llm_glm,"GLM-5.4, informed",62,71.64,10,60.7,30.5,6,10,14576,44144,37579,3.9,yes,0.21464
+llm_glm|63,llm_glm,"GLM-5.4, informed",63,72.23,3,104.3,52.3,4,10,14577,43864,37497,3.3,yes,0.213409
+llm_glm|64,llm_glm,"GLM-5.4, informed",64,71.44,8,40.7,20.5,4,10,14587,46524,40012,4.0,yes,0.225127
+llm_glm|65,llm_glm,"GLM-5.4, informed",65,71.42,9,100.4,50.4,6,10,14587,41640,35047,3.3,yes,0.203638
+llm_glm|66,llm_glm,"GLM-5.4, informed",66,71.42,9,57.6,28.9,3,10,14583,32721,26253,2.6,yes,0.164389
+llm_glm|67,llm_glm,"GLM-5.4, informed",67,71.4,8,42.6,21.4,4,10,14587,39666,33159,3.0,yes,0.194952
+llm_glm|68,llm_glm,"GLM-5.4, informed",68,71.19,3,67.5,33.9,4,10,14588,55142,48253,3.7,yes,0.263048
+llm_glm|69,llm_glm,"GLM-5.4, informed",69,71.98,9,73.3,41.4,5,10,14577,47307,38080,3.8,yes,0.228559
+llm_glm|70,llm_glm,"GLM-5.4, informed",70,71.34,4,40.1,20.2,4,10,14574,32463,25960,1.9,yes,0.163241
+llm_minimax|54,llm_minimax,"MiniMax M3.1-Flash, informed",54,72.03,9,103.0,51.6,3,10,16289,69158,62698,5.5,yes,0.043938
+llm_minimax|55,llm_minimax,"MiniMax M3.1-Flash, informed",55,70.35,4,50.3,25.3,5,10,16274,42631,36584,4.1,yes,0.02802
+llm_minimax|56,llm_minimax,"MiniMax M3.1-Flash, informed",56,72.15,6,68.7,34.5,6,10,16289,49808,43504,8.4,yes,0.032328
+llm_minimax|57,llm_minimax,"MiniMax M3.1-Flash, informed",57,71.74,10,50.5,25.4,6,10,16261,39236,29447,7.1,yes,0.025981
+llm_minimax|58,llm_minimax,"MiniMax M3.1-Flash, informed",58,71.73,5,45.6,23.0,5,11,17814,75670,69481,11.3,yes,0.048074
+llm_minimax|59,llm_minimax,"MiniMax M3.1-Flash, informed",59,71.15,4,53.8,27.1,5,10,16250,66123,60648,14.0,yes,0.042111
+llm_minimax|60,llm_minimax,"MiniMax M3.1-Flash, informed",60,71.89,9,77.6,39.0,3,10,16263,63927,58068,11.1,yes,0.040796
+llm_minimax|61,llm_minimax,"MiniMax M3.1-Flash, informed",61,71.64,7,62.9,31.6,5,11,18131,71213,66113,6.8,yes,0.045447
+llm_minimax|62,llm_minimax,"MiniMax M3.1-Flash, informed",62,71.81,10,73.1,36.7,3,10,16289,60734,51116,8.8,yes,0.038884
+llm_minimax|63,llm_minimax,"MiniMax M3.1-Flash, informed",63,69.49,8,46.0,23.2,5,12,19987,118767,114256,14.5,yes,0.074258
+llm_minimax|64,llm_minimax,"MiniMax M3.1-Flash, informed",64,71.52,5,36.6,18.5,5,10,16222,44802,40090,4.5,yes,0.029314
+llm_minimax|65,llm_minimax,"MiniMax M3.1-Flash, informed",65,71.64,7,51.4,25.8,5,10,16250,53650,48301,6.1,yes,0.034627
+llm_minimax|66,llm_minimax,"MiniMax M3.1-Flash, informed",66,70.99,9,41.9,21.2,5,10,16222,63450,52486,7.3,yes,0.040503
+llm_minimax|67,llm_minimax,"MiniMax M3.1-Flash, informed",67,71.43,10,76.3,38.2,5,10,16287,58467,51712,5.6,yes,0.037523
+llm_minimax|68,llm_minimax,"MiniMax M3.1-Flash, informed",68,71.62,9,46.1,23.3,6,10,16313,47412,39931,2.7,yes,0.030894
+llm_minimax|69,llm_minimax,"MiniMax M3.1-Flash, informed",69,71.65,9,69.4,34.9,6,10,16266,59429,53207,4.4,yes,0.038097
+llm_minimax|70,llm_minimax,"MiniMax M3.1-Flash, informed",70,71.8,9,57.7,29.8,3,10,16287,60011,53663,7.8,yes,0.03845
+llm_kimi|54,llm_kimi,"Kimi K3.1-Pro, informed",54,71.4,5,33.8,17.2,5,10,15415,44926,41498,3.8,yes,0.367446
+llm_kimi|55,llm_kimi,"Kimi K3.1-Pro, informed",55,71.02,4,54.1,27.3,4,10,15424,44358,41131,4.4,yes,0.362847
+llm_kimi|56,llm_kimi,"Kimi K3.1-Pro, informed",56,71.17,6,60.6,30.5,4,10,15418,53423,50008,6.6,yes,0.436272
+llm_kimi|57,llm_kimi,"Kimi K3.1-Pro, informed",57,70.09,9,55.1,27.7,5,10,15415,43740,40520,4.6,yes,0.357839
+llm_kimi|58,llm_kimi,"Kimi K3.1-Pro, informed",58,70.69,10,64.0,32.2,6,10,15430,51620,47669,6.4,yes,0.421671
+llm_kimi|59,llm_kimi,"Kimi K3.1-Pro, informed",59,71.74,6,95.0,47.7,4,10,15421,50378,46143,6.7,yes,0.411609
+llm_kimi|60,llm_kimi,"Kimi K3.1-Pro, informed",60,71.75,10,38.9,19.6,5,10,15404,42550,38696,4.6,yes,0.348198
+llm_kimi|61,llm_kimi,"Kimi K3.1-Pro, informed",61,70.56,10,57.5,28.9,4,10,15408,41274,37212,4.0,yes,0.337863
+llm_kimi|62,llm_kimi,"Kimi K3.1-Pro, informed",62,71.73,4,56.2,28.2,6,10,15406,49239,45262,5.1,yes,0.402379
+llm_kimi|63,llm_kimi,"Kimi K3.1-Pro, informed",63,71.41,5,66.9,33.7,6,10,15418,44263,40351,6.9,yes,0.362076
+llm_kimi|64,llm_kimi,"Kimi K3.1-Pro, informed",64,70.71,8,72.5,36.5,5,10,15413,35703,31787,4.9,yes,0.292739
+llm_kimi|65,llm_kimi,"Kimi K3.1-Pro, informed",65,71.72,9,54.3,27.4,6,10,15418,42282,38374,7.7,yes,0.34603
+llm_kimi|66,llm_kimi,"Kimi K3.1-Pro, informed",66,70.56,9,86.3,43.3,4,10,15415,46261,40747,4.6,yes,0.37826
+llm_kimi|67,llm_kimi,"Kimi K3.1-Pro, informed",67,71.29,7,87.8,44.3,5,10,15412,46973,43158,4.2,yes,0.384026
+llm_kimi|68,llm_kimi,"Kimi K3.1-Pro, informed",68,70.48,7,42.0,21.2,4,10,15418,47463,44056,4.6,yes,0.387996
+llm_kimi|69,llm_kimi,"Kimi K3.1-Pro, informed",69,71.56,8,56.0,29.5,4,10,15424,37593,34336,3.9,yes,0.308051
+llm_kimi|70,llm_kimi,"Kimi K3.1-Pro, informed",70,70.66,10,40.2,23.9,6,10,15415,44749,41320,4.6,yes,0.366012
+llm_qwen9b|54,llm_qwen9b,"Qwen3.5-9B, informed",54,67.62,10,19.9,10.0,5,10,16807,76920,49344,3.2,yes,0.010779
+llm_qwen9b|55,llm_qwen9b,"Qwen3.5-9B, informed",55,63.81,6,31.4,15.9,6,10,16819,74370,56975,6.1,yes,0.010469
+llm_qwen9b|56,llm_qwen9b,"Qwen3.5-9B, informed",56,69.89,10,28.0,14.3,5,11,18851,96304,67274,6.4,yes,0.013314
+llm_qwen9b|57,llm_qwen9b,"Qwen3.5-9B, informed",57,65.15,10,27.1,13.7,5,10,16808,90858,59959,4.9,yes,0.01248
+llm_qwen9b|58,llm_qwen9b,"Qwen3.5-9B, informed",58,65.31,3,32.0,16.1,4,11,18640,99998,66916,7.8,yes,0.013747
+llm_qwen9b|59,llm_qwen9b,"Qwen3.5-9B, informed",59,67.09,9,42.2,21.2,5,10,16816,82396,55906,8.5,yes,0.011448
+llm_qwen9b|60,llm_qwen9b,"Qwen3.5-9B, informed",60,70.29,10,45.4,22.8,5,10,16810,86712,64384,7.7,yes,0.011974
+llm_qwen9b|61,llm_qwen9b,"Qwen3.5-9B, informed",61,65.24,10,31.4,15.9,5,12,20586,126787,118258,18.8,yes,0.017177
+llm_qwen9b|62,llm_qwen9b,"Qwen3.5-9B, informed",62,67.52,8,40.1,20.2,5,10,16811,78070,73487,9.3,yes,0.01092
+llm_qwen9b|63,llm_qwen9b,"Qwen3.5-9B, informed",63,69.1,9,42.1,21.2,6,10,16809,71073,48425,6.9,yes,0.010066
+llm_qwen9b|64,llm_qwen9b,"Qwen3.5-9B, informed",64,68.62,8,35.6,17.9,6,10,16820,76483,47883,4.5,yes,0.010727
+llm_qwen9b|65,llm_qwen9b,"Qwen3.5-9B, informed",65,69.66,8,40.0,20.1,3,10,16806,88429,60893,7.2,yes,0.012183
+llm_qwen9b|66,llm_qwen9b,"Qwen3.5-9B, informed",66,66.15,9,54.6,27.4,3,11,18553,92081,74067,17.7,yes,0.012774
+llm_qwen9b|67,llm_qwen9b,"Qwen3.5-9B, informed",67,70.16,9,46.0,23.1,6,11,18954,98593,80119,11.6,yes,0.013602
+llm_qwen9b|68,llm_qwen9b,"Qwen3.5-9B, informed",68,69.92,8,64.3,32.3,6,14,24076,164735,152558,24.7,yes,0.022096
+llm_qwen9b|69,llm_qwen9b,"Qwen3.5-9B, informed",69,68.89,5,20.1,20.2,0,10,16810,78119,51594,5.4,yes,0.010926
+llm_qwen9b|70,llm_qwen9b,"Qwen3.5-9B, informed",70,65.83,8,32.3,16.2,3,10,16787,83787,65480,7.1,yes,0.011615

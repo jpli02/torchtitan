@@ -236,7 +236,7 @@ def queue_jobs_per_card(arm):
     jobs = {k: v for k, v in ev.items() if "start" in v and "done" in v}
     num = den = 0.0
     for (job, card), v in jobs.items():
-        if arm not in job:
+        if arm not in job or "_gen" in job:
             continue
         span = (v["done"] - v["start"]).total_seconds()
         shared = sum(max(0.0, (min(v["done"], o["done"]) - max(v["start"], o["start"])).total_seconds())
@@ -287,6 +287,67 @@ prices = [{"model": mid.split("/")[1], "usd_per_m_input": round(float(models[mid
           for mid in ("openai/gpt-6-luna", "openai/gpt-6.2-sol", "qwen/qwen3.5-9b", "deepseek/deepseek-v4.1-flash", "z-ai/glm-5.4",
                       "minimax/minimax-m3.1-flash", "moonshotai/kimi-k3.1-pro")]
 
+# The data generation of 2026-12-17/18 (user: "start data generation make sure to save it on huggingface"; 2026-12-19: "update
+# the model mean best accuracy for trajectories on website and time&money cost"): one row per run, seeds 54-70
+DATAGEN = f"{S}/cifar100_datagen_1217"
+DATAGEN_ARMS = {"luna_informed": "llm_informed", **OPENROUTER_ARMS}
+
+
+def queue_jobs():
+    """Every finished queue job: name, card, start, end (cifar_queue/dispatcher.log)."""
+    ev = {}
+    for line in open(f"{S}/cifar_queue/dispatcher.log"):
+        m = re.match(r"(\d\d-\d\d \d\d:\d\d:\d\d) (start|done) (\S+).*card (\d+)", line)
+        if m:
+            ev.setdefault((m.group(3), m.group(4)), {})[m.group(2)] = datetime.strptime("2026-" + m.group(1), "%Y-%m-%d %H:%M:%S")
+    return [(j, c, v["start"], v["done"]) for (j, c), v in ev.items() if "start" in v and "done" in v]
+
+
+def gpu_share_minutes(job, jobs):
+    """GPU minutes of one job: its time on the card divided by the number of our jobs on that card at each moment."""
+    name, card, a, b = job
+    cuts = sorted({a, b, *[t for j, c, s0, e0 in jobs if c == card for t in (s0, e0) if a < t < b]})
+    total = 0.0
+    for t0, t1 in zip(cuts, cuts[1:]):
+        mid = t0 + (t1 - t0) / 2
+        n = sum(c == card and s0 <= mid < e0 for j, c, s0, e0 in jobs)
+        total += (t1 - t0).total_seconds() / 60 / max(1, n)
+    return total
+
+
+tok = [json.loads(line) for line in open(f"{S}/cifar_budget_tokens.jsonl")]
+luna = [r for r in tok if r["sample"] == "CIFAR-100 11 knobs, informed"]
+LUNA_IN = 10 * (mean(r["prompt_tokens"] for r in luna if r["iteration"] == 0) + mean(r["prompt_tokens"] for r in luna if r["iteration"] == 9)) / 2
+LUNA_OUT = 10 * mean(r["completion_tokens"] for r in luna)
+PRICE = {m["id"]: m["pricing"] for m in json.load(open(f"{S}/openrouter_models_1213.json"))["data"]}
+MODEL_ID = {"llm_informed": "openai/gpt-6-luna", "llm_deepseek": "deepseek/deepseek-v4.1-flash", "llm_glm": "z-ai/glm-5.4",
+            "llm_minimax": "minimax/minimax-m3.1-flash", "llm_kimi": "moonshotai/kimi-k3.1-pro", "llm_qwen9b": "qwen/qwen3.5-9b"}
+gen_jobs = queue_jobs()
+datagen = []
+for folder_arm, aid in DATAGEN_ARMS.items():
+    best = {}
+    for p in glob.glob(f"{DATAGEN}/trajectories/{folder_arm}/*/*.json"):
+        d = json.load(open(p))
+        if d.get("status") == "complete" and len(d.get("observations", [])) >= 10:
+            best[d["objective_seed"]] = (p, d)
+    for seed, (p, d) in sorted(best.items()):
+        vals = [100 * float(o["value"]) for o in d["observations"][:10]]
+        job = next(j for j in gen_jobs if re.search(rf"_{folder_arm}_gen(_rerun)?_s{seed}$", j[0]))
+        row = {"key": f"{aid}|{seed}", "arm_id": aid, "arm": ARM_LABEL[aid], "seed": seed, "best_pct": round(max(vals), 2),
+               "best_k": vals.index(max(vals)) + 1,
+               "wall_min": round((os.path.getmtime(p) - datetime.fromisoformat(d["timestamp"]).timestamp()) / 60, 1),
+               "gpu_min": round(gpu_share_minutes(job, gen_jobs), 1), "card": job[1]}
+        if folder_arm == "luna_informed":  # its calls were not logged: the replayed prompts' tokens stand in
+            row.update(calls=10, prompt_tokens=round(LUNA_IN), completion_tokens=round(LUNA_OUT), reasoning_tokens="", api_min="", measured="no")
+        else:
+            recs = [json.loads(line) for line in open(f"{DATAGEN}/reasoning/{folder_arm}/seed{seed}.jsonl")]
+            calls = [r for r in recs if "content" in r]
+            row.update(calls=len(calls), prompt_tokens=sum(r["prompt_tokens"] for r in calls), completion_tokens=sum(r["completion_tokens"] for r in calls),
+                       reasoning_tokens=sum(r["reasoning_tokens"] or 0 for r in calls), api_min=round(sum(r["seconds"] for r in calls) / 60, 1), measured="yes")
+        pr = PRICE[MODEL_ID[aid]]
+        row["usd"] = round(row["prompt_tokens"] * float(pr["prompt"]) + row["completion_tokens"] * float(pr["completion"]), 6)
+        datagen.append(row)
+
 ARCH = {"llm_w96": (96, 3, 3, 64), "llm_w64": (64, 3, 3, 64), "gp_s44": (56, 2, 5, 108), "gp_s42": (56, 2, 3, 181)}
 pilot = []
 for p in sorted(glob.glob(f"{S}/cifar_epochs_pilot/*.jsonl")):
@@ -315,6 +376,9 @@ def write(name, rows):
 
 write("runs.csv", runs)
 write("curve.csv", curve)
+write("datagen.csv", datagen)
+# OpenRouter usage counter 7.66 -> 20.22 USD (12-17 to 12-18); first job 12-17 17:14 to last 12-18 05:01, then one rerun
+write("datagen_meta.csv", [{"key": "all", "openrouter_billed_usd": 12.56, "elapsed_hours": 11.8, "rerun_minutes": 20, "cards": 4}])
 write("wallclock.csv", wall)
 write("tokens.csv", tokens)
 write("prices.csv", prices)

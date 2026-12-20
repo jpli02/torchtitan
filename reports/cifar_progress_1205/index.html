@@ -10,7 +10,7 @@
   .cp-head { display: grid; gap: var(--cds-gap-md); }
   .cp-lede { font-size: var(--cds-font-size-body); }
   .cp-section { display: grid; gap: var(--cds-gap-lg); padding-top: var(--cds-pad-lg); border-top: 1px solid var(--color-border-line); }
-  .cp-keys { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: var(--cds-gap-md); }
+  .cp-keys { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 235px), 1fr)); gap: var(--cds-gap-md); }
   .cp-card { background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: var(--cds-pad-lg); display: grid; gap: var(--cds-gap-sm); align-content: start; min-width: 0; }
   .cp-big { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: var(--cds-font-size-title); font-variant-numeric: tabular-nums; }
   .cp-cap { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
@@ -68,7 +68,7 @@
 <div class="cp" data-read lang="en">
   <header class="cp-head" id="top">
     <h1>An LLM as the optimizer on CIFAR: progress report</h1>
-    <p class="cp-lede">In the locked CIFAR-100 setting, rerun on <b data-draw="val" data-fmt="int" data-source="locked_paired" data-field="n" data-where="arm_id=llm_informed">—</b> seeds never used before, <b data-draw="val" data-fmt="int" data-source="strong" data-field="n" data-where="key=strong">—</b> of <b data-draw="val" data-fmt="int" data-source="strong" data-field="n_llms" data-where="key=strong">—</b> LLM optimizers beat GP-hedge on every seed. gpt-6-luna reaches a mean best accuracy of <b data-draw="val" data-fmt="pct2" data-source="locked_paired" data-field="mean" data-where="arm_id=llm_informed">—</b>, <b data-draw="val" data-fmt="pts" data-source="locked_paired" data-field="mean_diff" data-where="arm_id=llm_informed">—</b> points above GP-hedge. Four open-weight models given the same prompt do as well or better: GLM-5.4 <b data-draw="val" data-fmt="pct2" data-source="locked_paired" data-field="mean" data-where="arm_id=llm_glm">—</b>, ahead of gpt-6-luna on <b data-draw="val" data-fmt="int" data-source="locked_paired" data-field="wins_luna" data-where="arm_id=llm_glm">—</b> of <b data-draw="val" data-fmt="int" data-source="locked_paired" data-field="n" data-where="arm_id=llm_glm">—</b> seeds, MiniMax M3.1-Flash <b data-draw="val" data-fmt="pct2" data-source="locked_paired" data-field="mean" data-where="arm_id=llm_minimax">—</b>, Kimi K3.1-Pro <b data-draw="val" data-fmt="pct2" data-source="locked_paired" data-field="mean" data-where="arm_id=llm_kimi">—</b> and DeepSeek V4.1 Flash <b data-draw="val" data-fmt="pct2" data-source="locked_paired" data-field="mean" data-where="arm_id=llm_deepseek">—</b>. The small Qwen3.5-9B reaches <b data-draw="val" data-fmt="pct2" data-source="locked_paired" data-field="mean" data-where="arm_id=llm_qwen9b">—</b>, about level with GP-hedge (<b data-draw="val" data-fmt="pts" data-source="locked_paired" data-field="mean_diff" data-where="arm_id=llm_qwen9b">—</b> points, ahead on <b data-draw="val" data-fmt="int" data-source="locked_paired" data-field="wins" data-where="arm_id=llm_qwen9b">—</b> of <b data-draw="val" data-fmt="int" data-source="locked_paired" data-field="n" data-where="arm_id=llm_qwen9b">—</b> seeds), so it takes a strong model. GP-hedge gets the same head start as the LLMs: its first evaluation is the standard ResNet-18 recipe. The black-box LLM, which sees only anonymous parameters, did not beat GP-hedge in any setting.</p>
+    <p class="cp-lede">In the locked CIFAR-100 setting, rerun on <b data-draw="val" data-fmt="int" data-source="locked_paired" data-field="n" data-where="arm_id=llm_informed">—</b> seeds never used before, <b data-draw="val" data-fmt="int" data-source="strong" data-field="n" data-where="key=strong">—</b> of <b data-draw="val" data-fmt="int" data-source="strong" data-field="n_llms" data-where="key=strong">—</b> LLM optimizers beat GP-hedge on every seed. gpt-6-luna reaches a mean best accuracy of <b data-draw="val" data-fmt="pct2" data-source="locked_paired" data-field="mean" data-where="arm_id=llm_informed">—</b>, <b data-draw="val" data-fmt="pts" data-source="locked_paired" data-field="mean_diff" data-where="arm_id=llm_informed">—</b> points above GP-hedge. Four open-weight models given the same prompt do as well or better: GLM-5.4 <b data-draw="val" data-fmt="pct2" data-source="locked_paired" data-field="mean" data-where="arm_id=llm_glm">—</b>, ahead of gpt-6-luna on <b data-draw="val" data-fmt="int" data-source="locked_paired" data-field="wins_luna" data-where="arm_id=llm_glm">—</b> of <b data-draw="val" data-fmt="int" data-source="locked_paired" data-field="n" data-where="arm_id=llm_glm">—</b> seeds, MiniMax M3.1-Flash <b data-draw="val" data-fmt="pct2" data-source="locked_paired" data-field="mean" data-where="arm_id=llm_minimax">—</b>, Kimi K3.1-Pro <b data-draw="val" data-fmt="pct2" data-source="locked_paired" data-field="mean" data-where="arm_id=llm_kimi">—</b> and DeepSeek V4.1 Flash <b data-draw="val" data-fmt="pct2" data-source="locked_paired" data-field="mean" data-where="arm_id=llm_deepseek">—</b>. The small Qwen3.5-9B reaches <b data-draw="val" data-fmt="pct2" data-source="locked_paired" data-field="mean" data-where="arm_id=llm_qwen9b">—</b>, about level with GP-hedge (<b data-draw="val" data-fmt="pts" data-source="locked_paired" data-field="mean_diff" data-where="arm_id=llm_qwen9b">—</b> points, ahead on <b data-draw="val" data-fmt="int" data-source="locked_paired" data-field="wins" data-where="arm_id=llm_qwen9b">—</b> of <b data-draw="val" data-fmt="int" data-source="locked_paired" data-field="n" data-where="arm_id=llm_qwen9b">—</b> seeds), so it takes a strong model. GP-hedge gets the same head start as the LLMs: its first evaluation is the standard ResNet-18 recipe. The black-box LLM, which sees only anonymous parameters, did not beat GP-hedge in any setting. Another <b data-draw="val" data-fmt="int" data-source="datagen_total" data-field="n" data-where="key=all">—</b> runs of the six LLMs on new seeds, made as training data, give the same ranking.</p>
     <div class="cp-keys">
       <div class="cp-card" id="key-c100">
         <div class="cp-cap">Headline · CIFAR-100 · 11 knobs · new seeds</div>
@@ -84,6 +84,11 @@
         <div class="cp-cap">Budget per trajectory · CIFAR-100 · RTX A6000</div>
         <div class="cp-big"><span data-draw="val" data-fmt="num1" data-source="budget" data-field="gpu_min" data-where="key=c100|llm_informed">—</span> GPU-min</div>
         <div class="cp-cap">One trajectory (10 evaluations) with gpt-6-luna; GP-hedge <span data-draw="val" data-fmt="num1" data-source="budget" data-field="gpu_min" data-where="key=c100|gp_warm">—</span> GPU-min. Its API calls cost about <span data-draw="val" data-fmt="usd" data-source="budget" data-field="usd" data-where="key=c100|llm_informed">—</span> per trajectory</div>
+      </div>
+      <div class="cp-card" id="key-datagen">
+        <div class="cp-cap">Generated data · CIFAR-100 · new seeds 54–70</div>
+        <div class="cp-big"><span data-draw="val" data-fmt="int" data-source="datagen_total" data-field="n" data-where="key=all">—</span> runs</div>
+        <div class="cp-cap"><span data-draw="val" data-fmt="int" data-source="datagen_summary" data-field="n" data-where="arm_id=llm_glm">—</span> per LLM; best mean <span data-draw="val" data-fmt="pct2" data-source="datagen_summary" data-field="mean_new" data-where="arm_id=llm_glm">—</span> (GLM-5.4). In all <span data-draw="val" data-fmt="usd2" data-source="datagen_total" data-field="total_usd" data-where="key=all">—</span> of API calls and <span data-draw="val" data-fmt="int" data-source="datagen_total" data-field="gpu_h" data-where="key=all">—</span> GPU-hours</div>
       </div>
     </div>
   </header>
@@ -135,6 +140,32 @@
           <tbody data-draw="rows"></tbody>
         </table>
       </div>
+    </div>
+  </section>
+
+  <section class="cp-section" id="datagen">
+    <h2>Generated trajectories: <span data-draw="val" data-fmt="int" data-source="datagen_total" data-field="n" data-where="key=all">—</span> more runs on new seeds</h2>
+    <p>Each LLM ran on 17 more seeds, 54–70, as training data for later models; the runs are kept as a private Hugging Face dataset. The setting is the one above: the same prompt, 10 evaluations per run, 10 epochs per evaluation. The six LLMs come out in the same order as in the comparison. GLM-5.4 is ahead of gpt-6-luna on <b data-draw="val" data-fmt="int" data-source="datagen_paired" data-field="wins" data-where="arm_id=llm_glm">—</b> of <b data-draw="val" data-fmt="int" data-source="datagen_paired" data-field="n" data-where="arm_id=llm_glm">—</b> seeds, MiniMax M3.1-Flash and Kimi K3.1-Pro on <b data-draw="val" data-fmt="int" data-source="datagen_paired" data-field="wins" data-where="arm_id=llm_minimax">—</b> each, DeepSeek V4.1 Flash on <b data-draw="val" data-fmt="int" data-source="datagen_paired" data-field="wins" data-where="arm_id=llm_deepseek">—</b>; GLM-5.4 and MiniMax M3.1-Flash are level. GP-hedge did not run on these seeds, so the comparison with it above stands.</p>
+    <div class="cp-card" id="datagen-table">
+      <h3>Accuracy, time and money per model</h3>
+      <div class="cp-tablewrap">
+        <table data-source="datagen_summary" data-row-key="arm_id">
+          <thead><tr>
+            <th data-field="arm">Optimizer</th>
+            <th class="n" data-field="n" data-fmt="int">Runs</th>
+            <th class="n" data-field="mean_new" data-fmt="pct2">Mean best</th>
+            <th class="n" data-field="range">Lowest–highest</th>
+            <th class="n" data-field="mean_old" data-fmt="pct2">8 comparison seeds</th>
+            <th class="n" data-field="mean_all" data-fmt="pct2">All 25 seeds</th>
+            <th class="n" data-field="wall_median" data-fmt="num1">Minutes per run</th>
+            <th class="n" data-field="gpu_min" data-fmt="num1">GPU-min per run</th>
+            <th class="n" data-field="usd_run" data-fmt="usd3">API per run</th>
+            <th class="n" data-field="usd_total" data-fmt="usd2">API, all runs</th>
+          </tr></thead>
+          <tbody data-draw="rows"></tbody>
+        </table>
+      </div>
+      <p class="cp-cap">Mean best: the highest test accuracy among a run's 10 evaluations, averaged over the 17 new seeds. Minutes per run: median from a run's start to its last result, waiting for the API included. GPU-min per run: its time on the card divided between the runs sharing it, on average. API cost at OpenRouter's list prices of 2026-12-13; gpt-6-luna's is estimated from replayed prompts. OpenRouter billed <span data-draw="val" data-fmt="usd2" data-source="datagen_total" data-field="billed_usd" data-where="key=all">—</span> for these runs, <span data-draw="val" data-fmt="pct0" data-source="datagen_total" data-field="over_list_pct" data-where="key=all">—</span> more than its list prices give; with gpt-6-luna the API came to <span data-draw="val" data-fmt="usd2" data-source="datagen_total" data-field="total_usd" data-where="key=all">—</span>. The whole generation took <span data-draw="val" data-fmt="int" data-source="datagen_total" data-field="gpu_h" data-where="key=all">—</span> GPU-hours, spread over about <span data-draw="val" data-fmt="int" data-source="datagen_total" data-field="elapsed_hours" data-where="key=all">—</span> hours on <span data-draw="val" data-fmt="int" data-source="datagen_total" data-field="cards" data-where="key=all">—</span> GPUs, plus a <span data-draw="val" data-fmt="int" data-source="datagen_total" data-field="rerun_minutes" data-where="key=all">—</span>-minute rerun of the one run that failed.</p>
     </div>
   </section>
 
