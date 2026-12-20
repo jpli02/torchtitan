@@ -27,6 +27,8 @@ case "$1" in
       case " ${CELLS:-$cell} " in *" $cell "*) ;; *) continue ;; esac
       for arm in ${ARMS:-luna_informed deepseek_informed glm_informed minimax_informed kimi_informed qwen9b_informed gp_warm}; do
         if grep -l '"status": "complete"' "$ROOT/trajectories/$arm/$cell"/*.json >/dev/null 2>&1; then continue; fi
+        # already waiting, held or running under any tag
+        if ls "$QUEUE/pending" "$QUEUE/running" "$QUEUE/hold_openrouter" 2>/dev/null | grep -q -E "^[0-9]+_${cell}__${arm}(_[a-z0-9]+)?\.job$"; then continue; fi
         "$PY" "$GPUQ" add "${cell}__$arm${NAME_TAG:-}" --need "$need" --sh \
           "cd $WT && ROOT=$ROOT CELL=$cell ARM=$arm bash cifar_bo/distill/launch_distill.sh" >/dev/null
       done
