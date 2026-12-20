@@ -119,7 +119,7 @@ def build(root, stage):
         row = {"trajectory_id": d["trajectory_id"], "arm": arm, "model": model, "api": api, "seed": seed,
                "system": system, "param_names": d["objective"]["param_names"], "bounds": d["objective"]["bounds"],
                "n_evaluations": len(traj_steps), "best_accuracy": float(fr["best_value"]), "best_iteration": int(fr["best_iteration"]),
-               "best_settings": traj_steps[int(fr["best_iteration"]) - 1]["settings"] if traj_steps else {},
+               "best_settings": traj_steps[int(fr["best_iteration"])]["settings"] if traj_steps else {},  # best_iteration counts from 0
                "accuracies": [s["accuracy"] for s in traj_steps], "steps": traj_steps, "timestamp": d.get("timestamp"),
                "source_file": f"raw/trajectories/{arm}/{os.path.basename(f)}"}
         rows.append(row)
@@ -198,7 +198,7 @@ The replies and reasoning are outputs of third-party models; check each provider
 
 def fingerprint(stage):
     h = hashlib.sha256()
-    for p in sorted(glob.glob(f"{stage}/raw/**/*", recursive=True)):
+    for p in sorted(glob.glob(f"{stage}/raw/**/*", recursive=True) + glob.glob(f"{stage}/data/*")):  # not the card: it holds the time
         if os.path.isfile(p):
             h.update(p[len(stage):].encode())
             h.update(str(os.path.getsize(p)).encode())

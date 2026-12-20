@@ -160,4 +160,5 @@ objective.build_objective, optim.build_optimizer = build_objective, build_optimi
 import main as boptim_main  # noqa: E402  (binds the wrapped factories)
 
 assert boptim_main.build_objective is build_objective and boptim_main.build_optimizer is build_optimizer
-boptim_main.main()
+if __name__ == "__main__":  # cifar_bo/distill/run_distill.py imports this module, adds its own objectives and calls main itself
+    boptim_main.main()

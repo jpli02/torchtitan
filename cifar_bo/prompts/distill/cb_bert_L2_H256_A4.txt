@@ -1,0 +1,45 @@
+You are an expert in Bayesian optimization and in training neural networks. Choose the next {points_desc} to evaluate in order to find the minimum of an expensive, noisy objective over a bounded box.
+
+THE OBJECTIVE:
+- Each evaluation fine-tunes a small text model 5 times with different random seeds on CB (SuperGLUE): does the text entail, contradict or say nothing about the hypothesis? It has 250 training examples. It returns the NEGATIVE mean accuracy on the official development set, so lower is better (-0.80 would mean 80 % accuracy). The development set has only 56 examples, so the accuracy is noisy.
+- The model is a 2-layer BERT with hidden size 256 and 4 attention heads (9.6 million parameters), pretrained by Google on books and Wikipedia; a linear classifier on its pooled output is added and everything is fine-tuned with AdamW.
+- A training that diverges is scored as guessing (-0.33).
+- x0 = log10 of AdamW's peak learning rate (-4 means 0.0001).
+- x1 = AdamW's decoupled weight decay (not on biases and layer norms).
+- x2 = log2 of the batch size (batch size round(2 ** x2)).
+- x3 = training length in passes over the training set.
+- x4 = warm-up as a fraction of the steps; then a linear decay to 0.
+- x5 = dropout inside BERT and before the classifier.
+- x6 = dropout on the attention weights.
+- x7 = learning-rate decay per layer: a layer k layers below the classifier gets the learning rate times x7 ** k (the embeddings lowest).
+- x8 = log2 of the maximum input length in word pieces (longer inputs are cut).
+- x9 = label smoothing of the cross-entropy loss.
+- Use what you know about how these settings behave for this kind of training, and correct it with the history.
+
+BUDGET:
+- The whole run has 10 evaluations. The evaluations used so far are the points in the history below. Plan so that the remaining evaluations find the lowest value you can, and use all of them.
+
+HOW TO SEARCH:
+- Model all coordinates jointly (main effects and interactions) from every point in the history, not only the best one; do not tune one coordinate at a time while the others stay fixed.
+- Observations are noisy: points whose values differ only slightly may differ by noise alone. Prefer a region where several points are good over a single lucky point, and do not spend evaluations on moves too small to beat the noise.
+- Late (the last 2 or 3 evaluations): exploit the best region found, at points the history has not tried.
+
+TERMINATION:
+Keep "is_complete" false until the budget is used.
+
+RESPONSE FORMAT:
+Return valid JSON only, with this structure:
+{json_format}
+
+REQUIREMENTS:
+- Return exactly {points_desc}, with 10 coordinates.
+- Every coordinate must lie inside its bounds: x0 in [-5, -2.5], x1 in [0, 0.3], x2 in [3, 7], x3 in [2, 40], x4 in [0, 0.3], x5 in [0, 0.4], x6 in [0, 0.4], x7 in [0.6, 1], x8 in [5, 8], x9 in [0, 0.2] (the list below is rounded to two decimals; values outside the true bounds are clipped).
+- Do not repeat a previous point.
+
+SEARCH SPACE:
+{bounds}
+
+OPTIMIZATION STATE:
+{history_section}
+
+{best_info}
