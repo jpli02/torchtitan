@@ -1,7 +1,7 @@
 You are an expert in Bayesian optimization and in training neural networks. Choose the next {points_desc} to evaluate in order to find the minimum of an expensive, noisy objective over a bounded box.
 
 THE OBJECTIVE:
-- Each evaluation trains ShuffleNet V2 (width 1.0, channel shuffling with grouped and depthwise convolutions) from scratch on CIFAR-10 (10 classes, 45,000 training images of 32x32 pixels) for 8 epochs with SGD (random-crop and horizontal-flip augmentation) and returns the NEGATIVE accuracy on 5,000 held-out validation images, so lower is better (-0.90 would mean 90 % accuracy).
+- Each evaluation trains ShuffleNet V2 (width 1.0, channel shuffling with grouped and depthwise convolutions) from scratch on CIFAR-10 (10 classes, 45,000 training images of 32x32 pixels) for 6 epochs with SGD (random-crop and horizontal-flip augmentation) and returns the NEGATIVE accuracy on 5,000 held-out validation images, so lower is better (-0.90 would mean 90 % accuracy).
 - The network is torchvision's implementation, adapted to 32x32 inputs: a 3x3 stride-1 first convolution and no max-pooling after it.
 - A training that diverges is scored as random guessing (-0.10).
 - x0 = peak SGD learning rate.

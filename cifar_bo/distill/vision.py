@@ -39,6 +39,9 @@ def backbone(name, n_classes, dropout):
     elif name == "efficientnet_b0":
         net = M.efficientnet_b0(num_classes=n_classes, dropout=dropout, stochastic_depth_prob=0.0)
         net.features[0][0].stride = (1, 1)
+    elif name == "regnet_x_400mf":
+        net = M.regnet_x_400mf(num_classes=n_classes)
+        net.stem[0].stride = (1, 1)
     elif name == "squeezenet1_1":
         net = M.squeezenet1_1(num_classes=n_classes, dropout=dropout)
         net.features[0] = nn.Conv2d(3, 64, 3, 1, 1)

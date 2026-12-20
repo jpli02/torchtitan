@@ -55,6 +55,7 @@ VISION = {  # dropout default = torchvision's own; None where the network has no
     "shufflenet_v2_x1_0": ("ShuffleNet V2 (width 1.0, channel shuffling with grouped and depthwise convolutions)", None, "a 3x3 stride-1 first convolution and no max-pooling after it"),
     "efficientnet_b0": ("EfficientNet-B0 (mobile inverted bottlenecks with squeeze-and-excitation)", 0.2, "stride 1 in its first convolution; stochastic depth off"),
     "squeezenet1_1": ("SqueezeNet 1.1 (fire modules of 1x1 and 3x3 convolutions)", 0.5, "a 3x3 stride-1 first convolution"),
+    "regnet_x_400mf": ("RegNetX-400MF (residual blocks with grouped convolutions, stage widths from the RegNet design rule)", None, "stride 1 in its first convolution"),
 }
 DROP_WHERE = {"vgg16_bn": "between the two fully connected layers of the classifier", "googlenet": "before the final linear layer",
               "mobilenet_v2": "before the final linear layer", "densenet121": "after the convolutions inside every dense layer",
@@ -249,11 +250,12 @@ def glue_cell(task, net, cap=200_000):
 
 L2, L4, L2W = "bert_uncased_L-2_H-128_A-2", "bert_uncased_L-4_H-128_A-2", "bert_uncased_L-2_H-256_A-4"
 CELLS = {c.name: c for c in (
-    # budgets per evaluation set from the pilot timings (about 1 to 2.5 minutes alone on an A6000)
-    vision_cell("cifar10", "resnet18", 8), vision_cell("cifar10", "vgg16_bn", 10), vision_cell("cifar10", "googlenet", 6), vision_cell("cifar10", "mobilenet_v2", 8),
-    vision_cell("cifar10", "densenet121", 4), vision_cell("cifar10", "shufflenet_v2_x1_0", 8),
+    # budgets per evaluation from the GPU pilot of 2026-12-20 (pilot.py): about 1 to 4 minutes on an A6000 shared with one other job;
+    # SqueezeNet 1.1 (no batch norm) was replaced on MNIST by RegNetX-400MF: its default configuration stayed at chance (10.6 %)
+    vision_cell("cifar10", "resnet18", 8), vision_cell("cifar10", "vgg16_bn", 10), vision_cell("cifar10", "googlenet", 4), vision_cell("cifar10", "mobilenet_v2", 5),
+    vision_cell("cifar10", "densenet121", 3), vision_cell("cifar10", "shufflenet_v2_x1_0", 6),
     vision_cell("mnist", "resnet18", 2), vision_cell("mnist", "vgg16_bn", 2), vision_cell("mnist", "googlenet", 2), vision_cell("mnist", "mobilenet_v2", 2),
-    vision_cell("mnist", "efficientnet_b0", 2), vision_cell("mnist", "squeezenet1_1", 2),
+    vision_cell("mnist", "efficientnet_b0", 2), vision_cell("mnist", "regnet_x_400mf", 2),
     lstm_cell("ptb", 12_000_000), transformer_cell("ptb", 12_000_000), lstm_cell("ptbchar", 12_000_000), transformer_cell("ptbchar", 12_000_000),
     lstm_cell("wt2", 6_300_000), transformer_cell("wt2", 6_300_000), lstm_cell("wt103", 16_000_000), transformer_cell("wt103", 16_000_000),
     glue_cell("cola", L2W), glue_cell("sst2", L2), glue_cell("sst2", "bilstm"), glue_cell("mrpc", L4), glue_cell("qqp", L2), glue_cell("stsb", L2W), glue_cell("mnli", L2),
@@ -312,7 +314,9 @@ ARMS = ("luna_informed", "deepseek_informed", "glm_informed", "minimax_informed"
 
 
 # peak GPU memory to ask the queue for, in MB (pilot.py's largest corner plus a margin)
-NEED_MB = {name: 9000 if c.family == "lm" else 12000 for name, c in CELLS.items()}  # language models: at most 6.4 GB in the pilot
+# pilot peaks: language models 6.4 GB, GLUE/SuperGLUE 1.7 GB, vision 5 GB (DenseNet-121 at batch 512: 10 GB)
+NEED_MB = {name: {"lm": 9000, "vision": 8000}.get(c.family, 4000) for name, c in CELLS.items()}
+NEED_MB["cifar10_densenet121"] = 13000
 
 
 def order():

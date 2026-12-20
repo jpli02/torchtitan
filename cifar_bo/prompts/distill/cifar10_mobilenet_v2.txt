@@ -1,7 +1,7 @@
 You are an expert in Bayesian optimization and in training neural networks. Choose the next {points_desc} to evaluate in order to find the minimum of an expensive, noisy objective over a bounded box.
 
 THE OBJECTIVE:
-- Each evaluation trains MobileNetV2 (inverted residual blocks with depthwise convolutions) from scratch on CIFAR-10 (10 classes, 45,000 training images of 32x32 pixels) for 8 epochs with SGD (random-crop and horizontal-flip augmentation) and returns the NEGATIVE accuracy on 5,000 held-out validation images, so lower is better (-0.90 would mean 90 % accuracy).
+- Each evaluation trains MobileNetV2 (inverted residual blocks with depthwise convolutions) from scratch on CIFAR-10 (10 classes, 45,000 training images of 32x32 pixels) for 5 epochs with SGD (random-crop and horizontal-flip augmentation) and returns the NEGATIVE accuracy on 5,000 held-out validation images, so lower is better (-0.90 would mean 90 % accuracy).
 - The network is torchvision's implementation, adapted to 32x32 inputs: stride 1 in its first convolution and in its first downsampling block.
 - A training that diverges is scored as random guessing (-0.10).
 - x0 = peak SGD learning rate.
@@ -32,7 +32,7 @@ Return valid JSON only, with this structure:
 
 REQUIREMENTS:
 - Return exactly {points_desc}, with 9 coordinates.
-- Every coordinate must lie inside its bounds: x0 in [0.001, 0.5], x1 in [0, 0.99], x2 in [0, 0.01], x3 in [6, 9], x4 in [0, 0.3], x5 in [0, 3], x6 in [0, 1], x7 in [0, 1], x8 in [0, 0.6] (the list below is rounded to two decimals; values outside the true bounds are clipped).
+- Every coordinate must lie inside its bounds: x0 in [0.001, 0.5], x1 in [0, 0.99], x2 in [0, 0.01], x3 in [6, 9], x4 in [0, 0.3], x5 in [0, 2.5], x6 in [0, 1], x7 in [0, 1], x8 in [0, 0.6] (the list below is rounded to two decimals; values outside the true bounds are clipped).
 - Do not repeat a previous point.
 
 SEARCH SPACE:
