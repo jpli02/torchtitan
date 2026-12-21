@@ -14,6 +14,7 @@ cp.fmt = function (v, f) {
     case 'sig': return String(+x.toPrecision(3));
     case 'pts': return (x > 0 ? '+' : x < 0 ? '-' : '') + cp.fixed(x, 2);
     case 'num1': return x.toFixed(1);
+    case 'num2': return x.toFixed(2);
     case 'int': return String(Math.round(x));
     case 'usd': return '$' + x.toFixed(4);
     case 'usd2': return '$' + x.toFixed(2);
@@ -967,4 +968,316 @@ dash.draw('knobTree', function (el) {
       });
     });
   });
+});
+
+// ---------- the diverse runs: 33 cells (one task with one network) x 6 LLMs + GP-hedge, one run each ----------
+// (user, 2026-12-20: "Distilled data: Diversity优先，每个轨迹只有一条，通过BO x backbone x task实现diversity", "每条同时跑gpHedge";
+// 2026-12-21: "更新到网页上说明 图片")
+cp.DIV_ARMS = cp.LLM_ARMS.concat([cp.GP_BASE]);
+cp.DIV_SHORT = { llm_informed: 'gpt-6-luna', llm_deepseek: 'DeepSeek', llm_glm: 'GLM', llm_minimax: 'MiniMax', llm_kimi: 'Kimi', llm_qwen9b: 'Qwen', gp_warm: 'GP-hedge' };
+cp.DIV_TINY = { llm_informed: 'luna', llm_deepseek: 'DS', llm_glm: 'GLM', llm_minimax: 'MM', llm_kimi: 'Kimi', llm_qwen9b: 'Qwen', gp_warm: 'GP' };
+cp.DIV_FAMILIES = [['vision', 'Image classification'], ['lm', 'Language modelling'], ['glue', 'GLUE'], ['superglue', 'SuperGLUE']];
+// ranks of values within one cell: 1 = best, tied values share their mean rank
+cp.ranks = function (vals, higherIsBetter) {
+  const ids = Object.keys(vals), s = (a) => (higherIsBetter ? -vals[a] : vals[a]), out = {};
+  ids.forEach(function (a) {
+    const better = ids.filter((b) => s(b) < s(a) - 1e-12).length, same = ids.filter((b) => Math.abs(s(b) - s(a)) <= 1e-12).length;
+    out[a] = better + (same + 1) / 2;
+  });
+  return out;
+};
+// two-sided sign test of wins against losses, ties left out
+cp.signP = function (w, l) {
+  const n = w + l;
+  if (!n) return 1;
+  let c = 1, tail = 0;
+  for (let i = 0; i <= Math.min(w, l); i++) { if (i) c = c * (n - i + 1) / i; tail += c; }
+  return Math.min(1, 2 * tail / Math.pow(2, n));
+};
+// a cell's value in its own unit
+cp.divValue = function (v, unit) {
+  if (v === null || v === undefined || v === '') return '—';
+  const x = +v;
+  return unit === 'pct' ? cp.fixed(100 * x, 2) + '%' : unit === 'nats' ? x.toFixed(3) + ' nats' : unit === 'bpc' ? x.toFixed(3) + ' bpc' : x.toFixed(3);
+};
+
+dash.calc('diverse_rank', {
+  inputs: ['diverse_runs', 'diverse_cells'],
+  title: 'Diverse runs: each optimizer\'s rank in each cell',
+  description: 'For each of the 33 cells and 7 optimizers: the best value of its run, its rank among the 7 (1 = best; tied values share the mean rank), whether it is the best value of the cell (alone or shared), whether it is better than GP-hedge\'s (1), equal (0) or worse (-1), and whether its first evaluation is already better than the textbook configuration that GP-hedge evaluates first.',
+  fn: (runs, cells) => {
+    const hib = {}, by = {}, out = [];
+    cells.forEach((c) => { hib[c.cell] = +c.higher_is_better === 1; });
+    runs.forEach((r) => { (by[r.cell] = by[r.cell] || {})[r.arm_id] = r; });
+    const sign = (x) => (Math.abs(x) <= 1e-12 ? 0 : x > 0 ? 1 : -1);
+    Object.keys(by).forEach(function (cell) {
+      const rs = by[cell], h = hib[cell], dir = h ? 1 : -1, vals = {};
+      Object.keys(rs).forEach((a) => { vals[a] = +rs[a].best; });
+      const rk = cp.ranks(vals, h), gp = vals[cp.GP_BASE], top = h ? Math.max(...Object.values(vals)) : Math.min(...Object.values(vals));
+      Object.keys(rs).forEach(function (a) {
+        const r = rs[a];
+        out.push({ key: cell + '|' + a, cell: cell, arm_id: a, arm: r.arm, best: vals[a], rank: rk[a], top: Math.abs(vals[a] - top) <= 1e-12 ? 1 : 0,
+          vs_gp: a === cp.GP_BASE || gp === undefined ? null : sign(dir * (vals[a] - gp)),
+          first_beats_default: a === cp.GP_BASE ? null : (sign(dir * (+r.first - +r.gp_first)) > 0 ? 1 : 0), best_k: +r.best_k });
+      });
+    });
+    return out;
+  }
+});
+
+dash.calc('diverse_summary', {
+  inputs: ['diverse_rank', 'diverse_cells'],
+  title: 'Diverse runs: each optimizer over the 33 cells',
+  description: 'For each optimizer: the cells where the best of its 10 evaluations beats GP-hedge\'s best, equals it or falls behind; the two-sided sign test p of wins against losses; its mean rank among the 7 (1 = best); the cells where it has the best value (alone or shared); the cells where its first evaluation already beats the textbook configuration GP-hedge starts from; the median evaluation at which it found its best; and its wins per task family. Best mean rank first.',
+  fn: (rank, cells) => {
+    const fam = {}, nFam = {};
+    cells.forEach((c) => { fam[c.cell] = c.family_id; nFam[c.family_id] = (nFam[c.family_id] || 0) + 1; });
+    const median = function (a) { const s = a.slice().sort((x, y) => x - y), n = s.length; return n % 2 ? s[(n - 1) / 2] : (s[n / 2 - 1] + s[n / 2]) / 2; };
+    return cp.DIV_ARMS.map(function (a) {
+      const rs = rank.filter((r) => r.arm_id === a);
+      if (!rs.length) return null;
+      const gp = a === cp.GP_BASE;
+      const w = rs.filter((r) => r.vs_gp === 1).length, t = rs.filter((r) => r.vs_gp === 0).length, l = rs.filter((r) => r.vs_gp === -1).length;
+      const out = { arm_id: a, arm: rs[0].arm, cells: rs.length, wins: gp ? null : w, ties: gp ? null : t, losses: gp ? null : l,
+        sign_p: gp ? null : cp.signP(w, l), mean_rank: cp.mean(rs.map((r) => r.rank)), tops: rs.filter((r) => r.top === 1).length,
+        first_good: gp ? null : rs.filter((r) => r.first_beats_default === 1).length, best_k_median: median(rs.map((r) => r.best_k)) };
+      cp.DIV_FAMILIES.forEach(function ([f]) {
+        out['fam_' + f] = gp ? '—' : rs.filter((r) => fam[r.cell] === f && r.vs_gp === 1).length + ' of ' + (nFam[f] || 0);
+      });
+      return out;
+    }).filter(Boolean).sort((x, y) => x.mean_rank - y.mean_rank);
+  }
+});
+
+dash.calc('diverse_rank_k', {
+  inputs: ['diverse_steps', 'diverse_cells'],
+  title: 'Diverse runs: mean rank after k evaluations',
+  description: 'For each optimizer and k = 1 to 10: the rank of its best value so far among the 7 optimizers of a cell after k evaluations (1 = best; tied values share the mean rank), averaged over the 33 cells.',
+  fn: (steps, cells) => {
+    const hib = {}, by = {}, acc = {};
+    cells.forEach((c) => { hib[c.cell] = +c.higher_is_better === 1; });
+    steps.forEach((s) => { const key = s.cell + '|' + s.k; (by[key] = by[key] || {})[s.arm_id] = +s.best_so_far; });
+    Object.keys(by).forEach(function (key) {
+      const [cell, k] = key.split('|'), rk = cp.ranks(by[key], hib[cell]);
+      Object.keys(rk).forEach((a) => { (acc[a + '|' + k] = acc[a + '|' + k] || []).push(rk[a]); });
+    });
+    return Object.keys(acc).map(function (ak) {
+      const [a, k] = ak.split('|');
+      return { key: ak, arm_id: a, k: +k, mean_rank: cp.mean(acc[ak]), cells: acc[ak].length };
+    }).sort((x, y) => cp.DIV_ARMS.indexOf(x.arm_id) - cp.DIV_ARMS.indexOf(y.arm_id) || x.k - y.k);
+  }
+});
+
+dash.calc('diverse_cells_table', {
+  inputs: ['diverse_cells', 'diverse_rank', 'diverse_runs'],
+  title: 'Diverse runs: the 33 cells',
+  description: 'For each cell: task family, task, network, the metric the optimizers see and whether higher is better, the value of the textbook configuration (GP-hedge\'s first evaluation), GP-hedge\'s best, the best LLM with its value (the first in the page\'s order if tied), and how many of the six LLMs beat GP-hedge.',
+  fn: (cells, rank, runs) => {
+    const gpFirst = {};
+    runs.forEach((r) => { gpFirst[r.cell] = +r.gp_first; });
+    return cells.map(function (c) {
+      const rs = rank.filter((r) => r.cell === c.cell), h = +c.higher_is_better === 1, gp = rs.find((r) => r.arm_id === cp.GP_BASE);
+      const llm = rs.filter((r) => r.arm_id !== cp.GP_BASE)
+        .sort((x, y) => (h ? y.best - x.best : x.best - y.best) || cp.LLM_ARMS.indexOf(x.arm_id) - cp.LLM_ARMS.indexOf(y.arm_id))[0];
+      return { cell: c.cell, family: c.family, task: c.task, network: c.network, metric: c.metric, better: h ? 'higher' : 'lower',
+        default_txt: cp.divValue(gpFirst[c.cell], c.unit), gp_txt: gp ? cp.divValue(gp.best, c.unit) : '—',
+        best_llm: llm ? llm.arm : '—', best_llm_txt: llm ? cp.divValue(llm.best, c.unit) : '—',
+        ahead: rs.filter((r) => r.vs_gp === 1).length + ' of ' + rs.filter((r) => r.arm_id !== cp.GP_BASE).length };
+    });
+  }
+});
+
+dash.calc('diverse_totals', {
+  inputs: ['diverse_meta', 'diverse_rank'],
+  title: 'Diverse runs: totals',
+  description: 'Runs, cells, evaluations, trainings that diverged, LLM steps, OpenRouter calls and re-asks of unparsable replies, GPU hours of training, hours from the first run to the last, GPUs used, OpenRouter bill; the cells where all six LLMs beat GP-hedge and where none does; and the fewest and most cells won by the four open-weight models DeepSeek, GLM, MiniMax and Kimi.',
+  fn: (meta, rank) => {
+    const m = meta[0];
+    if (!m) return [];
+    const byCell = {}, wins = {};
+    rank.filter((r) => r.arm_id !== cp.GP_BASE).forEach(function (r) {
+      (byCell[r.cell] = byCell[r.cell] || []).push(r.vs_gp);
+      wins[r.arm_id] = (wins[r.arm_id] || 0) + (r.vs_gp === 1 ? 1 : 0);
+    });
+    const v = Object.values(byCell), open = ['llm_deepseek', 'llm_glm', 'llm_minimax', 'llm_kimi'].map((a) => wins[a] || 0);
+    return [{ key: 'all', runs: +m.runs, cells: +m.cells, evaluations: +m.evaluations, diverged: +m.diverged, llm_steps: +m.llm_steps,
+      openrouter_calls: +m.openrouter_calls, reasks: +m.reasks, gpu_hours: +m.gpu_hours, span_hours: +m.span_hours, cards: +m.cards,
+      openrouter_usd: +m.openrouter_usd, all_six: v.filter((x) => x.every((y) => y === 1)).length, none: v.filter((x) => x.every((y) => y !== 1)).length,
+      open_min: Math.min(...open), open_max: Math.max(...open) }];
+  }
+});
+
+// cells won against GP-hedge, one bar per LLM
+dash.draw('divWins', function (el) {
+  const d = dash.data('diverse_summary');
+  el.replaceChildren();
+  if (d.status !== 'ok') { el.textContent = cp.failText(d); return; }
+  const rows = (d.data || []).filter((r) => r.arm_id !== cp.GP_BASE).slice().sort((a, b) => b.wins - a.wins || a.mean_rank - b.mean_rank);
+  if (!rows.length) { el.textContent = '—'; return; }
+  const n = rows[0].cells, W = Math.max(280, el.clientWidth || 520), rowH = 34;
+  const svg = d3.select(el).append('svg').attr('width', '100%').attr('role', 'img')
+    .attr('aria-label', 'Number of the ' + n + ' cells on which each LLM optimizer beats GP-hedge');
+  const probe = svg.append('text').attr('class', 'cp-svgtext');
+  let lw = 0;
+  rows.forEach((r) => { probe.text(r.arm); lw = Math.max(lw, probe.node().getComputedTextLength() || 7 * r.arm.length); });
+  probe.remove();
+  const m = { t: 22, r: 66, b: 30, l: lw + 16 }, H = m.t + rows.length * rowH + m.b;
+  svg.attr('viewBox', '0 0 ' + W + ' ' + H);
+  const x = d3.scaleLinear().domain([0, n]).range([m.l, W - m.r]);
+  svg.append('g').selectAll('line').data(x.ticks(6)).join('line').attr('class', 'cp-gridline')
+    .attr('x1', (t) => x(t)).attr('x2', (t) => x(t)).attr('y1', m.t).attr('y2', H - m.b);
+  svg.append('g').attr('class', 'cp-axis').attr('transform', 'translate(0,' + (H - m.b) + ')')
+    .call(d3.axisBottom(x).ticks(6).tickFormat(d3.format('d')).tickSizeOuter(0));
+  // half of the cells, what a coin toss per cell would give; drawn first so that the bars and labels lie over it
+  svg.append('line').attr('x1', x(n / 2)).attr('x2', x(n / 2)).attr('y1', m.t - 4).attr('y2', H - m.b)
+    .style('stroke', 'var(--cds-chart-reference)').attr('stroke-dasharray', '4 3');
+  svg.append('text').attr('class', 'cp-svgmuted').attr('x', x(n / 2)).attr('y', m.t - 8).attr('text-anchor', 'middle').text('half of the cells');
+  const tip = cp.tip(el);
+  rows.forEach(function (r, i) {
+    const y0 = m.t + i * rowH;
+    svg.append('text').attr('class', 'cp-svgtext').attr('x', m.l - 10).attr('y', y0 + rowH / 2 + 4).attr('text-anchor', 'end').text(r.arm);
+    svg.append('rect').attr('x', x(0)).attr('y', y0 + 8).attr('width', Math.max(1, x(r.wins) - x(0))).attr('height', rowH - 16).attr('rx', 3)
+      .style('fill', cp.color(r.arm_id)).attr('data-source', 'diverse_summary').attr('data-field', 'wins').attr('data-where', 'arm_id=' + r.arm_id)
+      .on('pointerenter', (ev) => tip.show(ev, r.arm + ': better than GP-hedge on ' + r.wins + ' of ' + r.cells + ' cells, level on ' + r.ties
+        + ', behind on ' + r.losses + '; sign test p ' + cp.fmt(r.sign_p, 'p')))
+      .on('pointerleave', tip.hide);
+    svg.append('text').attr('class', 'cp-svgtext').attr('x', x(r.wins) + 6).attr('y', y0 + rowH / 2 + 4).text(r.wins + ' of ' + r.cells)
+      .attr('data-source', 'diverse_summary').attr('data-field', 'wins').attr('data-where', 'arm_id=' + r.arm_id);
+  });
+});
+
+// mean rank after k evaluations, one line per optimizer
+dash.draw('divRankK', function (el) {
+  const d = dash.data('diverse_rank_k'), S = dash.data('diverse_summary');
+  el.replaceChildren();
+  if (d.status !== 'ok') { el.textContent = cp.failText(d); return; }
+  const name = {};
+  (S.data || []).forEach((r) => { name[r.arm_id] = r.arm; });
+  const series = cp.DIV_ARMS.map(function (id) {
+    const pts = (d.data || []).filter((r) => r.arm_id === id).sort((a, b) => a.k - b.k).map((r) => ({ k: +r.k, y: +r.mean_rank, r: r }));
+    return { id: id, color: cp.color(id), shape: cp.SHAPE[id] || d3.symbolCircle, name: name[id] || cp.DIV_SHORT[id], short: cp.DIV_SHORT[id], pts: pts };
+  }).filter((s) => s.pts.length);
+  if (!series.length) { el.textContent = '—'; return; }
+  const W = Math.max(280, el.clientWidth || 520), H = W < 520 ? 420 : 440, ends = W >= 640;
+  const svg = d3.select(el).append('svg').attr('viewBox', '0 0 ' + W + ' ' + H).attr('width', '100%').attr('role', 'img')
+    .attr('aria-label', 'Mean rank among the 7 optimizers after k evaluations, over the 33 cells of the diverse runs; 1 is best');
+  const legBottom = cp.legend(svg, series.map((s) => ({ name: s.name, color: s.color, kind: 'line', shape: s.shape })), 8, 12, W - 8);
+  let lw = 0;
+  if (ends) {
+    const probe = svg.append('text').attr('class', 'cp-svgtext');
+    series.forEach(function (s) { probe.text(s.short); lw = Math.max(lw, probe.node().getComputedTextLength() || 7 * s.short.length); });
+    probe.remove();
+  }
+  const m = { t: legBottom + 16, r: ends ? lw + 44 : 16, b: 36, l: 48 };
+  const ys = series.flatMap((s) => s.pts.map((p) => p.y));
+  const x = d3.scaleLinear().domain([1, 10]).range([m.l, W - m.r]);
+  // rank 1 is best, so better is up
+  const y = d3.scaleLinear().domain([Math.floor(d3.min(ys) * 2) / 2, Math.ceil(d3.max(ys) * 2) / 2]).range([m.t, H - m.b]);
+  svg.append('g').selectAll('line').data(y.ticks(6)).join('line').attr('class', 'cp-gridline')
+    .attr('x1', m.l).attr('x2', W - m.r).attr('y1', (t) => y(t)).attr('y2', (t) => y(t));
+  svg.append('g').attr('class', 'cp-axis').attr('transform', 'translate(0,' + (H - m.b) + ')')
+    .call(d3.axisBottom(x).tickValues(W < 420 ? [1, 4, 7, 10] : d3.range(1, 11)).tickFormat(d3.format('d')).tickSizeOuter(0));
+  svg.append('g').attr('class', 'cp-axis').attr('transform', 'translate(' + m.l + ',0)').call(d3.axisLeft(y).ticks(6).tickSizeOuter(0));
+  svg.append('text').attr('class', 'cp-svgmuted').attr('x', (m.l + W - m.r) / 2).attr('y', H - 4).attr('text-anchor', 'middle').text('evaluations k');
+  svg.append('text').attr('class', 'cp-svgmuted').attr('x', m.l + 4).attr('y', m.t - 4).text('mean rank, 1 = best of 7');
+  const tip = cp.tip(el);
+  series.forEach(function (s) {
+    svg.append('path').datum(s.pts).attr('fill', 'none').style('stroke', s.color).attr('stroke-width', 2)
+      .attr('d', d3.line().x((p) => x(p.k)).y((p) => y(p.y)));
+    svg.append('g').selectAll('path').data(s.pts).join('path')
+      .attr('transform', (p) => 'translate(' + x(p.k) + ',' + y(p.y) + ')').attr('d', d3.symbol(s.shape, 64)())
+      .style('fill', s.color).style('stroke', 'var(--color-panel)').attr('stroke-width', 1.5)
+      .attr('data-source', 'diverse_rank_k').attr('data-field', 'mean_rank').attr('data-where', (p) => 'key=' + p.r.key)
+      .on('pointerenter', (ev, p) => tip.show(ev, s.name + ' after ' + p.k + ' evaluation' + (p.k > 1 ? 's' : '') + ': mean rank ' + cp.fmt(p.y, 'num2') + ' of 7'))
+      .on('pointerleave', tip.hide);
+  });
+  if (!ends) return;
+  const xe = x(10), GAP = 15, top = m.t + 4, bottom = H - m.b - 4;
+  const lab = series.map((s) => ({ s: s, y0: y(s.pts[s.pts.length - 1].y) })).sort((a, b) => a.y0 - b.y0);
+  lab.forEach((o) => { o.y = o.y0; });
+  for (let pass = 0; pass < 200; pass++) {
+    let moved = false;
+    for (let i = 1; i < lab.length; i++) {
+      const over = GAP - (lab[i].y - lab[i - 1].y);
+      if (over > 0.01) { lab[i - 1].y -= over / 2; lab[i].y += over / 2; moved = true; }
+    }
+    lab.forEach((o) => { o.y = Math.min(bottom, Math.max(top, o.y)); });
+    if (!moved) break;
+  }
+  lab.forEach(function (o) {
+    svg.append('path').attr('fill', 'none').style('stroke', o.s.color).attr('stroke-width', 1)
+      .attr('d', 'M' + (xe + 7) + ',' + o.y0 + 'L' + (xe + 16) + ',' + o.y + 'L' + (xe + 21) + ',' + o.y);
+    svg.append('path').attr('transform', 'translate(' + (xe + 28) + ',' + o.y + ')').attr('d', d3.symbol(o.s.shape, 46)()).style('fill', o.s.color);
+    svg.append('text').attr('class', 'cp-svgtext').attr('x', xe + 37).attr('y', o.y + 4).text(o.s.short);
+  });
+});
+
+// rank of every optimizer in every cell: darker is better
+dash.draw('divHeat', function (el) {
+  const R = dash.data('diverse_rank'), C = dash.data('diverse_cells');
+  el.replaceChildren();
+  if (R.status !== 'ok' || C.status !== 'ok') { el.textContent = cp.failText(R.status !== 'ok' ? R : C); return; }
+  const at = {};
+  (R.data || []).forEach((r) => { at[r.key] = r; });
+  const cells = C.data || [];
+  if (!cells.length) { el.textContent = '—'; return; }
+  const W = Math.max(300, el.clientWidth || 600), cols = cp.DIV_ARMS;
+  const svg = d3.select(el).append('svg').attr('width', '100%').attr('role', 'img')
+    .attr('aria-label', 'Rank of each of the 7 optimizers in each of the 33 cells of the diverse runs; darker is better');
+  const COMPACT = [['Penn Treebank, words', 'PTB words'], ['Penn Treebank, characters', 'PTB chars'], ['WikiText-', 'WT-'], ['Transformer', 'Transf.'],
+    ['EfficientNet-B0', 'EffNet-B0'], ['RegNetX-400MF', 'RegNetX'], ['DenseNet-121', 'DenseNet'], ['ShuffleNetV2', 'ShuffleNet'], ['MobileNetV2', 'MobileNet']];
+  const probe = svg.append('text').attr('class', 'cp-svgtext');
+  const widest = (f) => d3.max(cells, (c) => { probe.text(f(c)); return probe.node().getComputedTextLength() || 7 * f(c).length; });
+  let label = (c) => c.task + ' · ' + c.network, lw = widest(label);
+  if (lw > W * 0.42) {
+    label = (c) => COMPACT.reduce((t, [a, b]) => t.split(a).join(b), c.task + ' · ' + c.network);
+    lw = widest(label);
+  }
+  probe.remove();
+  const narrow = W - lw - 20 < 7 * 52, colName = narrow ? cp.DIV_TINY : cp.DIV_SHORT, gap = 8;
+  const cw = Math.min(70, (W - lw - 16 - gap) / cols.length), x0 = lw + 12;
+  const cx = (j) => x0 + j * cw + (cols[j] === cp.GP_BASE ? gap : 0);
+  // narrow columns get their names on a slant
+  const slant = cw < 44, rowH = 20, famH = 26, legH = 44, headH = legH + (slant ? 40 : 22);
+  const shade = (rank) => Math.round(6 + 64 * (7 - rank) / 6);  // percent of ink: 70 for rank 1, 6 for rank 7
+  const tip = cp.tip(el);
+  // legend: the seven ranks, under its title
+  svg.append('text').attr('class', 'cp-svgmuted').attr('x', 0).attr('y', 12).text('Rank in the cell, 1 = best of 7');
+  [1, 2, 3, 4, 5, 6, 7].forEach(function (rk, i) {
+    svg.append('rect').attr('x', i * 26).attr('y', 20).attr('width', 24).attr('height', 16).attr('rx', 2)
+      .style('fill', 'color-mix(in srgb, var(--color-fg) ' + shade(rk) + '%, var(--color-panel))');
+    svg.append('text').attr('x', i * 26 + 12).attr('y', 32).attr('text-anchor', 'middle').style('font-size', '10px')
+      .style('fill', shade(rk) > 40 ? 'var(--color-panel)' : 'var(--color-fg)').text(rk);
+  });
+  cols.forEach(function (a, j) {
+    const t = svg.append('text').attr('class', 'cp-svgtext').text(colName[a]);
+    if (slant) t.attr('transform', 'translate(' + (cx(j) + cw / 2 - 2) + ',' + (headH - 6) + ') rotate(-55)');
+    else t.attr('x', cx(j) + cw / 2).attr('y', headH - 6).attr('text-anchor', 'middle');
+  });
+  let y = headH;
+  cp.DIV_FAMILIES.forEach(function ([f, fname]) {
+    const rows = cells.filter((c) => c.family_id === f);
+    if (!rows.length) return;
+    svg.append('text').attr('class', 'cp-svgtext').style('font-weight', 600).attr('x', 0).attr('y', y + famH - 8).text(fname);
+    y += famH;
+    rows.forEach(function (c) {
+      svg.append('text').attr('class', 'cp-svgtext').attr('x', 0).attr('y', y + rowH / 2 + 4).text(label(c));
+      cols.forEach(function (a, j) {
+        const r = at[c.cell + '|' + a];
+        if (!r) return;
+        const pct = shade(r.rank);
+        const words = label(c) + ' · ' + r.arm + ': ' + cp.divValue(r.best, c.unit) + ', rank ' + cp.fmt(r.rank, 'g1') + ' of 7'
+          + (r.vs_gp === 1 ? ', ahead of GP-hedge' : r.vs_gp === -1 ? ', behind GP-hedge' : r.vs_gp === 0 ? ', level with GP-hedge' : '');
+        svg.append('rect').attr('x', cx(j) + 1).attr('y', y + 1).attr('width', cw - 2).attr('height', rowH - 2).attr('rx', 2)
+          .style('fill', 'color-mix(in srgb, var(--color-fg) ' + pct + '%, var(--color-panel))')
+          .attr('data-source', 'diverse_rank').attr('data-field', 'rank').attr('data-where', 'key=' + r.key)
+          .on('pointerenter', (ev) => tip.show(ev, words)).on('pointerleave', tip.hide);
+        if (cw >= 24) svg.append('text').attr('x', cx(j) + cw / 2).attr('y', y + rowH / 2 + 4).attr('text-anchor', 'middle')
+          .style('font-size', '10px').style('pointer-events', 'none').style('fill', pct > 40 ? 'var(--color-panel)' : 'var(--color-fg)')
+          .text(cp.fmt(r.rank, 'g1'));
+      });
+      y += rowH;
+    });
+  });
+  svg.attr('viewBox', '0 0 ' + W + ' ' + (y + 6));
 });

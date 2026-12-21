@@ -56,6 +56,8 @@
   .cp table.cp-verdicts td { white-space: normal; min-width: 104px; vertical-align: top; }
   .cp table.cp-verdicts th, .cp table.cp-verdicts td { padding-left: 8px; padding-right: 8px; }
   .cp table.cp-tend th, .cp table.cp-tend td { padding: 5px 8px; }
+  .cp table.cp-div th { white-space: normal; vertical-align: bottom; min-width: 56px; }
+  .cp table.cp-div th, .cp table.cp-div td { padding-left: 7px; padding-right: 7px; }
   .cp-card > div { min-width: 0; }
   /* one colour per optimizer: light and dark steps of one hue, checked pairwise for normal and colour-blind vision; GP-hedge neutral. */
   .cp { --cp-luna: #288de5; --cp-deepseek: #ac8b26; --cp-glm: #b25083; --cp-minimax: #2b641d; --cp-kimi: #5431a9; --cp-qwen: #ba0d01; --cp-gp: var(--color-fg-muted); }
@@ -68,7 +70,7 @@
 <div class="cp" data-read lang="en">
   <header class="cp-head" id="top">
     <h1>An LLM as the optimizer on CIFAR: progress report</h1>
-    <p class="cp-lede">In the locked CIFAR-100 setting, rerun on <b data-draw="val" data-fmt="int" data-source="locked_paired" data-field="n" data-where="arm_id=llm_informed">—</b> seeds never used before, <b data-draw="val" data-fmt="int" data-source="strong" data-field="n" data-where="key=strong">—</b> of <b data-draw="val" data-fmt="int" data-source="strong" data-field="n_llms" data-where="key=strong">—</b> LLM optimizers beat GP-hedge on every seed. gpt-6-luna reaches a mean best accuracy of <b data-draw="val" data-fmt="pct2" data-source="locked_paired" data-field="mean" data-where="arm_id=llm_informed">—</b>, <b data-draw="val" data-fmt="pts" data-source="locked_paired" data-field="mean_diff" data-where="arm_id=llm_informed">—</b> points above GP-hedge. Four open-weight models given the same prompt do as well or better: GLM-5.4 <b data-draw="val" data-fmt="pct2" data-source="locked_paired" data-field="mean" data-where="arm_id=llm_glm">—</b>, ahead of gpt-6-luna on <b data-draw="val" data-fmt="int" data-source="locked_paired" data-field="wins_luna" data-where="arm_id=llm_glm">—</b> of <b data-draw="val" data-fmt="int" data-source="locked_paired" data-field="n" data-where="arm_id=llm_glm">—</b> seeds, MiniMax M3.1-Flash <b data-draw="val" data-fmt="pct2" data-source="locked_paired" data-field="mean" data-where="arm_id=llm_minimax">—</b>, Kimi K3.1-Pro <b data-draw="val" data-fmt="pct2" data-source="locked_paired" data-field="mean" data-where="arm_id=llm_kimi">—</b> and DeepSeek V4.1 Flash <b data-draw="val" data-fmt="pct2" data-source="locked_paired" data-field="mean" data-where="arm_id=llm_deepseek">—</b>. The small Qwen3.5-9B reaches <b data-draw="val" data-fmt="pct2" data-source="locked_paired" data-field="mean" data-where="arm_id=llm_qwen9b">—</b>, about level with GP-hedge (<b data-draw="val" data-fmt="pts" data-source="locked_paired" data-field="mean_diff" data-where="arm_id=llm_qwen9b">—</b> points, ahead on <b data-draw="val" data-fmt="int" data-source="locked_paired" data-field="wins" data-where="arm_id=llm_qwen9b">—</b> of <b data-draw="val" data-fmt="int" data-source="locked_paired" data-field="n" data-where="arm_id=llm_qwen9b">—</b> seeds), so it takes a strong model. GP-hedge gets the same head start as the LLMs: its first evaluation is the standard ResNet-18 recipe. The black-box LLM, which sees only anonymous parameters, did not beat GP-hedge in any setting. Another <b data-draw="val" data-fmt="int" data-source="datagen_total" data-field="n" data-where="key=all">—</b> runs of the six LLMs on new seeds, made as training data, give the same ranking.</p>
+    <p class="cp-lede">In the locked CIFAR-100 setting, rerun on <b data-draw="val" data-fmt="int" data-source="locked_paired" data-field="n" data-where="arm_id=llm_informed">—</b> seeds never used before, <b data-draw="val" data-fmt="int" data-source="strong" data-field="n" data-where="key=strong">—</b> of <b data-draw="val" data-fmt="int" data-source="strong" data-field="n_llms" data-where="key=strong">—</b> LLM optimizers beat GP-hedge on every seed. gpt-6-luna reaches a mean best accuracy of <b data-draw="val" data-fmt="pct2" data-source="locked_paired" data-field="mean" data-where="arm_id=llm_informed">—</b>, <b data-draw="val" data-fmt="pts" data-source="locked_paired" data-field="mean_diff" data-where="arm_id=llm_informed">—</b> points above GP-hedge. Four open-weight models given the same prompt do as well or better: GLM-5.4 <b data-draw="val" data-fmt="pct2" data-source="locked_paired" data-field="mean" data-where="arm_id=llm_glm">—</b>, ahead of gpt-6-luna on <b data-draw="val" data-fmt="int" data-source="locked_paired" data-field="wins_luna" data-where="arm_id=llm_glm">—</b> of <b data-draw="val" data-fmt="int" data-source="locked_paired" data-field="n" data-where="arm_id=llm_glm">—</b> seeds, MiniMax M3.1-Flash <b data-draw="val" data-fmt="pct2" data-source="locked_paired" data-field="mean" data-where="arm_id=llm_minimax">—</b>, Kimi K3.1-Pro <b data-draw="val" data-fmt="pct2" data-source="locked_paired" data-field="mean" data-where="arm_id=llm_kimi">—</b> and DeepSeek V4.1 Flash <b data-draw="val" data-fmt="pct2" data-source="locked_paired" data-field="mean" data-where="arm_id=llm_deepseek">—</b>. The small Qwen3.5-9B reaches <b data-draw="val" data-fmt="pct2" data-source="locked_paired" data-field="mean" data-where="arm_id=llm_qwen9b">—</b>, about level with GP-hedge (<b data-draw="val" data-fmt="pts" data-source="locked_paired" data-field="mean_diff" data-where="arm_id=llm_qwen9b">—</b> points, ahead on <b data-draw="val" data-fmt="int" data-source="locked_paired" data-field="wins" data-where="arm_id=llm_qwen9b">—</b> of <b data-draw="val" data-fmt="int" data-source="locked_paired" data-field="n" data-where="arm_id=llm_qwen9b">—</b> seeds), so it takes a strong model. GP-hedge gets the same head start as the LLMs: its first evaluation is the standard ResNet-18 recipe. The black-box LLM, which sees only anonymous parameters, did not beat GP-hedge in any setting. Another <b data-draw="val" data-fmt="int" data-source="datagen_total" data-field="n" data-where="key=all">—</b> runs of the six LLMs on new seeds, made as training data, give the same ranking. Beyond CIFAR, one run per optimizer on each of <b data-draw="val" data-fmt="int" data-source="diverse_totals" data-field="cells" data-where="key=all">—</b> other tasks and networks (image classification, language modelling, GLUE and SuperGLUE) shows the four open-weight models ahead of GP-hedge on <b data-draw="val" data-fmt="int" data-source="diverse_totals" data-field="open_min" data-where="key=all">—</b> to <b data-draw="val" data-fmt="int" data-source="diverse_totals" data-field="open_max" data-where="key=all">—</b> of the <b data-draw="val" data-fmt="int" data-source="diverse_totals" data-field="cells" data-where="key=all">—</b>, gpt-6-luna on <b data-draw="val" data-fmt="int" data-source="diverse_summary" data-field="wins" data-where="arm_id=llm_informed">—</b> and Qwen3.5-9B on <b data-draw="val" data-fmt="int" data-source="diverse_summary" data-field="wins" data-where="arm_id=llm_qwen9b">—</b>.</p>
     <div class="cp-keys">
       <div class="cp-card" id="key-c100">
         <div class="cp-cap">Headline · CIFAR-100 · 11 knobs · new seeds</div>
@@ -89,6 +91,11 @@
         <div class="cp-cap">Generated data · CIFAR-100 · new seeds 54–70</div>
         <div class="cp-big"><span data-draw="val" data-fmt="int" data-source="datagen_total" data-field="n" data-where="key=all">—</span> runs</div>
         <div class="cp-cap"><span data-draw="val" data-fmt="int" data-source="datagen_summary" data-field="n" data-where="arm_id=llm_glm">—</span> per LLM; best mean <span data-draw="val" data-fmt="pct2" data-source="datagen_summary" data-field="mean_new" data-where="arm_id=llm_glm">—</span> (GLM-5.4). In all <span data-draw="val" data-fmt="usd2" data-source="datagen_total" data-field="total_usd" data-where="key=all">—</span> of API calls and <span data-draw="val" data-fmt="int" data-source="datagen_total" data-field="gpu_h" data-where="key=all">—</span> GPU-hours</div>
+      </div>
+      <div class="cp-card" id="key-diverse">
+        <div class="cp-cap">Diverse data · <span data-draw="val" data-fmt="int" data-source="diverse_totals" data-field="cells" data-where="key=all">—</span> tasks and networks · one run each</div>
+        <div class="cp-big"><span data-draw="val" data-fmt="int" data-source="diverse_summary" data-field="wins" data-where="arm_id=llm_deepseek">—</span> of <span data-draw="val" data-fmt="int" data-source="diverse_totals" data-field="cells" data-where="key=all">—</span></div>
+        <div class="cp-cap">Cells where DeepSeek V4.1 Flash beats GP-hedge; GLM-5.4 <span data-draw="val" data-fmt="int" data-source="diverse_summary" data-field="wins" data-where="arm_id=llm_glm">—</span>, Kimi K3.1-Pro <span data-draw="val" data-fmt="int" data-source="diverse_summary" data-field="wins" data-where="arm_id=llm_kimi">—</span>, MiniMax M3.1-Flash <span data-draw="val" data-fmt="int" data-source="diverse_summary" data-field="wins" data-where="arm_id=llm_minimax">—</span>, gpt-6-luna <span data-draw="val" data-fmt="int" data-source="diverse_summary" data-field="wins" data-where="arm_id=llm_informed">—</span>, Qwen3.5-9B <span data-draw="val" data-fmt="int" data-source="diverse_summary" data-field="wins" data-where="arm_id=llm_qwen9b">—</span></div>
       </div>
     </div>
   </header>
@@ -167,6 +174,74 @@
       </div>
       <p class="cp-cap">Mean best: the highest test accuracy among a run's 10 evaluations, averaged over the 17 new seeds. Minutes per run: median from a run's start to its last result, waiting for the API included. GPU-min per run: its time on the card divided between the runs sharing it, on average. API cost at OpenRouter's list prices of 2026-12-13; gpt-6-luna's is estimated from replayed prompts. OpenRouter billed <span data-draw="val" data-fmt="usd2" data-source="datagen_total" data-field="billed_usd" data-where="key=all">—</span> for these runs, <span data-draw="val" data-fmt="pct0" data-source="datagen_total" data-field="over_list_pct" data-where="key=all">—</span> more than its list prices give; with gpt-6-luna the API came to <span data-draw="val" data-fmt="usd2" data-source="datagen_total" data-field="total_usd" data-where="key=all">—</span>. The whole generation took <span data-draw="val" data-fmt="int" data-source="datagen_total" data-field="gpu_h" data-where="key=all">—</span> GPU-hours, spread over about <span data-draw="val" data-fmt="int" data-source="datagen_total" data-field="elapsed_hours" data-where="key=all">—</span> hours on <span data-draw="val" data-fmt="int" data-source="datagen_total" data-field="cards" data-where="key=all">—</span> GPUs, plus a <span data-draw="val" data-fmt="int" data-source="datagen_total" data-field="rerun_minutes" data-where="key=all">—</span>-minute rerun of the one run that failed.</p>
     </div>
+  </section>
+
+  <section class="cp-section" id="diverse">
+    <h2>Diverse trajectories: <span data-draw="val" data-fmt="int" data-source="diverse_totals" data-field="cells" data-where="key=all">—</span> tasks and networks, one run each</h2>
+    <p>For training data that reaches beyond CIFAR, the six LLMs and GP-hedge each ran once on each of <b data-draw="val" data-fmt="int" data-source="diverse_totals" data-field="cells" data-where="key=all">—</b> cells. A cell is one task with one network: image classification (CIFAR-10 and MNIST, six torchvision networks each), language modelling (Penn Treebank in words and in characters, WikiText-2 and WikiText-103, each with an LSTM and a small transformer) and GLUE and SuperGLUE (twelve tasks fine-tuned from BERT miniatures, SST-2 also with a BiLSTM trained from scratch). Every language and text model has fewer than 10 million parameters. A run has 10 evaluations, and the seven optimizers of a cell share its random seed. The LLMs get a prompt that says what each knob means, with no recommended values, as on CIFAR-100; GP-hedge evaluates the cell's textbook configuration first. The optimizers see a validation score: accuracy, correlation, or cross-entropy for the language models (on GLUE and SuperGLUE the official dev set, averaged over several training seeds where it has fewer than 700 examples).</p>
+    <p>DeepSeek V4.1 Flash beats GP-hedge on <b data-draw="val" data-fmt="int" data-source="diverse_summary" data-field="wins" data-where="arm_id=llm_deepseek">—</b> of the <b data-draw="val" data-fmt="int" data-source="diverse_totals" data-field="cells" data-where="key=all">—</b> cells and GLM-5.4 on <b data-draw="val" data-fmt="int" data-source="diverse_summary" data-field="wins" data-where="arm_id=llm_glm">—</b>, then Kimi K3.1-Pro on <b data-draw="val" data-fmt="int" data-source="diverse_summary" data-field="wins" data-where="arm_id=llm_kimi">—</b> and MiniMax M3.1-Flash on <b data-draw="val" data-fmt="int" data-source="diverse_summary" data-field="wins" data-where="arm_id=llm_minimax">—</b>. gpt-6-luna is ahead on <b data-draw="val" data-fmt="int" data-source="diverse_summary" data-field="wins" data-where="arm_id=llm_informed">—</b>, which is not significant (sign test p <b data-draw="val" data-fmt="p" data-source="diverse_summary" data-field="sign_p" data-where="arm_id=llm_informed">—</b>), and Qwen3.5-9B on <b data-draw="val" data-fmt="int" data-source="diverse_summary" data-field="wins" data-where="arm_id=llm_qwen9b">—</b>. All six LLMs beat GP-hedge on <b data-draw="val" data-fmt="int" data-source="diverse_totals" data-field="all_six" data-where="key=all">—</b> cells; there are <b data-draw="val" data-fmt="int" data-source="diverse_totals" data-field="none" data-where="key=all">—</b> cells where none of them does.</p>
+    <div class="cp-grid2">
+      <div class="cp-card" id="diverse-wins">
+        <h3>Cells where each LLM beats GP-hedge</h3>
+        <div class="cp-plot" data-draw="divWins" data-source="diverse_summary"></div>
+        <p class="cp-cap">A cell is won when the best of the LLM's 10 evaluations is better than the best of GP-hedge's 10 on the same cell. Each optimizer has one run per cell, so one cell's result is noisy: the count over all cells is what to read.</p>
+      </div>
+      <div class="cp-card" id="diverse-rank">
+        <h3>Mean rank among the 7 optimizers after k evaluations</h3>
+        <div class="cp-plot" data-draw="divRankK" data-source="diverse_rank_k"></div>
+        <p class="cp-cap">The rank of each optimizer's best value so far within a cell (1 = best of 7, ties share the mean rank), averaged over the <span data-draw="val" data-fmt="int" data-source="diverse_totals" data-field="cells" data-where="key=all">—</span> cells. GLM-5.4 leads from the first evaluation, at <b data-draw="val" data-fmt="num2" data-source="diverse_rank_k" data-field="mean_rank" data-where="key=llm_glm|1">—</b>: its first guess beats the textbook configuration on <b data-draw="val" data-fmt="int" data-source="diverse_summary" data-field="first_good" data-where="arm_id=llm_glm">—</b> cells. DeepSeek V4.1 Flash starts at <b data-draw="val" data-fmt="num2" data-source="diverse_rank_k" data-field="mean_rank" data-where="key=llm_deepseek|1">—</b> (first guess better on <b data-draw="val" data-fmt="int" data-source="diverse_summary" data-field="first_good" data-where="arm_id=llm_deepseek">—</b>) and ends at <b data-draw="val" data-fmt="num2" data-source="diverse_rank_k" data-field="mean_rank" data-where="key=llm_deepseek|10">—</b>, so its lead is built by the search. GP-hedge starts at <b data-draw="val" data-fmt="num2" data-source="diverse_rank_k" data-field="mean_rank" data-where="key=gp_warm|1">—</b> with the textbook configuration and ends at <b data-draw="val" data-fmt="num2" data-source="diverse_rank_k" data-field="mean_rank" data-where="key=gp_warm|10">—</b>, behind every LLM but Qwen3.5-9B (<b data-draw="val" data-fmt="num2" data-source="diverse_rank_k" data-field="mean_rank" data-where="key=llm_qwen9b|10">—</b>).</p>
+      </div>
+    </div>
+    <div class="cp-card" id="diverse-heat">
+      <h3>Rank of every optimizer in every cell</h3>
+      <div class="cp-plot" data-draw="divHeat" data-source="diverse_rank"></div>
+      <p class="cp-cap">Darker is better; the number is the rank among the 7 optimizers of the cell (ties share the mean rank). Hover over a square for the value it reached. GP-hedge's column is set apart at the right; on a narrow screen the columns are abbreviated (luna = gpt-6-luna, DS = DeepSeek, MM = MiniMax).</p>
+    </div>
+    <div class="cp-card" id="diverse-table">
+      <h3>Each optimizer over the <span data-draw="val" data-fmt="int" data-source="diverse_totals" data-field="cells" data-where="key=all">—</span> cells</h3>
+      <div class="cp-tablewrap">
+        <table class="cp-div" data-source="diverse_summary" data-row-key="arm_id">
+          <thead><tr>
+            <th data-field="arm">Optimizer</th>
+            <th class="n" data-field="wins" data-fmt="int">Ahead of GP-hedge</th>
+            <th class="n" data-field="ties" data-fmt="int">Level</th>
+            <th class="n" data-field="losses" data-fmt="int">Behind</th>
+            <th class="n" data-field="sign_p" data-fmt="p">Sign test p</th>
+            <th class="n" data-field="mean_rank" data-fmt="num2">Mean rank</th>
+            <th class="n" data-field="tops" data-fmt="int">Best in cell</th>
+            <th class="n" data-field="first_good" data-fmt="int">First guess beats recipe</th>
+            <th class="n" data-field="best_k_median" data-fmt="g1">Best found at</th>
+            <th class="n" data-field="fam_vision">Image</th>
+            <th class="n" data-field="fam_lm">Language models</th>
+            <th class="n" data-field="fam_glue">GLUE</th>
+            <th class="n" data-field="fam_superglue">SuperGLUE</th>
+          </tr></thead>
+          <tbody data-draw="rows"></tbody>
+        </table>
+      </div>
+      <p class="cp-cap">Best in cell: cells where the optimizer reached the best value of all seven (a shared best counts for each). First guess beats recipe: cells where its first evaluation is already better than the textbook configuration that GP-hedge evaluates first. Best found at: the median evaluation (1 to 10) at which the run found its best. The last four columns count the cells won against GP-hedge in each task family.</p>
+    </div>
+    <details id="diverse-cells">
+      <summary>The <span data-draw="val" data-fmt="int" data-source="diverse_totals" data-field="cells" data-where="key=all">—</span> cells</summary>
+      <div class="cp-tablewrap">
+        <table data-source="diverse_cells_table" data-row-key="cell">
+          <thead><tr>
+            <th data-field="family">Family</th>
+            <th data-field="task">Task</th>
+            <th data-field="network">Network</th>
+            <th data-field="metric">Metric</th>
+            <th data-field="better">Better</th>
+            <th class="n" data-field="default_txt">Textbook recipe</th>
+            <th class="n" data-field="gp_txt">GP-hedge best</th>
+            <th data-field="best_llm">Best LLM</th>
+            <th class="n" data-field="best_llm_txt">Its best</th>
+            <th class="n" data-field="ahead">LLMs ahead of GP-hedge</th>
+          </tr></thead>
+          <tbody data-draw="rows"></tbody>
+        </table>
+      </div>
+    </details>
+    <p>The <b data-draw="val" data-fmt="int" data-source="diverse_totals" data-field="runs" data-where="key=all">—</b> runs are in a private Hugging Face dataset, with every prompt, reply and reasoning text and each evaluation's settings, scores, training curve and time; every run carries its result against GP-hedge and its rank in the cell, so the runs can be filtered before training. No training diverged. The generation took <b data-draw="val" data-fmt="num1" data-source="diverse_totals" data-field="gpu_hours" data-where="key=all">—</b> GPU-hours over <b data-draw="val" data-fmt="int" data-source="diverse_totals" data-field="span_hours" data-where="key=all">—</b> hours on <b data-draw="val" data-fmt="int" data-source="diverse_totals" data-field="cards" data-where="key=all">—</b> GPUs, at most four at a time and never next to another user's job. OpenRouter billed <b data-draw="val" data-fmt="usd2" data-source="diverse_totals" data-field="openrouter_usd" data-where="key=all">—</b> for <b data-draw="val" data-fmt="tok" data-source="diverse_totals" data-field="openrouter_calls" data-where="key=all">—</b> calls, <b data-draw="val" data-fmt="int" data-source="diverse_totals" data-field="reasks" data-where="key=all">—</b> of them asked again because the first reply could not be parsed; gpt-6-luna's OpenAI calls are not counted.</p>
   </section>
 
   <section class="cp-section" id="why">
@@ -432,6 +507,7 @@
       <li><b>The earlier settings used boptim-agent's default GP-hedge, a pure grid.</b> With n_initial equal to the budget of 10 the GP never chooses a point, and the grid never reaches the bounds (width tops out at 80). In the locked run GP-hedge starts from the ResNet-18 recipe and chooses 5 points itself, the strongest of the three set-ups tried; it still trails clearly.</li>
       <li><b>One Qwen3.5-9B seed was rerun.</b> Seed 51 first stopped at evaluation 8: the reply put LaTeX such as \(x_0\) inside its JSON, which the framework could not parse. Since then an unparsable reply has its invalid escape characters escaped and is parsed again, the model's own answer, or is asked again if it still cannot be parsed, at most twice; seed 51 was redone from its first evaluation with this rule. Over the <span data-draw="val" data-fmt="int" data-source="usage_summary" data-field="n" data-where="arm_id=llm_qwen9b">—</span> finished Qwen trajectories the rule escaped <span data-draw="val" data-fmt="int" data-source="usage_summary" data-field="repairs" data-where="arm_id=llm_qwen9b">—</span> replies and asked again <span data-draw="val" data-fmt="int" data-source="usage_summary" data-field="reasks" data-where="arm_id=llm_qwen9b">—</span> times. The other models ran with the rule from the start; over their <b data-draw="val" data-fmt="int" data-source="usage_totals" data-field="runs" data-where="key=others">—</b> runs it escaped <b data-draw="val" data-fmt="int" data-source="usage_totals" data-field="repairs" data-where="key=others">—</b> replies and asked again <b data-draw="val" data-fmt="int" data-source="usage_totals" data-field="reasks" data-where="key=others">—</b> times.</li>
       <li><b>The objective counts accuracy only.</b> Model size is not penalised, so a bigger network is an advantage in itself. The parameter-capped version (8M) was not used: that cap was chosen by looking at GP's grid, and it would leave GP without a single legal point on one seed.</li>
+      <li><b>The diverse runs have one run per cell.</b> Each optimizer ran once on each of the 33 tasks and networks, so a single cell's win or loss can be noise; the counts over all cells carry the comparison, and they cannot say how much better one optimizer is, because the cells use different metrics.</li>
       <li class="cp-note"><b>The October trajectories cannot be used.</b> The gpt-6-luna, gpt-6.1-sol, deepseek and other CIFAR trajectories made with gen_bo_traj.py ran in the wrong direction (the objective returns negative accuracy and the script maximised it, so the LLM kept pushing accuracy towards 10%); they are neither results nor distillation data.</li>
     </ul>
   </section>
@@ -441,7 +517,8 @@
     <ol>
       <li>Paper table: the locked CIFAR-100 result plus every setting tried, including the 3-knob tie and the black-box LLM losing to GP.</li>
       <li>A parameter-constrained NAS version: a cap set independently (for example no larger than ResNet-18) that every optimizer checks before it evaluates.</li>
-      <li>Reproduce on another dataset or network family, to rule out an effect specific to CIFAR-100.</li>
+      <li>Choose which diverse runs to keep for training, for example the LLM runs that beat GP-hedge or rank near the top of their cell.</li>
+      <li>Repeat a few of the 33 cells with more seeds, to see how far one cell's result moves (each has one run now).</li>
       <li>Find out why the black-box LLM cannot win: every step's reasoning is saved in the trajectories.</li>
     </ol>
   </section>
@@ -452,6 +529,7 @@
       <dt>Trajectory</dt><dd>One optimizer's full run on one seed: 10 evaluations, each training one network and measuring its test accuracy. "Best accuracy" in the tables is the highest of the 10.</dd>
       <dt>LLM informed / black-box</dt><dd>The informed prompt says what each knob and the objective are (with no recommended values); the black-box prompt shows only anonymous x0, x1, … and the values. Both were run with gpt-6-luna; the other LLMs get the informed prompt.</dd>
       <dt>GP-hedge</dt><dd>skopt's Gaussian-process optimizer with the gp_hedge acquisition function. n_initial is the number of design points before the GP starts choosing. In the locked run GP-hedge starts from the ResNet-18 recipe (n_initial 5, the recipe included); the earlier settings used n_initial 10.</dd>
+      <dt>Cell</dt><dd>One task with one network, for example CIFAR-10 with ResNet-18. In the diverse runs every optimizer runs once per cell, with the cell's own seed.</dd>
       <dt>Lead (points)</dt><dd>The difference in best accuracy between two optimizers on the same seed, averaged over seeds.</dd>
       <dt>GPU-minutes (est.)</dt><dd>Wall-clock time divided by the number of jobs sharing the GPU. Time an LLM spends waiting for the API counts in wall-clock but does not use the GPU, so the LLM rows are slightly overestimated.</dd>
     </dl>
