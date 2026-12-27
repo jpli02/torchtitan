@@ -38,7 +38,8 @@ if [ -f "$PIDF" ] && kill -0 "$(cat "$PIDF")" 2>/dev/null && [ ! -f "$QUEUE/STOP
   echo "dispatcher already running, pid $(cat "$PIDF")"
 else
   rm -f "$QUEUE/STOP"
-  setsid nohup "$PY" "$GPUQ" run --cards 0,1,2,3,4,5,6,7,8,9 --max_cards 4 --per_card 2 >> "$QUEUE/dispatcher.out" 2>&1 < /dev/null &
+  # --hold_mb 0: never next to another user's process, even an idle one (user, 2026-12-07: "继续等空档"; the default 12000 allowed it)
+  setsid nohup "$PY" "$GPUQ" run --cards 0,1,2,3,4,5,6,7,8,9 --max_cards 4 --per_card 2 --hold_mb 0 >> "$QUEUE/dispatcher.out" 2>&1 < /dev/null &
   echo $! > "$PIDF"
   echo "dispatcher started, pid $!"
 fi

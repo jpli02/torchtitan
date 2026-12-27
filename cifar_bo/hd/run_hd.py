@@ -39,6 +39,16 @@ from optim.chatgpt import ChatGPTOptimizer  # noqa: E402
 OPENROUTER_URL = "https://openrouter.ai/api/v1"
 
 
+def reasoning_on():
+    return os.environ.get("OPENROUTER_REASONING", "on").strip().lower() != "off"
+
+
+# gpt-6-luna's runs record their reasoning effort: GPT_REASONING_EFFORT, set through cifar_bo/pyhooks, or the API default
+_chatgpt_setup_info = ChatGPTOptimizer.setup_info
+ChatGPTOptimizer.setup_info = property(lambda self: {**_chatgpt_setup_info.fget(self),
+                                                     "reasoning_effort": os.environ.get("GPT_REASONING_EFFORT") or "API default"})
+
+
 class _ReasoningCompletions:
     """chat.completions of an OpenAI client pointed at OpenRouter: switches reasoning on in every request and, when
     OPENROUTER_REASONING_LOG names a file, appends each call's reasoning text, answer and token usage to it as one JSON line
@@ -48,7 +58,8 @@ class _ReasoningCompletions:
         self._client, self._model = client, model
 
     def create(self, **kw):
-        kw["extra_body"] = {**kw.get("extra_body", {}), "reasoning": {"enabled": True}}
+        # OPENROUTER_REASONING=off switches the model's reasoning off (the ablation of 2026-12-27); on by default
+        kw["extra_body"] = {**kw.get("extra_body", {}), "reasoning": {"enabled": reasoning_on()}}
         t = time.time()
         r = self._client.chat.completions.create(**kw)
         path = os.environ.get("OPENROUTER_REASONING_LOG")
@@ -127,11 +138,12 @@ class OpenRouterOptimizer(ChatGPTOptimizer):
 
     @property
     def description(self) -> str:
-        return f"OpenRouter ({self.model}, reasoning on)"
+        return f"OpenRouter ({self.model}, reasoning {'on' if reasoning_on() else 'off'})"
 
     @property
     def setup_info(self) -> dict:
-        return {**super().setup_info, "endpoint": OPENROUTER_URL, "reasoning": "enabled",
+        info = {k: v for k, v in super().setup_info.items() if k != "reasoning_effort"}
+        return {**info, "endpoint": OPENROUTER_URL, "reasoning": "enabled" if reasoning_on() else "disabled",
                 "unparsable_reply": f"escape invalid JSON escapes, else (also for a point of the wrong length) ask again up to {self.REASKS} times"}
 
 

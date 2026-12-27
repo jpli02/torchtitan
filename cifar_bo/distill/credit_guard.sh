@@ -4,8 +4,9 @@
 # them back after a top-up. Stops when no OpenRouter job is pending or running any more.
 #   setsid nohup bash cifar_bo/distill/credit_guard.sh >> /home/jli199/boptim_scratch/distill_1220/credit_guard.log 2>&1 &
 PY=/home/jli199/boptim-agent/.venv/bin/python
-Q=/home/jli199/boptim_scratch/distill_queue
-OR='__(deepseek|glm|minimax|kimi|qwen9b)_informed(_[a-z0-9]+)?\.job$'
+# QUEUE and OR_REGEX select another queue and its OpenRouter job names (the CIFAR-100 ablation of 2026-12-27 uses them)
+Q=${QUEUE:-/home/jli199/boptim_scratch/distill_queue}
+OR=${OR_REGEX:-'__(deepseek|glm|minimax|kimi|qwen9b)_informed(_[a-z0-9]+)?\.job$'}
 while ls "$Q/pending" "$Q/running" | grep -q -E "$OR"; do
   left=$("$PY" - <<'EOF'
 import json, os, urllib.request

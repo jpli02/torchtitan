@@ -38,7 +38,7 @@ set -a
 . "$HOME/.boptim_keys.env"
 set +a
 export OPENAI_BASE_URL=https://api.openai.com/v1 GPT_MAX_TOKENS=16000 CUDA_VISIBLE_DEVICES=$GPU
-unset BOPTIM_PROMPT_TEMPLATE GPT_REASONING_EFFORT
+unset BOPTIM_PROMPT_TEMPLATE GPT_REASONING_EFFORT OPENROUTER_REASONING GPT_USAGE_LOG
 case "$ARM" in
   gp10) OPT=(--optim gp_hedge --n_initial 10) ;;
   gp5) OPT=(--optim gp_hedge --n_initial 5) ;;
@@ -55,17 +55,39 @@ case "$ARM" in
   glm_informed) OPT=(--optim openrouter --model z-ai/glm-5.4); export BOPTIM_PROMPT_TEMPLATE=$WT/cifar_bo/prompts/$INFORMED ;;
   minimax_informed) OPT=(--optim openrouter --model minimax/minimax-m3.1-flash); export BOPTIM_PROMPT_TEMPLATE=$WT/cifar_bo/prompts/$INFORMED ;;
   kimi_informed) OPT=(--optim openrouter --model moonshotai/kimi-k3.1-pro); export BOPTIM_PROMPT_TEMPLATE=$WT/cifar_bo/prompts/$INFORMED ;;
+  # Ablation (user, 2026-12-26/27): reasoning on/off x prior knowledge on/off on the locked CIFAR-100 setting, for gpt-6-luna,
+  # DeepSeek, Kimi and Qwen (GLM-5.4 and MiniMax cannot switch reasoning off and are left out). <model>_informed is the
+  # existing arm (both on). Knowledge off = prompts/<objective>_blackbox.txt: the informed prompt without the task description,
+  # the knob meanings and the "use what you know" line, everything else word for word. Reasoning off = OpenRouter reasoning
+  # disabled, gpt-6-luna reasoning_effort none; the JSON reply keeps its analysis and plan fields.
+  luna_informed_noreason|luna_blackbox|luna_blackbox_noreason) OPT=(--optim chatgpt --model gpt-6-luna) ;;
+  deepseek_informed_noreason|deepseek_blackbox|deepseek_blackbox_noreason) OPT=(--optim openrouter --model deepseek/deepseek-v4.1-flash) ;;
+  kimi_informed_noreason|kimi_blackbox|kimi_blackbox_noreason) OPT=(--optim openrouter --model moonshotai/kimi-k3.1-pro) ;;
+  qwen9b_informed_noreason|qwen9b_blackbox|qwen9b_blackbox_noreason) OPT=(--optim openrouter --model qwen/qwen3.5-9b) ;;
   *) echo "unknown arm $ARM"; exit 1 ;;
+esac
+case "$ARM" in
+  *_blackbox|*_blackbox_noreason)
+    BLACKBOX=${INFORMED/_informed/_blackbox}
+    [ -f "$WT/cifar_bo/prompts/$BLACKBOX" ] || { echo "no black-box prompt $BLACKBOX"; exit 1; }
+    export BOPTIM_PROMPT_TEMPLATE=$WT/cifar_bo/prompts/$BLACKBOX ;;
+  *_informed_noreason) export BOPTIM_PROMPT_TEMPLATE=$WT/cifar_bo/prompts/$INFORMED ;;
+esac
+case "$ARM" in *_noreason) export OPENROUTER_REASONING=off ;; esac
+case "$ARM" in
+  # gpt-6-luna ablation arms load cifar_bo/pyhooks: reasoning_effort none for the no-reasoning arms, token usage per call for all
+  luna_*_noreason) export GPT_REASONING_EFFORT=none PYTHONPATH=$WT/cifar_bo/pyhooks${PYTHONPATH:+:$PYTHONPATH} ;;
+  luna_blackbox) export PYTHONPATH=$WT/cifar_bo/pyhooks${PYTHONPATH:+:$PYTHONPATH} ;;
 esac
 
 cd "$BOPTIM"
-echo "start $ARM objective $OBJ epochs $EPOCHS seeds $SEEDS gpu $GPU $(date '+%m-%d %H:%M:%S') prompt=${BOPTIM_PROMPT_TEMPLATE:-shipped}" > "$LOG"
+echo "start $ARM objective $OBJ epochs $EPOCHS seeds $SEEDS gpu $GPU $(date '+%m-%d %H:%M:%S') prompt=${BOPTIM_PROMPT_TEMPLATE:-shipped} openrouter_reasoning=${OPENROUTER_REASONING:-on} gpt_reasoning_effort=${GPT_REASONING_EFFORT:-default}" > "$LOG"
 # the seeds one after another; the status is non-zero if any seed failed
 RUNNER='
   fail=0
   for s in '"$SEEDS"'; do
     echo "=== seed $s $(date "+%m-%d %H:%M:%S")"
-    OPENROUTER_REASONING_LOG="$2/reasoning/'"$ARM"'/seed$s.jsonl" \
+    OPENROUTER_REASONING_LOG="$2/reasoning/'"$ARM"'/seed$s.jsonl" GPT_USAGE_LOG="$2/usage/'"$ARM"'/seed$s.jsonl" \
     "$0" -u "$1"/cifar_bo/hd/run_hd.py --objective '"$OBJ"' "${@:3}" --max_iter 10 --optimizer-seed $s --objective-seed $s \
       --n_epochs '"$EPOCHS"' --metrics validation_accuracy --trajectory-dir "$2/trajectories/'"$ARM"'" || { echo "=== seed $s FAILED rc=$?"; fail=1; }
   done
