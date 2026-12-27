@@ -1,0 +1,21 @@
+model,effect,mean,wins,losses,n,sign_p,t
+gpt-6-luna,knowledge (reasoning on),6.24,8,0,8,0.0078,14.7516
+gpt-6-luna,knowledge (reasoning off),4.1725,8,0,8,0.0078,6.7775
+gpt-6-luna,reasoning (knowledge on),2.8262,8,0,8,0.0078,4.6348
+gpt-6-luna,reasoning (knowledge off),0.7587,7,1,8,0.0703,1.4974
+DeepSeek V4.1 Flash,knowledge (reasoning on),6.5013,8,0,8,0.0078,13.2147
+DeepSeek V4.1 Flash,knowledge (reasoning off),4.4525,8,0,8,0.0078,4.6731
+DeepSeek V4.1 Flash,reasoning (knowledge on),1.3238,6,2,8,0.2891,1.452
+DeepSeek V4.1 Flash,reasoning (knowledge off),-0.725,4,4,8,1.0,-0.8848
+Kimi K3.1-Pro,knowledge (reasoning on),4.7275,8,0,8,0.0078,5.3059
+Kimi K3.1-Pro,knowledge (reasoning off),3.1112,7,1,8,0.0703,3.4998
+Kimi K3.1-Pro,reasoning (knowledge on),1.8488,8,0,8,0.0078,12.8106
+Kimi K3.1-Pro,reasoning (knowledge off),0.2325,4,4,8,1.0,0.179
+Qwen3.5-9B,knowledge (reasoning on),4.015,7,1,8,0.0703,3.8042
+Qwen3.5-9B,knowledge (reasoning off),4.0887,7,1,8,0.0703,4.1808
+Qwen3.5-9B,reasoning (knowledge on),-0.8325,4,4,8,1.0,-0.8194
+Qwen3.5-9B,reasoning (knowledge off),-0.7588,4,4,8,1.0,-1.0711
+all 4 models,knowledge (reasoning on),5.3709,31,1,32,0.0,
+all 4 models,knowledge (reasoning off),3.9562,30,2,32,0.0,
+all 4 models,reasoning (knowledge on),1.2916,26,6,32,0.000535,
+all 4 models,reasoning (knowledge off),-0.1231,19,13,32,0.377086,

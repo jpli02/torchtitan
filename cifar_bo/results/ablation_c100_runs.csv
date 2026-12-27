@@ -1,0 +1,129 @@
+model,condition,arm,seed,best_pct,first_pct,gp_hedge_best_pct,calls,reasoning_tokens,completion_tokens,usd_list
+gpt-6-luna,"reasoning on, knowledge on",luna_informed,46,69.98,63.47,65.56,,,,
+gpt-6-luna,"reasoning on, knowledge on",luna_informed,47,70.34,62.56,67.53,,,,
+gpt-6-luna,"reasoning on, knowledge on",luna_informed,48,70.88,63.38,64.43,,,,
+gpt-6-luna,"reasoning on, knowledge on",luna_informed,49,70.75,64.02,67.94,,,,
+gpt-6-luna,"reasoning on, knowledge on",luna_informed,50,70.84,63.94,66.17,,,,
+gpt-6-luna,"reasoning on, knowledge on",luna_informed,51,70.49,64.31,63.69,,,,
+gpt-6-luna,"reasoning on, knowledge on",luna_informed,52,70.0,63.53,68.87,,,,
+gpt-6-luna,"reasoning on, knowledge on",luna_informed,53,71.05,64.57,65.2,,,,
+gpt-6-luna,"reasoning off, knowledge on",luna_informed_noreason,46,68.97,63.68,65.56,10,0,2831,0.0029
+gpt-6-luna,"reasoning off, knowledge on",luna_informed_noreason,47,68.88,63.31,67.53,10,0,2734,0.0028
+gpt-6-luna,"reasoning off, knowledge on",luna_informed_noreason,48,66.23,62.58,64.43,10,0,2619,0.0028
+gpt-6-luna,"reasoning off, knowledge on",luna_informed_noreason,49,69.65,62.46,67.94,10,0,2711,0.0028
+gpt-6-luna,"reasoning off, knowledge on",luna_informed_noreason,50,65.3,63.01,66.17,10,0,2706,0.0028
+gpt-6-luna,"reasoning off, knowledge on",luna_informed_noreason,51,66.46,64.86,63.69,10,0,2623,0.0028
+gpt-6-luna,"reasoning off, knowledge on",luna_informed_noreason,52,67.9,63.4,68.87,10,0,2723,0.0028
+gpt-6-luna,"reasoning off, knowledge on",luna_informed_noreason,53,68.33,62.15,65.2,10,0,2728,0.0028
+gpt-6-luna,"reasoning on, knowledge off",luna_blackbox,46,64.37,62.51,65.56,10,6676,8632,0.0054
+gpt-6-luna,"reasoning on, knowledge off",luna_blackbox,47,64.02,63.21,67.53,10,7995,10033,0.0061
+gpt-6-luna,"reasoning on, knowledge off",luna_blackbox,48,63.53,62.68,64.43,10,8617,10589,0.0064
+gpt-6-luna,"reasoning on, knowledge off",luna_blackbox,49,65.17,63.07,67.94,10,5987,8033,0.0051
+gpt-6-luna,"reasoning on, knowledge off",luna_blackbox,50,62.44,61.53,66.17,10,10349,12494,0.0073
+gpt-6-luna,"reasoning on, knowledge off",luna_blackbox,51,64.09,62.75,63.69,10,8258,10377,0.0063
+gpt-6-luna,"reasoning on, knowledge off",luna_blackbox,52,64.24,62.04,68.87,10,6705,8781,0.0055
+gpt-6-luna,"reasoning on, knowledge off",luna_blackbox,53,66.55,62.35,65.2,10,9311,11428,0.0068
+gpt-6-luna,"reasoning off, knowledge off",luna_blackbox_noreason,46,63.36,62.51,65.56,10,0,2227,0.0022
+gpt-6-luna,"reasoning off, knowledge off",luna_blackbox_noreason,47,63.27,62.81,67.53,10,0,2267,0.0022
+gpt-6-luna,"reasoning off, knowledge off",luna_blackbox_noreason,48,62.79,62.71,64.43,10,0,2022,0.0021
+gpt-6-luna,"reasoning off, knowledge off",luna_blackbox_noreason,49,64.4,62.97,67.94,10,0,2408,0.0023
+gpt-6-luna,"reasoning off, knowledge off",luna_blackbox_noreason,50,64.68,61.53,66.17,10,0,2247,0.0022
+gpt-6-luna,"reasoning off, knowledge off",luna_blackbox_noreason,51,63.5,62.89,63.69,10,0,2064,0.0021
+gpt-6-luna,"reasoning off, knowledge off",luna_blackbox_noreason,52,62.72,62.39,68.87,10,0,2119,0.0021
+gpt-6-luna,"reasoning off, knowledge off",luna_blackbox_noreason,53,63.62,62.52,65.2,10,0,2103,0.0021
+DeepSeek V4.1 Flash,"reasoning on, knowledge on",deepseek_informed,46,72.09,68.67,65.56,11,114617,118482,0.0577
+DeepSeek V4.1 Flash,"reasoning on, knowledge on",deepseek_informed,47,70.39,68.11,67.53,10,76155,81672,0.0399
+DeepSeek V4.1 Flash,"reasoning on, knowledge on",deepseek_informed,48,71.04,68.59,64.43,11,92711,96356,0.0471
+DeepSeek V4.1 Flash,"reasoning on, knowledge on",deepseek_informed,49,68.74,67.46,67.94,11,112674,115960,0.0565
+DeepSeek V4.1 Flash,"reasoning on, knowledge on",deepseek_informed,50,71.28,63.27,66.17,12,133819,139463,0.0679
+DeepSeek V4.1 Flash,"reasoning on, knowledge on",deepseek_informed,51,71.6,68.06,63.69,10,98124,102942,0.0501
+DeepSeek V4.1 Flash,"reasoning on, knowledge on",deepseek_informed,52,71.31,68.55,68.87,10,89542,92891,0.0453
+DeepSeek V4.1 Flash,"reasoning on, knowledge on",deepseek_informed,53,70.54,67.6,65.2,11,105982,109234,0.0533
+DeepSeek V4.1 Flash,"reasoning off, knowledge on",deepseek_informed_noreason,46,66.22,63.14,65.56,10,0,6893,0.004
+DeepSeek V4.1 Flash,"reasoning off, knowledge on",deepseek_informed_noreason,47,67.43,59.8,67.53,10,0,5629,0.0034
+DeepSeek V4.1 Flash,"reasoning off, knowledge on",deepseek_informed_noreason,48,68.38,61.21,64.43,10,0,5079,0.0032
+DeepSeek V4.1 Flash,"reasoning off, knowledge on",deepseek_informed_noreason,49,71.6,65.35,67.94,10,0,6694,0.0039
+DeepSeek V4.1 Flash,"reasoning off, knowledge on",deepseek_informed_noreason,50,71.66,64.42,66.17,10,0,5522,0.0034
+DeepSeek V4.1 Flash,"reasoning off, knowledge on",deepseek_informed_noreason,51,70.54,64.01,63.69,10,0,4865,0.0031
+DeepSeek V4.1 Flash,"reasoning off, knowledge on",deepseek_informed_noreason,52,70.62,68.55,68.87,10,0,6203,0.0037
+DeepSeek V4.1 Flash,"reasoning off, knowledge on",deepseek_informed_noreason,53,69.95,62.9,65.2,10,0,7659,0.0044
+DeepSeek V4.1 Flash,"reasoning on, knowledge off",deepseek_blackbox,46,63.4,62.88,65.56,15,179229,182303,0.0883
+DeepSeek V4.1 Flash,"reasoning on, knowledge off",deepseek_blackbox,47,64.15,62.82,67.53,15,227346,236391,0.1143
+DeepSeek V4.1 Flash,"reasoning on, knowledge off",deepseek_blackbox,48,64.44,62.68,64.43,20,369439,371937,0.1797
+DeepSeek V4.1 Flash,"reasoning on, knowledge off",deepseek_blackbox,49,63.74,63.07,67.94,17,297570,300398,0.1452
+DeepSeek V4.1 Flash,"reasoning on, knowledge off",deepseek_blackbox,50,63.3,62.25,66.17,16,247954,251113,0.1215
+DeepSeek V4.1 Flash,"reasoning on, knowledge off",deepseek_blackbox,51,66.9,62.75,63.69,16,236872,239635,0.1159
+DeepSeek V4.1 Flash,"reasoning on, knowledge off",deepseek_blackbox,52,64.21,62.04,68.87,14,180478,182998,0.0886
+DeepSeek V4.1 Flash,"reasoning on, knowledge off",deepseek_blackbox,53,64.84,62.52,65.2,10,81088,83779,0.0408
+DeepSeek V4.1 Flash,"reasoning off, knowledge off",deepseek_blackbox_noreason,46,65.19,62.16,65.56,10,0,4668,0.0028
+DeepSeek V4.1 Flash,"reasoning off, knowledge off",deepseek_blackbox_noreason,47,62.81,62.81,67.53,10,0,4560,0.0027
+DeepSeek V4.1 Flash,"reasoning off, knowledge off",deepseek_blackbox_noreason,48,63.64,62.71,64.43,10,0,4782,0.0028
+DeepSeek V4.1 Flash,"reasoning off, knowledge off",deepseek_blackbox_noreason,49,63.15,63.15,67.94,10,0,3698,0.0023
+DeepSeek V4.1 Flash,"reasoning off, knowledge off",deepseek_blackbox_noreason,50,64.29,62.25,66.17,10,0,4283,0.0026
+DeepSeek V4.1 Flash,"reasoning off, knowledge off",deepseek_blackbox_noreason,51,64.91,62.66,63.69,10,0,3806,0.0024
+DeepSeek V4.1 Flash,"reasoning off, knowledge off",deepseek_blackbox_noreason,52,68.76,62.39,68.87,10,0,6605,0.0037
+DeepSeek V4.1 Flash,"reasoning off, knowledge off",deepseek_blackbox_noreason,53,68.03,62.47,65.2,10,0,5033,0.0029
+Kimi K3.1-Pro,"reasoning on, knowledge on",kimi_informed,46,71.0,66.54,65.56,10,41693,44898,0.3672
+Kimi K3.1-Pro,"reasoning on, knowledge on",kimi_informed,47,71.73,64.77,67.53,10,36259,39629,0.3245
+Kimi K3.1-Pro,"reasoning on, knowledge on",kimi_informed,48,71.18,67.99,64.43,10,45031,48427,0.3958
+Kimi K3.1-Pro,"reasoning on, knowledge on",kimi_informed,49,71.36,66.95,67.94,10,48753,52391,0.4279
+Kimi K3.1-Pro,"reasoning on, knowledge on",kimi_informed,50,71.74,68.66,66.17,10,37185,40695,0.3332
+Kimi K3.1-Pro,"reasoning on, knowledge on",kimi_informed,51,70.5,67.06,63.69,10,51955,55063,0.4496
+Kimi K3.1-Pro,"reasoning on, knowledge on",kimi_informed,52,70.76,68.41,68.87,10,36010,39674,0.3249
+Kimi K3.1-Pro,"reasoning on, knowledge on",kimi_informed,53,70.76,66.05,65.2,10,45328,48722,0.3982
+Kimi K3.1-Pro,"reasoning off, knowledge on",kimi_informed_noreason,46,69.28,63.33,65.56,10,376,4324,0.0384
+Kimi K3.1-Pro,"reasoning off, knowledge on",kimi_informed_noreason,47,68.99,64.73,67.53,10,320,4065,0.0363
+Kimi K3.1-Pro,"reasoning off, knowledge on",kimi_informed_noreason,48,69.45,66.05,64.43,10,668,4138,0.0369
+Kimi K3.1-Pro,"reasoning off, knowledge on",kimi_informed_noreason,49,69.36,68.98,67.94,10,0,3869,0.0347
+Kimi K3.1-Pro,"reasoning off, knowledge on",kimi_informed_noreason,50,69.8,65.16,66.17,10,614,4891,0.043
+Kimi K3.1-Pro,"reasoning off, knowledge on",kimi_informed_noreason,51,68.82,62.99,63.69,10,0,3930,0.0352
+Kimi K3.1-Pro,"reasoning off, knowledge on",kimi_informed_noreason,52,69.38,62.97,68.87,10,0,4290,0.0381
+Kimi K3.1-Pro,"reasoning off, knowledge on",kimi_informed_noreason,53,69.16,67.43,65.2,10,0,4339,0.0385
+Kimi K3.1-Pro,"reasoning on, knowledge off",kimi_blackbox,46,64.75,62.88,65.56,13,151838,154543,1.2554
+Kimi K3.1-Pro,"reasoning on, knowledge off",kimi_blackbox,47,64.97,62.82,67.53,11,100304,103082,0.8379
+Kimi K3.1-Pro,"reasoning on, knowledge off",kimi_blackbox,48,64.34,62.68,64.43,11,85333,87993,0.7157
+Kimi K3.1-Pro,"reasoning on, knowledge off",kimi_blackbox,49,68.32,63.07,67.94,11,88484,91275,0.7423
+Kimi K3.1-Pro,"reasoning on, knowledge off",kimi_blackbox,50,71.1,61.53,66.17,12,115696,120944,0.9829
+Kimi K3.1-Pro,"reasoning on, knowledge off",kimi_blackbox,51,64.23,62.75,63.69,11,89924,92809,0.7547
+Kimi K3.1-Pro,"reasoning on, knowledge off",kimi_blackbox,52,69.05,62.04,68.87,12,140037,146748,1.1919
+Kimi K3.1-Pro,"reasoning on, knowledge off",kimi_blackbox,53,64.45,62.47,65.2,11,77608,81432,0.6625
+Kimi K3.1-Pro,"reasoning off, knowledge off",kimi_blackbox_noreason,46,63.18,52.62,65.56,10,0,4541,0.0393
+Kimi K3.1-Pro,"reasoning off, knowledge off",kimi_blackbox_noreason,47,64.55,62.82,67.53,10,0,3387,0.0299
+Kimi K3.1-Pro,"reasoning off, knowledge off",kimi_blackbox_noreason,48,65.03,57.98,64.43,10,0,3474,0.0306
+Kimi K3.1-Pro,"reasoning off, knowledge off",kimi_blackbox_noreason,49,68.35,64.88,67.94,10,0,4131,0.0359
+Kimi K3.1-Pro,"reasoning off, knowledge off",kimi_blackbox_noreason,50,66.97,62.25,66.17,10,0,3223,0.0286
+Kimi K3.1-Pro,"reasoning off, knowledge off",kimi_blackbox_noreason,51,68.37,44.1,63.69,10,657,3788,0.0332
+Kimi K3.1-Pro,"reasoning off, knowledge off",kimi_blackbox_noreason,52,63.39,56.45,68.87,10,0,3274,0.029
+Kimi K3.1-Pro,"reasoning off, knowledge off",kimi_blackbox_noreason,53,69.51,61.02,65.2,10,402,9521,0.0796
+Qwen3.5-9B,"reasoning on, knowledge on",qwen9b_informed,46,67.83,55.14,65.56,10,64910,92561,0.0127
+Qwen3.5-9B,"reasoning on, knowledge on",qwen9b_informed,47,67.0,48.97,67.53,10,63585,92696,0.0127
+Qwen3.5-9B,"reasoning on, knowledge on",qwen9b_informed,48,66.23,59.94,64.43,10,44063,68999,0.0098
+Qwen3.5-9B,"reasoning on, knowledge on",qwen9b_informed,49,71.52,62.42,67.94,10,52212,73861,0.0104
+Qwen3.5-9B,"reasoning on, knowledge on",qwen9b_informed,50,67.98,56.81,66.17,10,55813,87459,0.0121
+Qwen3.5-9B,"reasoning on, knowledge on",qwen9b_informed,51,63.19,62.02,63.69,11,67308,94109,0.013
+Qwen3.5-9B,"reasoning on, knowledge on",qwen9b_informed,52,66.69,63.96,68.87,10,48878,75776,0.0106
+Qwen3.5-9B,"reasoning on, knowledge on",qwen9b_informed,53,66.17,60.99,65.2,10,65748,94983,0.013
+Qwen3.5-9B,"reasoning off, knowledge on",qwen9b_informed_noreason,46,67.07,64.52,65.56,12,0,16647,0.0037
+Qwen3.5-9B,"reasoning off, knowledge on",qwen9b_informed_noreason,47,66.76,60.35,67.53,12,0,12889,0.0033
+Qwen3.5-9B,"reasoning off, knowledge on",qwen9b_informed_noreason,48,69.73,61.83,64.43,12,0,20264,0.0042
+Qwen3.5-9B,"reasoning off, knowledge on",qwen9b_informed_noreason,49,69.64,61.73,67.94,11,0,21727,0.0042
+Qwen3.5-9B,"reasoning off, knowledge on",qwen9b_informed_noreason,50,64.61,54.93,66.17,11,0,12421,0.0031
+Qwen3.5-9B,"reasoning off, knowledge on",qwen9b_informed_noreason,51,68.29,63.76,63.69,12,0,14247,0.0034
+Qwen3.5-9B,"reasoning off, knowledge on",qwen9b_informed_noreason,52,68.47,62.36,68.87,11,0,16279,0.0035
+Qwen3.5-9B,"reasoning off, knowledge on",qwen9b_informed_noreason,53,68.7,65.94,65.2,12,0,19188,0.004
+Qwen3.5-9B,"reasoning on, knowledge off",qwen9b_blackbox,46,62.88,62.88,65.56,10,43710,68235,0.0094
+Qwen3.5-9B,"reasoning on, knowledge off",qwen9b_blackbox,47,63.86,62.81,67.53,10,41810,67123,0.0092
+Qwen3.5-9B,"reasoning on, knowledge off",qwen9b_blackbox,48,58.1,57.44,64.43,11,76384,99272,0.0133
+Qwen3.5-9B,"reasoning on, knowledge off",qwen9b_blackbox,49,63.22,63.07,67.94,10,46232,66093,0.0091
+Qwen3.5-9B,"reasoning on, knowledge off",qwen9b_blackbox,50,65.65,61.47,66.17,10,39213,65574,0.0091
+Qwen3.5-9B,"reasoning on, knowledge off",qwen9b_blackbox,51,63.38,62.66,63.69,11,46168,73956,0.0102
+Qwen3.5-9B,"reasoning on, knowledge off",qwen9b_blackbox,52,63.06,62.04,68.87,11,71258,91413,0.0123
+Qwen3.5-9B,"reasoning on, knowledge off",qwen9b_blackbox,53,64.34,62.75,65.2,14,120576,142405,0.0188
+Qwen3.5-9B,"reasoning off, knowledge off",qwen9b_blackbox_noreason,46,63.91,62.88,65.56,10,0,5538,0.0017
+Qwen3.5-9B,"reasoning off, knowledge off",qwen9b_blackbox_noreason,47,63.32,62.82,67.53,10,0,6038,0.0018
+Qwen3.5-9B,"reasoning off, knowledge off",qwen9b_blackbox_noreason,48,63.54,62.75,64.43,10,0,5608,0.0017
+Qwen3.5-9B,"reasoning off, knowledge off",qwen9b_blackbox_noreason,49,63.47,63.15,67.94,10,0,14360,0.0028
+Qwen3.5-9B,"reasoning off, knowledge off",qwen9b_blackbox_noreason,50,66.73,61.53,66.17,10,0,8699,0.0021
+Qwen3.5-9B,"reasoning off, knowledge off",qwen9b_blackbox_noreason,51,63.18,62.89,63.69,11,0,8087,0.0022
+Qwen3.5-9B,"reasoning off, knowledge off",qwen9b_blackbox_noreason,52,62.54,62.04,68.87,10,0,5790,0.0018
+Qwen3.5-9B,"reasoning off, knowledge off",qwen9b_blackbox_noreason,53,63.87,62.35,65.2,10,0,15361,0.0029

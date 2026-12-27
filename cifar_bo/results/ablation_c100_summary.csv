@@ -1,0 +1,17 @@
+model,condition,mean_best_pct,mean_first_pct,lead_over_gp,seeds_ahead_of_gp,sign_p_vs_gp
+gpt-6-luna,"reasoning on, knowledge on",70.54,63.72,4.37,8,0.0078
+gpt-6-luna,"reasoning off, knowledge on",67.72,63.18,1.54,6,0.2891
+gpt-6-luna,"reasoning on, knowledge off",64.3,62.52,-1.87,2,0.2891
+gpt-6-luna,"reasoning off, knowledge off",63.54,62.54,-2.63,0,0.0078
+DeepSeek V4.1 Flash,"reasoning on, knowledge on",70.87,67.54,4.7,8,0.0078
+DeepSeek V4.1 Flash,"reasoning off, knowledge on",69.55,63.67,3.38,7,0.0703
+DeepSeek V4.1 Flash,"reasoning on, knowledge off",64.37,62.63,-1.8,2,0.2891
+DeepSeek V4.1 Flash,"reasoning off, knowledge off",65.1,62.58,-1.08,2,0.2891
+Kimi K3.1-Pro,"reasoning on, knowledge on",71.13,67.05,4.96,8,0.0078
+Kimi K3.1-Pro,"reasoning off, knowledge on",69.28,65.2,3.11,8,0.0078
+Kimi K3.1-Pro,"reasoning on, knowledge off",66.4,62.53,0.23,4,1.0
+Kimi K3.1-Pro,"reasoning off, knowledge off",66.17,57.77,-0.01,5,0.7266
+Qwen3.5-9B,"reasoning on, knowledge on",67.08,58.78,0.9,5,0.7266
+Qwen3.5-9B,"reasoning off, knowledge on",67.91,61.93,1.73,5,0.7266
+Qwen3.5-9B,"reasoning on, knowledge off",63.06,61.89,-3.11,0,0.0078
+Qwen3.5-9B,"reasoning off, knowledge off",63.82,62.55,-2.35,1,0.0703
