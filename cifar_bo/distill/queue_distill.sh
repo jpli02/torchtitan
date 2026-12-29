@@ -3,6 +3,7 @@
 #   bash cifar_bo/distill/queue_distill.sh pilot            the timing pilot, three jobs
 #   bash cifar_bo/distill/queue_distill.sh all              every run that has no trajectory yet, families interleaved
 #   CELLS="ptb_lstm cb_bert_L2_H256_A4" ARMS="gp_warm" bash cifar_bo/distill/queue_distill.sh some
+# EXTRA_ENV="VAR=value ..." is put in front of every job's command (e.g. OPENROUTER_PROVIDER_ONLY=modal,friendli).
 # --hold_mb 0: a card with any process of another user, idle or not, is never used (user, 2026-12-07: "继续等空档").
 # Progress:  QUEUE=/home/jli199/boptim_scratch/distill_queue python <gpuq.py> status
 # Stop the dispatcher (running jobs go on):  touch /home/jli199/boptim_scratch/distill_queue/STOP
@@ -30,7 +31,7 @@ case "$1" in
         # already waiting, held or running under any tag
         if ls "$QUEUE/pending" "$QUEUE/running" "$QUEUE/hold_openrouter" 2>/dev/null | grep -q -E "^[0-9]+_${cell}__${arm}(_[a-z0-9]+)?\.job$"; then continue; fi
         "$PY" "$GPUQ" add "${cell}__$arm${NAME_TAG:-}" --need "$need" --sh \
-          "cd $WT && ROOT=$ROOT CELL=$cell ARM=$arm bash cifar_bo/distill/launch_distill.sh" >/dev/null
+          "cd $WT && ${EXTRA_ENV:+$EXTRA_ENV }ROOT=$ROOT CELL=$cell ARM=$arm bash cifar_bo/distill/launch_distill.sh" >/dev/null
       done
     done < "$ROOT/order.txt" ;;
   *) echo "pilot, all or some"; exit 1 ;;

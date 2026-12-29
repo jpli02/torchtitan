@@ -6,6 +6,7 @@
 #   ARMS="glm_informed minimax_informed kimi_informed" bash cifar_bo/hd/queue_c100_llm.sh
 #   SETTING=cifar10 ARMS="deepseek_informed glm_informed" bash cifar_bo/hd/queue_c100_llm.sh   CIFAR-10, 11 knobs, seeds 42-45
 # ROOT=<dir> writes the runs elsewhere (the data generation of 2026-12-17 keeps the report's locked run untouched) and
+# EXTRA_ENV="VAR=value ..." is put in front of every job's command (e.g. OPENROUTER_PROVIDER_ONLY=modal,friendli).
 # NAME_TAG=<suffix> marks their job names, e.g. ROOT=/home/jli199/boptim_scratch/cifar100_datagen_1217 NAME_TAG=_gen
 # Progress:  QUEUE=/home/jli199/boptim_scratch/cifar_queue python <gpuq.py> status;  logs in <root>/logs
 # Stop the dispatcher (running jobs go on):  touch /home/jli199/boptim_scratch/cifar_queue/STOP
@@ -30,7 +31,7 @@ for arm in $ARMS; do
       echo "skip $arm seed $s: a trajectory is already there"; continue
     fi
     "$PY" "$GPUQ" add "${arm}${TAG}_s$s" --need 12000 --sh \
-      "cd $WT && FOREGROUND=1 PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True OBJ=$OBJ EPOCHS=10 ROOT=$R ARM=$arm SEEDS=$s bash cifar_bo/hd/launch_hd.sh"
+      "cd $WT && ${EXTRA_ENV:+$EXTRA_ENV }FOREGROUND=1 PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True OBJ=$OBJ EPOCHS=10 ROOT=$R ARM=$arm SEEDS=$s bash cifar_bo/hd/launch_hd.sh"
   done
 done
 PIDF=$QUEUE/dispatcher.pid

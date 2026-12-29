@@ -43,6 +43,20 @@ def reasoning_on():
     return os.environ.get("OPENROUTER_REASONING", "on").strip().lower() != "off"
 
 
+def provider_routing():
+    """OpenRouter provider routing from the environment (2026-12-28: after the terms review, generation is pinned to hosts whose
+    terms were read): OPENROUTER_PROVIDER_ONLY=a,b,c allows only these providers, with no fallback to others;
+    OPENROUTER_PROVIDER_IGNORE=x,y excludes providers. None when neither is set (OpenRouter's default routing)."""
+    only = [p.strip() for p in os.environ.get("OPENROUTER_PROVIDER_ONLY", "").split(",") if p.strip()]
+    ignore = [p.strip() for p in os.environ.get("OPENROUTER_PROVIDER_IGNORE", "").split(",") if p.strip()]
+    out = {}
+    if only:
+        out.update({"only": only, "allow_fallbacks": False})
+    if ignore:
+        out["ignore"] = ignore
+    return out or None
+
+
 # gpt-6-luna's runs record their reasoning effort: GPT_REASONING_EFFORT, set through cifar_bo/pyhooks, or the API default
 _chatgpt_setup_info = ChatGPTOptimizer.setup_info
 ChatGPTOptimizer.setup_info = property(lambda self: {**_chatgpt_setup_info.fget(self),
@@ -60,6 +74,8 @@ class _ReasoningCompletions:
     def create(self, **kw):
         # OPENROUTER_REASONING=off switches the model's reasoning off (the ablation of 2026-12-27); on by default
         kw["extra_body"] = {**kw.get("extra_body", {}), "reasoning": {"enabled": reasoning_on()}}
+        if provider_routing():
+            kw["extra_body"]["provider"] = provider_routing()
         t = time.time()
         r = self._client.chat.completions.create(**kw)
         path = os.environ.get("OPENROUTER_REASONING_LOG")
@@ -143,7 +159,7 @@ class OpenRouterOptimizer(ChatGPTOptimizer):
     @property
     def setup_info(self) -> dict:
         info = {k: v for k, v in super().setup_info.items() if k != "reasoning_effort"}
-        return {**info, "endpoint": OPENROUTER_URL, "reasoning": "enabled" if reasoning_on() else "disabled",
+        return {**info, "endpoint": OPENROUTER_URL, "reasoning": "enabled" if reasoning_on() else "disabled", "provider_routing": provider_routing() or "OpenRouter default",
                 "unparsable_reply": f"escape invalid JSON escapes, else (also for a point of the wrong length) ask again up to {self.REASKS} times"}
 
 
