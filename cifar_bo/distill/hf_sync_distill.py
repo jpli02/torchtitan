@@ -198,6 +198,8 @@ One run per optimizer and cell, so a single comparison is noisy; the table count
 The optimizers see the validation score only (GLUE and SuperGLUE: the official development set, so there is no separate test score).
 A training that diverges is scored as random guessing. Code: `cifar_bo/distill/` (cells in `cells.py`). Generated in `{root}`.
 
+GLM-5.4 runs were regenerated on 2026-12-28/29, after GLM-5.4's weights were published (2026-12-23), with OpenRouter restricted to the hosts Modal, PrimeIntellect, Friendli and Parasail; the earlier GLM-5.4 runs were withdrawn. Each step's `provider` field names the host that served it.
+
 The replies and reasoning are outputs of third-party models; check each provider's terms before reusing them.
 """
 

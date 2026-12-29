@@ -192,6 +192,8 @@ OpenRouter with reasoning switched on, at most 16,000 completion tokens per call
 invalid JSON escapes repaired or is asked again (at most twice); an empty reply is asked again with a larger budget.
 Output folder on the generating machine: `{root}`.
 
+GLM-5.4 runs were regenerated on 2026-12-28/29, after GLM-5.4's weights were published (2026-12-23), with OpenRouter restricted to the hosts Modal, PrimeIntellect, Friendli and Parasail; the earlier GLM-5.4 runs were withdrawn. Each step's `provider` field names the host that served it.
+
 The replies and reasoning are outputs of third-party models; check each provider's terms before reusing them.
 """
 
