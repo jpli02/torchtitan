@@ -1,0 +1,17 @@
+model,condition,mean_best_pct,sem,n_seeds
+gpt-6-luna,"knowledge on, reasoning on",70.54,0.14,8
+gpt-6-luna,"knowledge on, reasoning off",67.72,0.55,8
+gpt-6-luna,"knowledge off, reasoning on",64.3,0.42,8
+gpt-6-luna,"knowledge off, reasoning off",63.54,0.25,8
+DeepSeek V4.1 Flash,"knowledge on, reasoning on",70.87,0.36,8
+DeepSeek V4.1 Flash,"knowledge on, reasoning off",69.55,0.71,8
+DeepSeek V4.1 Flash,"knowledge off, reasoning on",64.37,0.4,8
+DeepSeek V4.1 Flash,"knowledge off, reasoning off",65.1,0.78,8
+Kimi K3.1-Pro,"knowledge on, reasoning on",71.13,0.16,8
+Kimi K3.1-Pro,"knowledge on, reasoning off",69.28,0.11,8
+Kimi K3.1-Pro,"knowledge off, reasoning on",66.4,0.95,8
+Kimi K3.1-Pro,"knowledge off, reasoning off",66.17,0.87,8
+Qwen3.5-9B,"knowledge on, reasoning on",67.08,0.82,8
+Qwen3.5-9B,"knowledge on, reasoning off",67.91,0.6,8
+Qwen3.5-9B,"knowledge off, reasoning on",63.06,0.78,8
+Qwen3.5-9B,"knowledge off, reasoning off",63.82,0.44,8

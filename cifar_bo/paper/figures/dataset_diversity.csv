@@ -1,0 +1,20 @@
+family,task,networks,llm_runs,settings
+Image classification,CIFAR-100,"ResNet (width, depth, kernel searched)",102,1
+Image classification,CIFAR-10,DenseNet-121; GoogLeNet; MobileNetV2; ResNet-18; ShuffleNetV2; VGG-16,36,6
+Image classification,MNIST,EfficientNet-B0; GoogLeNet; MobileNetV2; RegNetX-400MF; ResNet-18; VGG-16,36,6
+Language modelling,PTB (word),LSTM; Transformer,12,2
+Language modelling,PTB (char),LSTM; Transformer,12,2
+Language modelling,WikiText-2,LSTM; Transformer,12,2
+Language modelling,WikiText-103,LSTM; Transformer,12,2
+GLUE,CoLA,BERT L2/H256,6,1
+GLUE,SST-2,BERT L2/H128; BiLSTM,12,2
+GLUE,MRPC,BERT L4/H128,6,1
+GLUE,QQP,BERT L2/H128,6,1
+GLUE,STS-B,BERT L2/H256,6,1
+GLUE,MNLI,BERT L2/H128,6,1
+GLUE,QNLI,BERT L4/H128,6,1
+GLUE,RTE,BERT L2/H256,6,1
+SuperGLUE,BoolQ,BERT L2/H128,6,1
+SuperGLUE,CB,BERT L2/H256,6,1
+SuperGLUE,WiC,BERT L4/H128,6,1
+SuperGLUE,MultiRC,BERT L2/H128,6,1
