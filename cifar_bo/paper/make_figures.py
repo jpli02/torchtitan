@@ -137,15 +137,16 @@ def fig_dataset(div, c100, by="trajectories"):
                     rotation=0)
         ang -= 360 * frac
     n_llm_steps = 10 * (len(c100) + len(llm))
-    ax.text(0, 0, f"{len(c100) + len(llm)}\nLLM runs", ha="center", va="center", fontsize=7, fontweight="bold")
+    centre = f"{len(c100) + len(llm)}\nLLM runs" if by == "trajectories" else f"{sum(len(tasks[k]['settings']) for k in order)}\nsettings"
+    ax.text(0, 0, centre, ha="center", va="center", fontsize=7, fontweight="bold")
     ax.set(aspect="equal")
     # the table: family, task, networks, count
     tx = fig.add_axes([0.38, 0.0, 0.62, 1.0])
     tx.axis("off")
     y, dy = 0.965, 0.047
-    head = "runs" if by == "trajectories" else "settings"
+    head = "LLM runs" if by == "trajectories" else "Settings"
     tx.text(0.0, y, "Task", fontweight="bold", fontsize=6.8, transform=tx.transAxes)
-    tx.text(0.265, y, f"LLM {head}", fontweight="bold", fontsize=6.8, ha="right", transform=tx.transAxes)
+    tx.text(0.265, y, head, fontweight="bold", fontsize=6.8, ha="right", transform=tx.transAxes)
     tx.text(0.30, y, "Networks", fontweight="bold", fontsize=6.8, transform=tx.transAxes)
     rows_csv = []
     for f, fname in FAMILY:
